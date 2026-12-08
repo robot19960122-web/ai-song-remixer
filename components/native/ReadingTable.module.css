@@ -1,0 +1,25 @@
+.tableScroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.tableScroll table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableScroll caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: .6rem;
+}
+
+.tableScroll th,
+.tableScroll td {
+  padding: .65rem clamp(.35rem, 1vw, .9rem);
+  border-bottom: 1px solid currentColor;
+  vertical-align: top;
+}
