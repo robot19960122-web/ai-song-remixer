@@ -1,7 +1,7 @@
 import {Container} from '@/components/Layout';
 import {uiStringsFor} from '@/lib/ui-strings';
-import type {NativeRouteProps} from './registry.tsx';
-import {RemixTool} from './RemixTool.tsx';
+import type {NativeRouteProps} from './registry';
+import {RemixTool} from './RemixTool';
 
 export default function HomePage({content, config}: NativeRouteProps) {
   return <main id="main-content"><Container className="home-stage"><h1>{content.h1}</h1><p className="lead">{renderCopy(content.heroText)}</p><RemixTool strings={uiStringsFor(config.language ?? 'en')} /></Container></main>;

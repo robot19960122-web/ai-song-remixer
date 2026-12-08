@@ -1,8 +1,8 @@
 import { Section } from '@/components/Layout';
 import { supportUi as ui } from '@/lib/ui-strings';
-import { CopySection } from './ReadingCopy.tsx';
-import { ContactForm } from './ContactForm.tsx';
-import type { NativeRouteProps } from './registry.tsx';
+import { CopySection } from './ReadingCopy';
+import { ContactForm } from './ContactForm';
+import type { NativeRouteProps } from './registry';
 
 export default function ContactPage({content}: NativeRouteProps) {
   return <main id="main-content">

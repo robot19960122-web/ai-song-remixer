@@ -1,7 +1,7 @@
 import { Section } from '@/components/Layout';
-import { InlineCopy, CopySection } from './ReadingCopy.tsx';
-import { PricingPlans } from './PricingPlans.tsx';
-import type { NativeRouteProps } from './registry.tsx';
+import { InlineCopy, CopySection } from './ReadingCopy';
+import { PricingPlans } from './PricingPlans';
+import type { NativeRouteProps } from './registry';
 
 export default function PricingPage({content}: NativeRouteProps) {
   return <main id="main-content">

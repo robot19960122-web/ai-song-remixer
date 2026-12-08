@@ -2,7 +2,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {decodeSong, renderSong, encodeSongMp3, type Direction} from '@/lib/remix-engine';
 import type {UiStrings} from '@/lib/ui-strings';
-import {RemixPlayer} from './RemixPlayer.tsx';
+import {RemixPlayer} from './RemixPlayer';
 
 type Track = {url: string; duration: number; peaks: number[]};
 
@@ -75,7 +75,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     }
   }
 
-  return <section className="remix-tool" id="song-remix" data-tool="song-remix" data-tool-id="song-remix" data-operation="song-remix">
+  return <section className="remix-tool" id="song-remix" data-tool="song-remix" data-tool-id="song-remix" data-capability="song-remix" data-operation="song-remix">
     <form onSubmit={e => {e.preventDefault(); void prepare();}}>
       <div className={`drop-zone${drag ? ' drag-over' : ''}`} onDragOver={e => {e.preventDefault(); if (!busy.current) setDrag(true);}} onDragLeave={() => setDrag(false)} onDrop={e => {e.preventDefault(); setDrag(false); choose(e.dataTransfer.files[0]);}}>
         <input ref={picker} hidden type="file" name="source" data-tool-input="source" aria-label={t.chooseFile} accept=".mp3,.wav,audio/mpeg,audio/wav" disabled={!!stage} onChange={e => {choose(e.currentTarget.files?.[0]); e.currentTarget.value = '';}} />

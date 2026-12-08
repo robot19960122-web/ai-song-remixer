@@ -1,6 +1,6 @@
 import { Section } from '@/components/Layout';
-import type { NativeRouteProps } from './registry.tsx';
-import { CopySection } from './ReadingCopy.tsx';
+import type { NativeRouteProps } from './registry';
+import { CopySection } from './ReadingCopy';
 
 export default function TermsPage({ content }: NativeRouteProps) {
   return <main id="main-content" className="legal-page">
