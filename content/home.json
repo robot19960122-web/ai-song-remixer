@@ -1,0 +1,241 @@
+{
+  "title": "AI Song Remixer | Free Online Song Remix Tool",
+  "description": "Use AI Song Remixer to make a free remix from a recording you already have. Listen to both versions and take home the complete mix.",
+  "h1": "AI Song Remixer",
+  "heroText": "AI Song Remixer gives you a different version of a recording you already have. Make a remix and take home the full MP3 for free, without signing up.",
+  "ctas": [
+    {
+      "label": "Remix my song",
+      "href": "/#tool",
+      "primary": true
+    },
+    {
+      "label": "See what to listen for",
+      "href": "/#listen-to-an-example",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "Remix your recording",
+      "body": "Choose an audio file from your device. Browser processing keeps the recording on your device; there’s no cloud processing.",
+      "items": [
+        {
+          "title": "Ready to start",
+          "body": "No recording selected."
+        },
+        {
+          "title": "Preparing your remix",
+          "body": "Keep this page open while your remix is prepared."
+        },
+        {
+          "title": "Couldn’t prepare the remix",
+          "body": "Try another audio file from your device to see if the problem is specific to this recording."
+        },
+        {
+          "title": "Remix ready",
+          "body": "Listen back before you save your version."
+        }
+      ]
+    },
+    {
+      "id": "how-it-works",
+      "title": "Make a remix",
+      "body": "Start with a clear idea of what you want to hear differently, such as a verse that feels less rushed.",
+      "steps": [
+        {
+          "title": "Pick a starting sound",
+          "body": "Choose one of the presets as a starting point. Listen for an overall character that suits the song rather than trying to judge every detail on the first pass. If the source is a vocal demo, use a line you know well: familiarity makes small changes easier to notice."
+        },
+        {
+          "title": "Set the pace",
+          "body": "Tempo is how fast the beat moves. Try a small change first. On a vocal track, listen to the gaps between lines as well as the words themselves. If a held note seems to occupy too little of the phrase, back off the change and listen again."
+        },
+        {
+          "title": "Shape the contrast",
+          "body": "Dynamics describe the difference between softer and louder moments. Listen for whether a soft entrance still feels soft against the next strong accent. A sound that feels more even in one section may take away a contrast you want to keep somewhere else."
+        },
+        {
+          "title": "Check the whole take",
+          "body": "The original song and the remix preview each support seekable playback. For a fair comparison, find the same musical cue in both versions rather than using the same timestamp after changing the pace. Check the first entrance, a busy section and the ending before settling on a version."
+        }
+      ]
+    },
+    {
+      "id": "listen-to-an-example",
+      "title": "A chorus listening test",
+      "body": "Try this with a verse that leads into a fuller chorus. Use a recording you know well enough to recognize the first word or drum hit at that transition.",
+      "steps": [
+        {
+          "title": "Follow a drum hit",
+          "body": "Imagine that the chorus begins with a kick drum under the first word. Listen just before that entrance. The kick should still feel like the start of the new section, rather than disappearing into the tail of the verse. This is easier to hear with a little lead-in than by starting at the hit."
+        },
+        {
+          "title": "Check the space around the voice",
+          "body": "Listen as the singer finishes the first chorus line. If the accompaniment crowds the final syllable, notice whether the same thing happens on the next line. A single hard-to-hear word calls for a different judgment than a chorus where the vocal is consistently difficult to follow."
+        },
+        {
+          "title": "Check the part after the chorus",
+          "body": "Notice what happens when the arrangement thins out again. If the chorus sounds exciting in isolation but the following passage feels flat, judge the two as a pair. Keep the version that works across the transition, not necessarily the one with the most striking first few seconds."
+        }
+      ]
+    },
+    {
+      "id": "formats-and-limits",
+      "title": "Files in and out",
+      "body": "AI Song Remixer takes one local MP3 or WAV recording per job. The result is a finished mix, not a set of separate parts.",
+      "items": [
+        {
+          "title": "Choose the actual file",
+          "body": "A link to a song or a streaming page is not an input. If the file is online and you have permission to use it, save a local copy first."
+        },
+        {
+          "title": "Start with a readable copy",
+          "body": "The [Web Audio decoding guide](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/decodeAudioData) explains why the browser needs complete audio data (read December 5, 2026). If a transfer stopped partway through, get the complete file before retrying."
+        },
+        {
+          "title": "Know what the format preserves",
+          "body": "A lossless WAV download is available with an eligible paid plan. It avoids another lossy encoding step; it doesn’t recover detail already missing from the source. See [plans and export options](/pricing/)."
+        },
+        {
+          "title": "Save before leaving",
+          "body": "Keep the file you download if you want to use the result later. A downloaded mix is a separate copy; it does not replace the recording you selected."
+        }
+      ]
+    },
+    {
+      "id": "choose-the-edit",
+      "title": "Choose a useful change",
+      "body": "Decide what the new version has to do in the place you plan to use it. That gives you a better test than asking which take sounds most different.",
+      "items": [
+        {
+          "title": "For a rehearsal",
+          "body": "If players keep missing a particular entrance, judge the version by the lead-in to that entrance. Leave enough room to count the beat without making the rest of the passage feel disconnected from the part you’re practicing."
+        },
+        {
+          "title": "For a vocal demo",
+          "body": "Use a phrase with both soft and accented syllables. Decide which words have to land clearly. If the take makes the accents more obvious but hides the softer words you care about, it has not solved the problem."
+        },
+        {
+          "title": "For music under speech",
+          "body": "Test the mix with the spoken part in the editor where you’ll assemble them. A bass line that sounds unobtrusive by itself can still pull attention away from a sentence when you hear the two together."
+        },
+        {
+          "title": "For a version to share",
+          "body": "Ask your listener about one specific thing, such as whether the second verse drags. A focused question is more useful than asking which file they like when they don’t know what you changed."
+        }
+      ]
+    },
+    {
+      "id": "workflow-fit",
+      "title": "Which workflow fits?",
+      "body": "[Fadr’s Remix Guide](https://fadr.com/help/remix) describes adding your own recording from its Stems page and working with tracks in its editor (read December 5, 2026). It’s a better fit if moving or looping clips is the point of the edit.",
+      "items": [
+        {
+          "title": "A different feel for the same take",
+          "body": "AI Song Remixer is an independent site run by its owner and isn’t affiliated with Fadr. Its basic edit stays on this page rather than starting in a separate track-preparation workspace. [About the remixer](/about/) explains its scope."
+        },
+        {
+          "title": "A different arrangement",
+          "body": "If you want to remove a verse, swap the drum part or rebuild the mix around an isolated vocal, work from the session or separate tracks in an editor designed for that job."
+        },
+        {
+          "title": "A different key",
+          "body": "Pitch is how high or low a note sounds. If a singer needs the recording in a different key, use an editor with dedicated pitch controls rather than trying to choose a key by ear from a change in pace."
+        }
+      ]
+    },
+    {
+      "id": "check-the-export",
+      "title": "Check the saved mix",
+      "body": "Open the actual download outside the page before you use it in another project. That checks the copy you’ll be handing off rather than the one still in the player.",
+      "steps": [
+        {
+          "title": "Find the right take",
+          "body": "If you’ve exported several versions, rename the one you intend to keep so you can distinguish it from previous attempts. Add the purpose of the edit to the filename, such as rehearsal or voiceover, rather than relying on the order of your downloads."
+        },
+        {
+          "title": "Listen past the start",
+          "body": "Check that the opening is intact. Then jump toward the end to confirm the last phrase and its tail are present. An unfinished transfer can look plausible in a downloads folder even when it can’t play through."
+        },
+        {
+          "title": "Check the listening setup",
+          "body": "If the result sounds different in another player, compare both in the same headphones or speakers. Check whether the other player is applying its own volume or sound settings before deciding that the file itself changed."
+        },
+        {
+          "title": "Ask for help if needed",
+          "body": "Use the [contact form](/contact/) to describe the step that failed. Include the browser and device, whether the source opens elsewhere, and what you heard or saw when you tried the saved mix. Don’t send a private recording to explain the problem."
+        }
+      ]
+    },
+    {
+      "id": "before-you-share",
+      "title": "Before you share",
+      "body": "Before publishing, check whether your permission covers both the song and the recording. See the [terms of use](/terms/).",
+      "items": [
+        {
+          "title": "Keep your own production notes",
+          "body": "If you’re handing off several takes to a collaborator, say which take is the reference and which one is for use. Note the musical passage that changed most so they know where to start listening."
+        },
+        {
+          "title": "Read how data is handled",
+          "body": "See the [privacy policy](/privacy/) for how support messages and paid account details are handled separately from the music you work on."
+        }
+      ]
+    },
+    {
+      "id": "remix-now",
+      "title": "Make your version",
+      "body": "Give the passage you know best a different feel."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Should I start with a finished mix or a rough recording?",
+      "answer": "Start with the take that best represents what you want to keep. If the voice is buried or the recording has distortion you don’t want in the result, go back to a cleaner take or fix the balance in the original session first."
+    },
+    {
+      "question": "Can I use a remix as the source for another edit?",
+      "answer": "Yes, but for several alternatives it’s better to start each one from the same source. That makes the takes easier to compare and avoids building up changes or lossy encoding across repeated exports."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "AI Song Remixer",
+        "url": "https://site.example/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web browser",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Should I start with a finished mix or a rough recording?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Start with the take that best represents what you want to keep. If the voice is buried or the recording has distortion you don’t want in the result, go back to a cleaner take or fix the balance in the original session first."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use a remix as the source for another edit?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, but for several alternatives it’s better to start each one from the same source. That makes the takes easier to compare and avoids building up changes or lossy encoding across repeated exports."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

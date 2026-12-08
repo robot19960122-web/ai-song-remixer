@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-06T07:47:56.485Z",
+  "assets": {
+    "/images/rehearsal.png": {
+      "path": "/images/rehearsal.png",
+      "width": 868,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [
+        "#756659",
+        "#978677",
+        "#866347",
+        "#87776a",
+        "#b8b1aa"
+      ],
+      "contentDescription": "Two musicians sit on a window bench looking at a sheet of paper, with an electric guitar, a microphone, an amplifier, and a pedalboard nearby.",
+      "subjectTags": [
+        "musicians",
+        "rehearsal",
+        "electric guitar",
+        "microphone",
+        "amplifier",
+        "pedalboard"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 89,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-06T07:47:56.485Z",
+      "sourceEtag": "79876052b9c107d74fe2f3f98c073f1d"
+    },
+    "/images/second-playback.png": {
+      "path": "/images/second-playback.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#e5eaea",
+        "#edf2f2",
+        "#d7dad9",
+        "#eaeef0",
+        "#d4d3ca"
+      ],
+      "contentDescription": "A seated person in a light hoodie looks down at a smartphone, with black wired headphones around their neck and a plain wall behind them.",
+      "subjectTags": [
+        "smartphone",
+        "headphones",
+        "hoodie",
+        "portrait"
+      ],
+      "composition": "isolated-subject",
+      "textDensity": "none",
+      "qualityScore": 92,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-06T07:47:56.485Z",
+      "sourceEtag": "95b83c1aa2494a57fd8d2f8a158aa227"
+    },
+    "/images/take-review.png": {
+      "path": "/images/take-review.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#080807",
+        "#171717",
+        "#060d14",
+        "#081119",
+        "#262629"
+      ],
+      "contentDescription": "Black over-ear headphones hang from a perforated music stand against a blurred blue background.",
+      "subjectTags": [
+        "headphones",
+        "music stand",
+        "audio equipment",
+        "close-up"
+      ],
+      "composition": "isolated-subject",
+      "textDensity": "none",
+      "qualityScore": 83,
+      "suitableRoles": [
+        "atmospheric-background",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-06T07:47:56.485Z",
+      "sourceEtag": "1028cacbf461676d79fe7cc4976bc8cb"
+    },
+    "/images/vocal-take.png": {
+      "path": "/images/vocal-take.png",
+      "width": 867,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [
+        "#f4e7e7",
+        "#554545",
+        "#b69a99",
+        "#b87659",
+        "#39312f"
+      ],
+      "contentDescription": "A woman holds her headphones with both hands while facing a studio microphone with a round pop filter.",
+      "subjectTags": [
+        "vocalist",
+        "headphones",
+        "microphone",
+        "pop filter",
+        "recording studio"
+      ],
+      "composition": "isolated-subject",
+      "textDensity": "some",
+      "qualityScore": 93,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-06T07:47:56.485Z",
+      "sourceEtag": "4924f4cabf468accccf4f7a8b8324d90"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-06T07:47:56.485Z"
+  }
+}

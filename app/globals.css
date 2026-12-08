@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+/* This site's stylesheet. It is the site's own file: its engineer writes the
+   design system here (the :root values, the base styles, anything else).
+   The platform ships no values and no base styles. The block below only
+   names Tailwind utilities after CSS variables (bg-accent → var(--accent),
+   rounded-control → var(--radius-control), …) so the site's own markup has
+   class names to use; a variable the site does not define paints nothing. Rename, extend or delete it as the design needs. */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-foreground: var(--text);
+  --color-muted: var(--text-muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-secondary: var(--secondary);
+  --color-secondary-ink: var(--secondary-ink);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-secondary-line: var(--secondary-line);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-ok-ink: var(--ok-ink);
+  --color-warn-ink: var(--warn-ink);
+  --color-bad-ink: var(--bad-ink);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad-soft: var(--bad-soft);
+  --color-ok-line: var(--ok-line);
+  --color-warn-line: var(--warn-line);
+  --color-bad-line: var(--bad-line);
+
+  --spacing-related: var(--space-related);
+  --spacing-group: var(--space-group);
+  --spacing-section: var(--space-section);
+
+  --text-display: var(--type-display);
+  --text-title: var(--type-title);
+  --text-heading: var(--type-heading);
+  --text-lead: var(--type-lead);
+
+  --radius-panel: var(--radius);
+  --radius-control: var(--radius-control);
+}
+
+.home-stage { padding-block: clamp(24px,5vw,64px); }
+.home-stage > .lead { margin-block: 12px 24px; max-width: 65ch; }
+.remix-tool { background: var(--surface); border-radius: 18px; padding: clamp(16px,3vw,32px); }
+.remix-tool form { display: grid; gap: 12px; }
+.drop-zone { border: 2px dashed #49746c; border-radius: 10px; padding: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.drop-zone span { overflow-wrap: anywhere; min-width: 0; }
+.remix-settings, .waveforms { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.remix-settings label { display: grid; gap: 4px; min-width: 0; }
+.remix-settings input, .remix-settings select { width: 100%; }
+.remix-settings select { padding-inline-end: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='m2 2 5 5 5-5' fill='none' stroke='%23142f2b' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+.remix-tool button { cursor: pointer; }
+.remix-tool .pick { min-width: 160px; }
+.remix-output { margin-block-start: 16px; }
+.waveforms { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.remix-track { background: #d4eee8; padding: 12px; border-radius: 10px; }
+.remix-track svg { width: 100%; height: 48px; color: var(--accent); }
+.remix-player { display: grid; gap: 6px; }
+.remix-player input { min-width: 0; }
+.remix-download { min-height: 44px; display: inline-flex; align-items:center; padding-inline: 14px; margin-block-start: 12px; border: 2px solid #49746c; border-radius: 6px; text-decoration: underline; }
+.remix-download:hover { background: #b6dfd5; }
+@media (max-width: 540px) {
+  .waveforms { grid-template-columns: 1fr; }
+  .remix-settings input, .remix-settings select { padding-inline-start: 8px; }
+}

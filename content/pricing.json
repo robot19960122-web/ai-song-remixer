@@ -1,0 +1,177 @@
+{
+  "title": "AI Song Remixer Pricing | Free, Plus and Studio",
+  "description": "Compare AI Song Remixer pricing for free MP3 exports and paid WAV downloads. See monthly and yearly billing before choosing a plan.",
+  "h1": "AI Song Remixer Pricing",
+  "heroText": "Keep Free for occasional edits, choose Plus for regular lossless exports, or pick Studio if you work through more recordings each month.",
+  "ctas": [
+    {
+      "label": "Make a free remix",
+      "href": "/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Choose a plan",
+      "body": "Secure checkout. Cancel anytime.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "$0. Make a full MP3 export."
+        },
+        {
+          "title": "Plus",
+          "body": "Recommended. $9 for your first month for new customers, then $10/month. Includes lossless WAV download and saved presets."
+        },
+        {
+          "title": "Plus",
+          "body": "Billed $100 yearly. Save 16.7% versus the regular monthly price."
+        },
+        {
+          "title": "Studio",
+          "body": "$14.99 a month. More room for WAV exports and a larger library of saved presets."
+        },
+        {
+          "title": "Studio",
+          "body": "Billed $149.90 yearly. Save 16.7% versus monthly billing."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Compare plan limits",
+      "body": "Yearly billing changes how you pay, not your monthly allowance.",
+      "table": {
+        "caption": "Allowances by plan",
+        "columns": [
+          "Allowance",
+          "Free",
+          "Plus",
+          "Studio"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Paid uses per month",
+              "Not applicable",
+              "30",
+              "100"
+            ],
+            "recordKey": "uses-per-month",
+            "observedAt": "2026-12-05T10:56:56.866Z"
+          },
+          {
+            "cells": [
+              "WAV exports per month",
+              "Not included",
+              "30",
+              "100"
+            ],
+            "recordKey": "wav-exports-per-month",
+            "observedAt": "2026-12-05T10:56:56.866Z"
+          },
+          {
+            "cells": [
+              "Saved presets",
+              "Not included",
+              "10",
+              "40"
+            ],
+            "recordKey": "saved-presets",
+            "observedAt": "2026-12-05T10:56:56.866Z"
+          }
+        ],
+        "lastCheckedAt": "2026-12-05T10:56:56.866Z"
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "Before paying, check how renewal, cancellation and refund requests work."
+    }
+  ],
+  "faq": [
+    {
+      "question": "When does my subscription renew?",
+      "answer": "It renews at the end of your monthly or yearly billing period unless you cancel."
+    },
+    {
+      "question": "What happens when I cancel?",
+      "answer": "Cancelling stops the next renewal. See the [subscription terms](/terms/) for what happens to paid access."
+    },
+    {
+      "question": "How do I request a refund?",
+      "answer": "Use the [billing contact form](/contact/) and include the receipt reference and charge date so the payment can be identified. Cancelling a renewal is not a refund request."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "name": "AI Song Remixer",
+        "url": "https://site.example/pricing/",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Plus",
+            "price": "9",
+            "priceCurrency": "USD",
+            "description": "$9 for your first month for new customers, then $10/month"
+          },
+          {
+            "@type": "Offer",
+            "name": "Plus",
+            "price": "100",
+            "priceCurrency": "USD",
+            "description": "Yearly billing"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio",
+            "price": "14.99",
+            "priceCurrency": "USD",
+            "description": "Monthly billing"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio",
+            "price": "149.90",
+            "priceCurrency": "USD",
+            "description": "Yearly billing"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "When does my subscription renew?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It renews at the end of your monthly or yearly billing period unless you cancel."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens when I cancel?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Cancelling stops the next renewal. See the subscription terms for what happens to paid access."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I request a refund?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use the billing contact form and include the receipt reference and charge date so the payment can be identified. Cancelling a renewal is not a refund request."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

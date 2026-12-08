@@ -1,0 +1,54 @@
+{
+  "title": "Contact AI Song Remixer — Support",
+  "description": "Use the contact form for remix problems, feature requests, billing, privacy requests or rights complaints.",
+  "h1": "Contact AI Song Remixer",
+  "heroText": "Write to the site owner using the form on this page. Leave an email address where you can receive a reply.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "remix-help",
+      "title": "Remix and export help",
+      "body": "Tell us what went wrong and what you expected. Include the file format, preset, browser and device, but don't attach the recording.",
+      "items": [
+        {
+          "title": "Feature requests",
+          "body": "Describe the edit you wanted to make and where the tool fell short."
+        }
+      ]
+    },
+    {
+      "id": "payments-and-rights",
+      "title": "Billing, privacy and rights",
+      "body": "Choose the details that fit your request.",
+      "items": [
+        {
+          "title": "Charges and refunds",
+          "body": "Include the receipt reference and charge date. Check [plan details](/pricing/) if your question is about what's included."
+        },
+        {
+          "title": "Privacy or deletion",
+          "body": "Tell us which information the request concerns. Read the [privacy policy](/privacy/) for the types of information the site handles."
+        },
+        {
+          "title": "Rights complaints",
+          "body": "Identify the work, where the material appears on this site, and your relationship to the rights holder."
+        }
+      ]
+    },
+    {
+      "id": "outside-support",
+      "title": "What we can't resolve",
+      "body": "We can't grant permission to use a recording or remove a copy posted on another service."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Contact AI Song Remixer",
+    "url": "https://site.example/contact/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "AI Song Remixer"
+    }
+  }
+}

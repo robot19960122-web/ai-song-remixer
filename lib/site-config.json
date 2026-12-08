@@ -1,0 +1,958 @@
+{
+  "title": "AI Song Remixer",
+  "description": "Remix a song you already have. Preview the changes in your browser and download a full MP3 without signing up.",
+  "brandName": "AI Song Remixer",
+  "domain": "ai-song-remixer.shipsite-preview.dev",
+  "language": "en",
+  "locales": [],
+  "routes": [
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "AI Song Remixer | Free Online Song Remix Tool",
+      "description": "Use AI Song Remixer to make a free remix from a recording you already have. Listen to both versions and take home the complete mix.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "AI Song Remixer",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "cbb5cea8f63b107e8f9bfbe7b3d526e62ebc23cefaea307bbe540346e7eb2826",
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:eae0d346b72a1a2d1916adfb3edc2189fe4575ba01a371500b7bf41317c6a3cb",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "AI Song Remixer Pricing | Free, Plus and Studio",
+      "description": "Compare AI Song Remixer pricing for free MP3 exports and paid WAV downloads. See monthly and yearly billing before choosing a plan.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "3fb4e0878ea864a8f42f1dacaa8609b7fb430af30e429fa6623165e0f083a507",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:dcf2610093ecc1c876b5e5a47ada0ff8a039c2ea72a5d486eb1424be5bfd86ad",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/about/",
+      "contentKey": "about",
+      "title": "About AI Song Remixer",
+      "description": "See how AI Song Remixer edits a recording, what stays in your browser, and who runs the site.",
+      "index": false,
+      "canonical": "/about/",
+      "navLabel": "About",
+      "role": "about",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/about/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "9a47dc94f64818ec8007fcec9edd103783c3d9392b198d6a6856a8d0a6edf82e",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:af4ce4ac9725b109be45809e3762727f95c993146ea541d0569dde4fd57aa6b3",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Contact AI Song Remixer — Support",
+      "description": "Use the contact form for remix problems, feature requests, billing, privacy requests or rights complaints.",
+      "index": false,
+      "canonical": "/contact/",
+      "navLabel": "Contact",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "3c1566490461bf9a19c767370ce0f4c0f042e7ef0d11bf1f593fa39d3624e508",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:62bbe5e82bfb0f13081bb81106fbd16390b1503b8da96b8d3ef2713de3de8f2a",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "AI Song Remixer Privacy Policy",
+      "description": "Read how AI Song Remixer handles audio files, subscription details and messages sent through the contact form.",
+      "index": false,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/privacy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "05891feb0ec73342c61b73d10f3cc251142f1cda8c37eb606bb7bc6bc7fd2514",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:15bfd6b9326b5e45783c349d3cc621f0eb4b91943523c38cb1b09b482438a5ef",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "AI Song Remixer Terms of Service",
+      "description": "Read the terms for editing recordings, using the results, and managing paid subscriptions.",
+      "index": false,
+      "canonical": "/terms/",
+      "navLabel": "Terms",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/terms/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "0bbf02dc8a01c5e34d34d59c79e84018d91dbc118fc97d5f7011ebab9929d295",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:7f2bfe70fbdf88f9da47eb72780ef01386c8538ed97103ea5cd12a6121c6a2ad",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
+    }
+  ],
+  "nav": [
+    {
+      "label": "AI Song Remixer",
+      "href": "/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    }
+  ],
+  "navGroups": [],
+  "navMore": [],
+  "design": {
+    "background": "#a7dcd4",
+    "surface": "#effaf7",
+    "text": "#142f2b",
+    "accent": "#075a4f",
+    "font": "Onest, sans-serif"
+  },
+  "visual": {
+    "layoutArchetype": "",
+    "navigationModel": "",
+    "radiusFamily": "",
+    "buttonGeometry": "",
+    "surfaceTreatment": "",
+    "backgroundTexture": "",
+    "sectionSequence": [
+      "tool",
+      "how-it-works",
+      "listen-to-an-example",
+      "formats-and-limits",
+      "choose-the-edit",
+      "workflow-fit",
+      "check-the-export",
+      "before-you-share",
+      "remix-now"
+    ],
+    "density": "comfortable",
+    "motion": "responsive",
+    "motionMotifs": [
+      ""
+    ],
+    "typeScale": 1.42,
+    "headingWeight": 650,
+    "headingCase": "none",
+    "contentMeasure": 72,
+    "maxWidth": 1184,
+    "colors": {
+      "background": "#a7dcd4",
+      "surface": "#effaf7",
+      "text": "#142f2b",
+      "accent": "#075a4f",
+      "secondary": "#ffffff",
+      "gradient": {
+        "angle": 195,
+        "from": "#94ccc4",
+        "to": "#77b5ac"
+      },
+      "font": "Onest, sans-serif",
+      "headingFont": "Unbounded, sans-serif"
+    },
+    "variantDefaults": {
+      "tool": "Wide waveform strips appear only after decoding or producing",
+      "button": "Primary button, secondary button and not-ready button: the n"
+    },
+    "aestheticDirection": "",
+    "customDialect": {
+      "space": {
+        "related": 1,
+        "group": 1,
+        "section": 1.1
+      },
+      "textureOpacity": 0
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "The same song, a different feel",
+      "lede": "Remix a recording you already have, hear both versions, and save the full edit."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
+  },
+  "composition": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "group",
+          "variant": "A single daylight colour field opening directly into the fil",
+          "children": [
+            {
+              "type": "hero"
+            },
+            {
+              "type": "tool",
+              "variant": "One bounded card with a top file and preset lane and two act",
+              "source": "tool",
+              "capability": "song-remix"
+            }
+          ]
+        },
+        {
+          "type": "steps",
+          "source": "how-it-works"
+        },
+        {
+          "type": "row",
+          "collapse": "stack",
+          "children": [
+            {
+              "type": "media",
+              "source": "listen-to-an-example",
+              "span": 4
+            },
+            {
+              "type": "prose",
+              "source": "listen-to-an-example",
+              "span": 8
+            }
+          ]
+        },
+        {
+          "type": "stack",
+          "children": [
+            {
+              "type": "prose",
+              "source": "formats-and-limits"
+            },
+            {
+              "type": "prose",
+              "source": "choose-the-edit"
+            },
+            {
+              "type": "prose",
+              "source": "workflow-fit"
+            }
+          ]
+        },
+        {
+          "type": "steps",
+          "source": "check-the-export"
+        },
+        {
+          "type": "prose",
+          "source": "before-you-share"
+        },
+        {
+          "type": "faq"
+        },
+        {
+          "type": "actions",
+          "source": "remix-now"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "routeCompositions": {
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "cards",
+            "source": "plans"
+          },
+          {
+            "type": "table",
+            "source": "comparison",
+            "mobilePresentation": "cards"
+          },
+          {
+            "type": "faq",
+            "source": "faq"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/about/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "method"
+          },
+          {
+            "type": "prose",
+            "source": "scope"
+          },
+          {
+            "type": "prose",
+            "source": "operator"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "actions",
+            "variant": "Working platform contact form with delivery status"
+          },
+          {
+            "type": "prose",
+            "source": "remix-help"
+          },
+          {
+            "type": "prose",
+            "source": "payments-and-rights"
+          },
+          {
+            "type": "prose",
+            "source": "outside-support"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/privacy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "stack",
+            "children": [
+              {
+                "type": "prose",
+                "source": "audio"
+              },
+              {
+                "type": "prose",
+                "source": "billing"
+              },
+              {
+                "type": "prose",
+                "source": "messages"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/terms/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "stack",
+            "children": [
+              {
+                "type": "prose",
+                "source": "recording-rights"
+              },
+              {
+                "type": "prose",
+                "source": "subscriptions"
+              },
+              {
+                "type": "prose",
+                "source": "refunds"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "group",
+            "variant": "A single daylight colour field opening directly into the fil",
+            "children": [
+              {
+                "type": "hero"
+              },
+              {
+                "type": "tool",
+                "variant": "One bounded card with a top file and preset lane and two act",
+                "source": "tool",
+                "capability": "song-remix"
+              }
+            ]
+          },
+          {
+            "type": "steps",
+            "source": "how-it-works"
+          },
+          {
+            "type": "row",
+            "collapse": "stack",
+            "children": [
+              {
+                "type": "media",
+                "source": "listen-to-an-example",
+                "span": 4
+              },
+              {
+                "type": "prose",
+                "source": "listen-to-an-example",
+                "span": 8
+              }
+            ]
+          },
+          {
+            "type": "stack",
+            "children": [
+              {
+                "type": "prose",
+                "source": "formats-and-limits"
+              },
+              {
+                "type": "prose",
+                "source": "choose-the-edit"
+              },
+              {
+                "type": "prose",
+                "source": "workflow-fit"
+              }
+            ]
+          },
+          {
+            "type": "steps",
+            "source": "check-the-export"
+          },
+          {
+            "type": "prose",
+            "source": "before-you-share"
+          },
+          {
+            "type": "faq"
+          },
+          {
+            "type": "actions",
+            "source": "remix-now"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
+  },
+  "capabilities": [],
+  "toolSpecs": [
+    {
+      "id": "song-remix",
+      "title": "Prepare remix",
+      "jtbd": "Remix one local MP3 or WAV recording with a preset and adjustable tempo and dynamics, compare seekable original and remix playback, and download the full remix as MP3 or as an entitled WAV.",
+      "inputs": [
+        {
+          "id": "source",
+          "kind": "file",
+          "label": "Choose file",
+          "help": "After preparation, each player has a keyboard seek slider: [data-seek=original] and [data-seek=remix].",
+          "required": true,
+          "typical": {
+            "kind": "song",
+            "profile": "A complete three-minute vocal recording, MP3 or WAV, roughly 4–32 MB."
+          }
+        },
+        {
+          "id": "preset",
+          "kind": "select",
+          "label": "Preset",
+          "required": true,
+          "options": [
+            {
+              "value": "punch",
+              "label": "Punch"
+            },
+            {
+              "value": "warm",
+              "label": "Warm"
+            },
+            {
+              "value": "clear",
+              "label": "Clear"
+            }
+          ]
+        },
+        {
+          "id": "tempo",
+          "kind": "number",
+          "label": "Tempo",
+          "required": true
+        },
+        {
+          "id": "dynamics",
+          "kind": "number",
+          "label": "Dynamics",
+          "required": true
+        }
+      ],
+      "output": {
+        "label": "Original and remix",
+        "description": "Stretch full decoded audio by 100/tempo without changing pitch, then apply preset EQ and dynamics. Report actual remix duration to one decimal, e.g. Remix length: 3.2 s. Each seek slider uses seconds"
+      },
+      "acceptance": [
+        {
+          "id": "compare-and-download",
+          "given": {
+            "preset": "warm",
+            "tempo": "125",
+            "dynamics": "60"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "Remix length: 3.2 s"
+            }
+          ],
+          "actions": [
+            {
+              "do": "click",
+              "target": "@primary"
+            },
+            {
+              "do": "wait-for",
+              "target": "[data-tool-output]",
+              "attr": "data-state",
+              "value": "success",
+              "timeoutMs": 8000
+            },
+            {
+              "do": "click",
+              "target": "Play original"
+            },
+            {
+              "do": "expect-audio"
+            },
+            {
+              "do": "click",
+              "target": "Pause original"
+            },
+            {
+              "do": "click",
+              "target": "[data-seek=original]"
+            },
+            {
+              "do": "press",
+              "key": "Home"
+            },
+            {
+              "do": "press",
+              "key": "ArrowRight"
+            },
+            {
+              "do": "wait-for",
+              "target": "[data-seek=original]",
+              "attr": "aria-valuenow",
+              "value": "0.1",
+              "timeoutMs": 8000
+            },
+            {
+              "do": "click",
+              "target": "Play remix"
+            },
+            {
+              "do": "expect-audio"
+            },
+            {
+              "do": "click",
+              "target": "Pause remix"
+            },
+            {
+              "do": "click",
+              "target": "[data-seek=remix]"
+            },
+            {
+              "do": "press",
+              "key": "Home"
+            },
+            {
+              "do": "press",
+              "key": "ArrowRight"
+            },
+            {
+              "do": "wait-for",
+              "target": "[data-seek=remix]",
+              "attr": "aria-valuenow",
+              "value": "0.1",
+              "timeoutMs": 8000
+            },
+            {
+              "do": "download",
+              "target": "Download MP3",
+              "minBytes": 10000,
+              "type": "mp3",
+              "minSeconds": 3
+            }
+          ],
+          "files": {
+            "source": {
+              "name": "shipsite-test-music.wav",
+              "mimeType": "audio/wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+            }
+          }
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "本机解码、变速和编码；只从本站按需加载处理库，录音与产物不外传。"
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "Remix one local MP3 or WAV recording with a preset and adjustable tempo and dynamics, compare seekable original and remix playback, and download the full remix as MP3 or as an entitled WAV."
+    ],
+    "requiresAuth": true,
+    "requiresBilling": false
+  },
+  "publicSalesAllowed": false,
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in"
+    ]
+  },
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
+  "demandSelectionHash": "a2a2183bb3a9125193a5096d0ba1b76964944ab06b16bea837f8243b742b4d5f",
+  "assetPlan": [
+    {
+      "path": "/images/take-review.png",
+      "subject": "Musician checking a recording in headphones",
+      "purpose": "",
+      "alt": "Musician listening in a recording studio.",
+      "source": "https://images.pexels.com/photos/5650531/pexels-photo-5650531.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/close-up-of-headphones-hanging-on-a-metal-wall-5650531/",
+      "license": "pexels-license",
+      "attribution": "cottonbro studio via Pexels",
+      "kind": "decorative",
+      "role": "hero-subject",
+      "route": "/",
+      "sectionId": null,
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Wide crop below the tool, natural light and no text overlay."
+    },
+    {
+      "path": "/images/vocal-take.png",
+      "subject": "Vocalist recording a take",
+      "purpose": "",
+      "alt": "Singer recording into a microphone.",
+      "source": "https://images.pexels.com/photos/8412349/pexels-photo-8412349.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/a-woman-wearing-a-leather-jacket-and-headphones-8412349/",
+      "license": "pexels-license",
+      "attribution": "ANTONI SHKRABA production via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "how-it-works",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Close crop around mouth and microphone, no painted labels."
+    },
+    {
+      "path": "/images/rehearsal.png",
+      "subject": "Musicians rehearsing together",
+      "purpose": "",
+      "alt": "Musicians rehearsing together.",
+      "source": "https://images.pexels.com/photos/7802584/pexels-photo-7802584.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/men-sitting-on-the-couch-while-rehearsing-7802584/",
+      "license": "pexels-license",
+      "attribution": "Pavel Danilyuk via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "choose-the-edit",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Landscape framing that keeps the players together in the picture."
+    },
+    {
+      "path": "/images/second-playback.png",
+      "subject": "Listener checking audio on a phone",
+      "purpose": "",
+      "alt": "Listener using a phone to play music.",
+      "source": "https://images.pexels.com/photos/6958629/pexels-photo-6958629.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/man-with-headphones-around-his-neck-using-cell-phone-6958629/",
+      "license": "pexels-license",
+      "attribution": "kaboompics via Pexels",
+      "kind": "decorative",
+      "role": "gallery-media",
+      "route": "/",
+      "sectionId": null,
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Place by the export checks, close crop focused on the hands and phone."
+    },
+    {
+      "path": "/images/entities/uses-per-month.svg",
+      "subject": "Paid uses per month",
+      "purpose": "",
+      "alt": "Paid uses per month",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "uses-per-month",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/wav-exports-per-month.svg",
+      "subject": "WAV exports per month",
+      "purpose": "",
+      "alt": "WAV exports per month",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "wav-exports-per-month",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/saved-presets.svg",
+      "subject": "Saved presets",
+      "purpose": "",
+      "alt": "Saved presets",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "saved-presets",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
+  "recipeCss": ":root{--background:#a7dcd4;--surface:#effaf7;--text:#142f2b;--accent:#075a4f;--secondary:#fff;--heading-font:Unbounded,sans-serif;--font:Onest,sans-serif;--gap:8px;--section-space:64px}body{margin:0;background:var(--background);color:var(--text);font:17px/1.55 var(--font)}h1,h2,h3,.lead{text-wrap:balance}h1{font:650 clamp(36px,6vw,72px)/1.08 var(--heading-font);letter-spacing:-.045em}p,li,figcaption{text-wrap:pretty;overflow-wrap:anywhere}button,input,select,textarea{font:inherit;min-height:44px}button,select,textarea,input:not([type=range]),.pick{border:2px solid #49746c;border-radius:6px;background:white;color:var(--text);padding:8px 16px}button:hover,select:hover,input:hover,.pick:hover{background:#b6dfd5}button:active,select:active,.pick:active{background:#a7dcd4}button[data-primary]{background:var(--accent);color:white}button[data-primary]:hover{background:#064a41}button[data-primary]:active{background:#04392f}button:disabled,button[data-primary][aria-disabled=true]{background:#a9d4cb;color:var(--text);border-color:#49746c}select,progress{appearance:none}progress{display:block;width:100%;height:12px;border:0;border-radius:6px;background:#b6dfd5;color:var(--accent)}progress::-webkit-progress-bar{background:#b6dfd5;border-radius:6px}progress::-webkit-progress-value{background:#075a4f;border-radius:6px}progress::-moz-progress-bar{background:#075a4f;border-radius:6px}input[type=range]{accent-color:var(--accent);width:100%}input[type=range]:active{accent-color:#04392f;outline:2px solid #075a4f}input[type=range]:disabled{opacity:.55}.drop-zone.drag-over,.drop-zone.drag-over .pick,.pick.drag-over{outline:3px solid var(--accent);background:#c6e9e2}button[data-playing=true]{background:#d4eee8;border-color:#075a4f}button[data-playing=true]:hover{background:#b6dfd5}button[data-playing=true]:active{background:#a7dcd4}:focus-visible,.pick:focus-within{outline:3px solid #142f2b;outline-offset:3px}[data-tool-output]{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}[data-tool-output][data-state=success] .waveforms{animation:arrive .15s ease-out}@keyframes arrive{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+    "executableCapabilityIds": [
+      "song-remix"
+    ],
+    "authE2E": false,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Onest:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&display=swap"
+  ],
+  "ogImage": "/images/take-review.png",
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+    {
+      "title": "Product",
+      "links": [
+        {
+          "label": "Remixer",
+          "href": "/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        }
+      ]
+    },
+    {
+      "title": "Site and support",
+      "links": [
+        {
+          "label": "About",
+          "href": "/about/"
+        },
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        },
+        {
+          "label": "Privacy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "An independent tool for editing recordings you have permission to use."
+}

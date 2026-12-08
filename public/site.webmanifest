@@ -1,0 +1,16 @@
+{
+  "name": "AI Song Remixer",
+  "short_name": "AI Song Remixer",
+  "description": "Remix a song you already have. Preview the changes in your browser and download a full MP3 without signing up.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#a7dcd4",
+  "theme_color": "#a7dcd4",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "available": [
+    "/images/rehearsal.png",
+    "/images/second-playback.png",
+    "/images/take-review.png",
+    "/images/vision-manifest.json",
+    "/images/vocal-take.png",
+    "/images/entities/uses-per-month.svg",
+    "/images/entities/wav-exports-per-month.svg",
+    "/images/entities/saved-presets.svg"
+  ],
+  "missing": []
+}
