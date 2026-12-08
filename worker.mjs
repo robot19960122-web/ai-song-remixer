@@ -151,14 +151,55 @@ async function receiveContact(request, env) {
   } catch { return reply(503); }
 }
 
+const pageViewProject = 'prj_70a3e1b3-976';
+
+async function receivePageView(request, env) {
+  if (request.method !== 'POST') return new Response(null, { status: 405 });
+  if (request.headers.get('Origin') !== new URL(request.url).origin) return new Response(null, { status: 403 });
+  if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') return new Response(null, { status: 415 });
+  const environment = env.SHIPSITE_ENVIRONMENT;
+  if (!env.DB || !env.PAGE_VIEW_LIMIT) return new Response(null, { status: 503 });
+  const key = (environment === 'preview' && request.headers.get('x-shipsite-qa-visit')) || request.headers.get('CF-Connecting-IP') || 'local';
+  try {
+    if (!(await env.PAGE_VIEW_LIMIT.limit({ key })).success) return new Response(null, { status: 429 });
+    const reader = request.body?.getReader();
+    if (!reader) return new Response(null, { status: 400 });
+    const decoder = new TextDecoder();
+    let bytes = 0, text = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > 2048) { await reader.cancel(); return new Response(null, { status: 413 }); }
+      text += decoder.decode(value, { stream: true });
+    }
+    let input;
+    try { input = JSON.parse(text + decoder.decode()); } catch { return new Response(null, { status: 400 }); }
+    if (input?.name !== 'page_view' || input.projectId !== pageViewProject || input.environment !== environment ||
+        typeof input.path !== 'string' || !/^\/(?:[a-z0-9-]+\/)*$/.test(input.path) || input.path.length > 200) {
+      return new Response(null, { status: 400 });
+    }
+    const props = input.props?.entrance === true ? '{"entrance":true}' : '{}';
+    const now = Date.now();
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM shipsite_events WHERE occurred_at < ?').bind(new Date(now - 90 * 86400000).toISOString()),
+      env.DB.prepare('INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?, ?, ?, ?, ?)')
+        .bind(`evt_${crypto.randomUUID().replaceAll('-', '').slice(0, 16)}`, 'page_view', input.path, props, new Date(now).toISOString()),
+    ]);
+    return new Response(null, { status: 204 });
+  } catch { return new Response(null, { status: 503 }); }
+}
+
 export default {
   async fetch(request, env) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
-    if (new URL(request.url).pathname === '/api/_site/contact') return receiveContact(request, env);
+    const pathname = new URL(request.url).pathname;
+    if (pathname === '/api/_site/contact') return receiveContact(request, env);
+    if (pathname === '/api/_site/events') return receivePageView(request, env);
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
-    const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
+    const cacheControl = cacheControlFor(pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);
     // The assets layer answers a miss (404) with no Content-Type header at
     // all. Paired with the nosniff header this worker always sets, firefox
@@ -193,6 +234,17 @@ export default {
       }
     }
     const status = permanentRedirectStatus(response.status);
-    return new Response(response.body, { status, statusText: status === response.status ? response.statusText : "Permanent Redirect", headers });
+    const result = new Response(response.body, { status, statusText: status === response.status ? response.statusText : "Permanent Redirect", headers });
+    const environment = env.SHIPSITE_ENVIRONMENT;
+    if (request.method === 'GET' && status === 200 && headers.get('Content-Type')?.includes('text/html') &&
+        (environment === 'preview' || environment === 'production')) {
+      return new HTMLRewriter().on('script[data-shipsite-page-view]', {
+        element(script) {
+          script.setAttribute('data-project-id', pageViewProject);
+          script.setAttribute('data-environment', environment);
+        },
+      }).transform(result);
+    }
+    return result;
   },
 };

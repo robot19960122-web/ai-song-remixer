@@ -421,6 +421,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         <SiteHeader config={renderConfig} />
         {NativeInterior ? <NativeInterior route={route} content={content} config={pageConfig(renderConfig)} /> : null}
         <SiteFooter config={renderConfig} />
+        <script defer src="/shipsite-page-view.js" data-shipsite-page-view="" data-path={route.path} />
       </body>
     </html>
   );
