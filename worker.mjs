@@ -238,10 +238,10 @@ export default {
     const environment = env.SHIPSITE_ENVIRONMENT;
     if (request.method === 'GET' && status === 200 && headers.get('Content-Type')?.includes('text/html') &&
         (environment === 'preview' || environment === 'production')) {
-      return new HTMLRewriter().on('script[data-shipsite-page-view]', {
-        element(script) {
-          script.setAttribute('data-project-id', pageViewProject);
-          script.setAttribute('data-environment', environment);
+      return new HTMLRewriter().on('body[data-composition="native-authored"]', {
+        element(body) {
+          body.setAttribute('data-shipsite-project-id', pageViewProject);
+          body.setAttribute('data-shipsite-environment', environment);
         },
       }).transform(result);
     }

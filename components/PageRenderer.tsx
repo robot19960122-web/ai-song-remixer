@@ -6,6 +6,7 @@ import { recipeStyles } from "./native/recipe-styles";
 import { staticAssetHref } from "../lib/static-assets";
 import { mergeJsonLdGraph } from "../lib/json-ld-graph";
 import { shareCard } from "../lib/share-card";
+import { PageView } from "./PageView";
 // Static import by construction: the registry template always ships (empty by
 // default), so a static export can resolve it at build time. The native
 // authoring agent registers its route components there; this platform file
@@ -421,7 +422,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         <SiteHeader config={renderConfig} />
         {NativeInterior ? <NativeInterior route={route} content={content} config={pageConfig(renderConfig)} /> : null}
         <SiteFooter config={renderConfig} />
-        <script defer src="/shipsite-page-view.js" data-shipsite-page-view="" data-path={route.path} />
+        <PageView path={route.path} />
       </body>
     </html>
   );
