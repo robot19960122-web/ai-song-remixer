@@ -52,7 +52,7 @@ button[data-primary], .site-button, .remix-download {
 .home-stage ~ .ss-section { border-top: 1px solid var(--line); padding-block: var(--space-section) }
 .home-stage ~ .ss-section:nth-of-type(even) { background: #131a24 }
 .ss-section .ss-flow { max-width: 78ch }
-.ss-section:has(.ss-cards) .ss-flow { max-width: none }
+.ss-section:has(:is(.ss-cards, .pricing-grid)) .ss-flow { max-width: none }
 details { padding-block: 10px; border-bottom: 1px solid var(--line) }
 .pricing-stage {
   padding-block: clamp(22px, 2.8vw, 34px) clamp(40px, 6vw, 72px);
