@@ -54,10 +54,61 @@ button[data-primary], .site-button, .remix-download {
 .ss-section .ss-flow { max-width: 78ch }
 .ss-section:has(.ss-cards) .ss-flow { max-width: none }
 details { padding-block: 10px; border-bottom: 1px solid var(--line) }
-.pricing-card { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(16px, 2.5vw, 28px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface) }
-.pricing-card[data-recommended] { border-color: var(--accent); background: var(--secondary) }
-.billing-toggle { display: flex; gap: 8px }
-.billing-toggle button[aria-pressed=true] { background: var(--accent); color: var(--on-accent) }
+.pricing-stage {
+  padding-block: clamp(22px, 2.8vw, 34px) clamp(40px, 6vw, 72px);
+  background: radial-gradient(ellipse at 50% 8%, #25365490, transparent 66%);
+}
+.pricing-intro { display: grid; gap: 8px; margin-block-end: clamp(14px, 2.2vw, 22px) }
+.pricing-intro h1 { font-size: clamp(33px, 4.3vw, 62px) }
+.pricing-intro .lead { margin: 0 }
+.pricing-page #plans, .pricing-page #comparison, .home-stage ~ #plans { scroll-margin-top: 84px }
+.pricing-plans { display: grid; gap: 16px; max-width: 100% }
+.pricing-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px }
+.pricing-controls > span, .pricing-plan-label { font: 500 .75rem/1.4 var(--mono); color: var(--text-muted) }
+.billing-toggle { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--background) }
+.billing-toggle button { min-width: 84px; min-height: 44px; padding: 5px 12px; border: 1px solid transparent; background: transparent; font-size: .9rem; font-weight: 600 }
+.billing-toggle button[aria-pressed=true] { background: var(--secondary); border-color: #6986b5; color: var(--text) }
+.pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.8vw, 24px) }
+.pricing-card {
+  --plan-ink: #c4d1e8;
+  --plan-glow: #60779830;
+  position: relative; min-width: 0; display: flex; flex-direction: column;
+  padding: clamp(16px, 2.3vw, 29px); border: 1px solid var(--line); border-radius: 14px;
+  background: linear-gradient(145deg, var(--plan-glow), transparent 56%), var(--surface-alt);
+}
+.pricing-card[data-tier=plus] {
+  --plan-ink: var(--accent); --plan-glow: #507bd557;
+  border-color: #7f9fe1; box-shadow: inset 0 2px 0 #a6c0ff, 0 14px 32px #080d1970;
+}
+.pricing-card[data-tier=studio] { --plan-ink: #f5af9b; --plan-glow: #bb6b502c }
+.pricing-card-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 10px; margin-bottom: 10px }
+.pricing-plan-icon { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 8px; background: #101720b3; color: var(--plan-ink); font-size: 20px }
+.pricing-plan-label { border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; color: var(--plan-ink); background: #101720b3 }
+.pricing-card :is(h2, h3) { font-size: clamp(22px, 2.3vw, 31px) }
+.pricing-summary { margin: 4px 0 0; color: var(--text-muted); font-size: .93rem; flex: 1 }
+.pricing-quote { margin-block: 11px 13px }
+.pricing-amount, .pricing-billing-note { margin: 0 }
+.pricing-amount { color: var(--text-muted); font-size: .84rem; font-variant-numeric: tabular-nums }
+.pricing-amount strong { color: var(--text); font-size: clamp(36px, 4vw, 55px); letter-spacing: -.06em; line-height: 1.13 }
+.pricing-billing-note { margin-top: 3px; font-size: .82rem; color: var(--text-muted) }
+.pricing-billing-note span { color: var(--plan-ink) }
+.pricing-features { margin: 0 0 14px; padding: 12px 0 0; border-top: 1px solid var(--line); list-style: none; font-size: .91rem; display: grid; gap: 4px }
+.pricing-features > li { display: flex; align-items: baseline; gap: 9px }
+.pricing-features > li::before { content: ""; flex: 0 0 9px; height: 5px; border: solid var(--plan-ink); border-width: 0 0 2px 2px; transform: translateY(-2px) rotate(-45deg) }
+.pricing-action :is(button, .site-button) { width: 100%; display: flex; justify-content: center; text-align: center; font-weight: 650 }
+.pricing-action .site-button { background: var(--surface); border-color: var(--line); color: var(--text) }
+.pricing-action .site-button:hover { border-color: var(--accent) }
+.pricing-card[data-tier=plus] .pricing-action button { color: var(--on-accent); background: var(--accent); border-color: var(--accent) }
+.pricing-card[data-tier=studio] .pricing-action button:hover:not(:disabled) { border-color: var(--plan-ink) }
+.pricing-feedback { margin: 0; color: var(--accent); font-size: .88rem }
+.pricing-feedback:empty { display: none }
+.pricing-compare-link { justify-self: start; font-weight: 600 }
+@media (max-width: 719px) {
+  .pricing-grid { grid-template-columns: minmax(0, 1fr) }
+  .pricing-card-top { margin-bottom: 7px }
+  .pricing-card .pricing-quote { margin-block: 7px 9px }
+  .pricing-card .pricing-features { padding-top: 8px; margin-bottom: 12px }
+}
 .remix-tool {
   width: 100%; border: 1px solid #465166; border-radius: var(--radius); padding: clamp(13px, 2.4vw, 30px);
   background: var(--surface); box-shadow: 0 12px 40px #080c1590; scroll-margin-top: 84px;

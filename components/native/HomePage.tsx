@@ -5,6 +5,7 @@ import {HomeClosingLink} from './HomeClosingLink';
 import {CopySection} from './ReadingCopy';
 import type {NativeRouteProps} from './registry';
 import {RemixTool} from './RemixTool';
+import {PricingPlans} from './PricingPlans';
 
 export default function HomePage({content, config}: NativeRouteProps) {
   const closingAction = content.ctas?.find(cta => cta.primary);
@@ -21,6 +22,10 @@ export default function HomePage({content, config}: NativeRouteProps) {
 
         return (
           <Fragment key={section.id}>
+            <Section id="plans" title="Remix for free, upgrade for WAV" lead="Compare full MP3 downloads, WAV export allowances, and saved presets.">
+              <PricingPlans home />
+              <a className="pricing-compare-link" href="/pricing/#comparison">Compare all plan features <span aria-hidden="true">→</span></a>
+            </Section>
             {content.faq?.length ? (
               <Section id="faq" title="FAQ">
                 {content.faq.map(entry => (

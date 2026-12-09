@@ -1,13 +1,8 @@
 import Stripe from 'stripe';
 import {readGoogleSession} from './google-auth.mjs';
 import {getRemixAccess, parsePreset, reserveWav, savePreset, settleWav} from './remix-entitlements.mjs';
+import {checkoutChoices as choices} from '../lib/remix-plans.mjs';
 
-const choices = {
-  plus_month: {plan:'plus', interval:'month', amount:1000},
-  plus_year: {plan:'plus', interval:'year', amount:10000},
-  studio_month: {plan:'studio', interval:'month', amount:1499},
-  studio_year: {plan:'studio', interval:'year', amount:14990},
-};
 const paidEvents = new Set(['invoice.paid','checkout.session.completed','checkout.session.async_payment_succeeded']);
 const lifecycleEvents = new Set(['customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.payment_failed']);
 const riskEvents = new Set(['charge.refunded','charge.dispute.created','radar.early_fraud_warning.created']);

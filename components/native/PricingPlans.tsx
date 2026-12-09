@@ -1,83 +1,115 @@
 'use client';
+
 import {useEffect, useState} from 'react';
 import {useAccount} from '@/components/AccountArea';
-import {Cards} from '@/components/Layout';
-import type {PageCta} from '@/lib/content';
-import {supportUi as ui} from '@/lib/ui-strings';
+import {checkoutChoices, paidPlans} from '@/lib/remix-plans.mjs';
+import {RemixIcon} from './RemixIcon';
 
-export function PricingPlans({items, free}: {items: {title:string;body:string}[]; free?:PageCta}) {
+const tiers = [
+  {id: 'free', name: 'Free', icon: 'play-circle', summary: 'For quick remixes and full MP3 downloads.'},
+  {id: 'plus', name: paidPlans.plus.name, icon: 'waveform', summary: 'For creators who want lossless exports.'},
+  {id: 'studio', name: paidPlans.studio.name, icon: 'sliders-horizontal', summary: 'For frequent remixes and more saved setups.'},
+] as const;
+
+const wholeDollars = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', minimumFractionDigits: 0});
+const exactDollars = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
+const dollars = (cents: number) => (cents % 100 === 0 ? wholeDollars : exactDollars).format(cents / 100);
+
+export function PricingPlans({home = false}: {home?: boolean}) {
+  const account = useAccount();
   const [annual, setAnnual] = useState(false);
-  const period = Number(annual);
-  const account=useAccount();
-  const [enabled,setEnabled]=useState(false);
-  const [busy,setBusy]=useState(false);
-  const [status,setStatus]=useState('');
-  useEffect(()=>{
-    const controller=new AbortController();
-    fetch('/api/pay/config',{cache:'no-store',signal:controller.signal})
-      .then(response=>response.ok?response.json():null)
-      .then(data=>setEnabled(data?.enabled===true)).catch(()=>undefined);
-    if (new URLSearchParams(window.location.search).get('checkout')==='returned') {
-      setStatus('If you completed payment, your plan will update after Stripe confirms it.');
+  const [availability, setAvailability] = useState<'loading' | 'ready' | 'unavailable'>('loading');
+  const [pending, setPending] = useState<keyof typeof paidPlans | null>(null);
+  const [message, setMessage] = useState('');
+  const Heading = home ? 'h3' : 'h2';
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/pay/config', {cache: 'no-store', signal: controller.signal})
+      .then(response => response.ok ? response.json() : null)
+      .then(data => setAvailability(data?.enabled === true ? 'ready' : 'unavailable'))
+      .catch(() => { if (!controller.signal.aborted) setAvailability('unavailable'); });
+    if (!home && new URLSearchParams(window.location.search).get('checkout') === 'returned') {
+      setMessage('If you completed payment, your plan will update after Stripe confirms it.');
     }
-    return ()=>controller.abort();
-  },[]);
-  async function buy(column:number) {
-    if (account.status!=='signed-in') {
+    return () => controller.abort();
+  }, [home]);
+
+  async function subscribe(plan: keyof typeof paidPlans) {
+    if (account.status !== 'signed-in') {
       document.querySelector<HTMLButtonElement>('[data-shipsite-google-login]:not(:disabled)')?.click();
-      setStatus('Sign in with Google before subscribing.');
+      setMessage('Sign in with Google before subscribing.');
       return;
     }
-    setBusy(true);
-    setStatus('');
+
+    setPending(plan);
+    setMessage('');
     try {
-      const choice=(column===1?'plus':'studio')+'_'+(annual?'year':'month');
-      const response=await fetch('/api/pay/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({choice})});
-      const data=await response.json();
-      if (!response.ok || typeof data.url!=='string') {
-        throw new Error(data.error==='manage_existing_subscription'?'Manage your current subscription from the account menu.':'Checkout is not available. If you have an open checkout, finish it or try again later.');
+      const response = await fetch('/api/pay/checkout', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({choice: `${plan}_${annual ? 'year' : 'month'}`}),
+      });
+      const data = await response.json();
+      if (!response.ok || typeof data.url !== 'string') {
+        throw new Error(data.error === 'manage_existing_subscription'
+          ? 'Manage your current subscription from the account menu.'
+          : 'Checkout could not be opened. If you already have a checkout open, finish it or try again later.');
       }
       window.location.assign(data.url);
-    } catch(error) {
-      setStatus(error instanceof Error?error.message:'Checkout could not be opened.');
-      setBusy(false);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Checkout could not be opened.');
+      setPending(null);
     }
   }
-  return <>
-    <div className="billing-toggle" role="group" aria-label={ui.billingPeriod}>
-      <button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>{ui.monthly}</button>
-      <button type="button" aria-pressed={annual} onClick={() => setAnnual(true)}>{ui.yearly}</button>
+
+  return <div className="pricing-plans">
+    <div className="pricing-controls">
+      <div className="billing-toggle" role="group" aria-label="Billing period">
+        <button type="button" aria-pressed={!annual} disabled={pending !== null} onClick={() => setAnnual(false)}>Monthly</button>
+        <button type="button" aria-pressed={annual} disabled={pending !== null} onClick={() => setAnnual(true)}>Yearly</button>
+      </div>
+      <span>Prices in USD</span>
     </div>
-    <Cards>{[0, 1 + period, 3 + period].map((index, column) => {
-      const item = items[index];
-      if (!item) return null;
-      return <article className="pricing-card" data-recommended={column === 1 ? '' : undefined} key={column}>
-        <h3>{item.title}</h3><p>{renderCopy(item.body)}</p>
-        {column === 0 ? free && <a className="site-button" href={free.href}>{free.label}</a> : enabled
-          ? account.status==='signed-in' && account.subscription
-            ? <form action="/api/pay/portal" method="post"><button type="submit">Manage subscription</button></form>
-            : <button type="button" disabled={busy} onClick={()=>{void buy(column);}}>Subscribe to {item.title}</button>
-          : <p>{ui.comingSoon}</p>}
-      </article>;
-    })}</Cards>
-    <p role="status">{status}</p>
-  </>;
-}
+    <div className="pricing-grid">
+      {tiers.map(tier => {
+        const {id, name, icon, summary} = tier;
+        const current = account.status === 'signed-in' && account.plan === id;
+        const subscriber = account.status === 'signed-in' && account.subscription;
+        const paid = id !== 'free';
+        const monthly = paid ? checkoutChoices[`${id}_month`].amount : 0;
+        const yearly = paid ? checkoutChoices[`${id}_year`].amount : 0;
+        const amount = annual ? Math.round(yearly / 12) : monthly;
+        const features = paid
+          ? ['Full MP3 downloads', `${paidPlans[id].wav} WAV exports per month`, `${paidPlans[id].presets} saved presets`]
+          : ['Remix MP3 or WAV files', 'Full MP3 downloads', 'No account required'];
 
-
-function renderCopy(value: string) {
-  const text = String(value ?? "");
-  const chunks = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
-  return chunks.map((chunk, index) => {
-    const bold = /^\*\*([^*]+)\*\*$/.exec(chunk);
-    if (bold) return <strong key={index}>{bold[1]}</strong>;
-    const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(chunk);
-    if (!link) return chunk;
-    const label = link[1];
-    const href = link[2];
-    if (href.startsWith("https://")) {
-      return <a key={index} href={href} data-prose-link="" rel="nofollow noopener" target="_blank">{label}</a>;
-    }
-    return <a key={index} href={href} data-prose-link="">{label}</a>;
-  });
+        return <article className="pricing-card" data-tier={id} aria-labelledby={`plan-${id}`} key={id}>
+          <div className="pricing-card-top">
+            <span className="pricing-plan-icon"><RemixIcon name={icon} /></span>
+            {current ? <span className="pricing-plan-label">Current plan</span>
+              : id === 'plus' ? <span className="pricing-plan-label">Recommended</span> : null}
+          </div>
+          <Heading id={`plan-${id}`}>{name}</Heading>
+          <p className="pricing-summary">{summary}</p>
+          <div className="pricing-quote">
+            <p className="pricing-amount"><strong>{dollars(amount)}</strong>{paid && <span> / month</span>}</p>
+            <p className="pricing-billing-note">{!paid ? 'Free with no subscription'
+              : annual ? <>{dollars(yearly)} billed yearly <span>· Save {dollars(monthly * 12 - yearly)}</span></>
+                : id === 'plus' ? '$9 first month for new subscribers' : 'Billed monthly'}</p>
+          </div>
+          <ul className="pricing-features">{features.map(feature => <li key={feature}>{feature}</li>)}</ul>
+          <div className="pricing-action">
+            {!paid ? <a className="site-button" href={home ? '#song-remix' : '/#song-remix'}>Start a free remix</a>
+              : subscriber ? <form action="/api/pay/portal" method="post"><button type="submit">Manage subscription</button></form>
+                : <button type="button" disabled={availability !== 'ready' || account.status === 'loading' || pending !== null} onClick={() => { void subscribe(id); }}>
+                  {pending === id ? 'Opening checkout…' : availability === 'unavailable' ? 'Checkout unavailable' : `Subscribe to ${name}`}
+                </button>}
+            {pending === id && <p className="pricing-feedback" role="status">Connecting to Stripe…</p>}
+          </div>
+        </article>;
+      })}
+    </div>
+    <p className="pricing-feedback" role="status">{message}</p>
+  </div>;
 }

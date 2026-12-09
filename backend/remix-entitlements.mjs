@@ -1,7 +1,4 @@
-export const plans = Object.freeze({
-  plus: {wav: 30, presets: 10},
-  studio: {wav: 100, presets: 40},
-});
+import {paidPlans} from '../lib/remix-plans.mjs';
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 const active = 'eligible = 1 AND risk_hold = 0 AND paid_until > ?';
@@ -23,7 +20,7 @@ export function quotaWindow(anchor, now) {
 
 async function paidState(db, sub, now) {
   const row = await db.prepare(`SELECT plan, cycle_anchor, revision FROM remix_billing_accounts WHERE google_sub = ? AND ${active}`).bind(sub, now).first();
-  const limits = plans[row?.plan];
+  const limits = paidPlans[row?.plan];
   if (!limits || !row.cycle_anchor || row.cycle_anchor > now) return null;
   return {...row, limits, window:quotaWindow(row.cycle_anchor, now)};
 }
