@@ -151,11 +151,15 @@ async function receiveContact(request, env) {
   } catch { return reply(503); }
 }
 
+import { handleGoogleAuth, isGoogleAuthPath } from './backend/google-auth.mjs';
+
 export default {
   async fetch(request, env) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
-    if (new URL(request.url).pathname === '/api/_site/contact') return receiveContact(request, env);
+    const url = new URL(request.url);
+    if (isGoogleAuthPath(url.pathname)) return handleGoogleAuth(request, env, url);
+    if (url.pathname === '/api/_site/contact') return receiveContact(request, env);
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
