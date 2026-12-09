@@ -1,10 +1,47 @@
-import {Container} from '@/components/Layout';
+import {Fragment} from 'react';
+import {Closing, Container, Section} from '@/components/Layout';
 import {uiStringsFor} from '@/lib/ui-strings';
+import {HomeClosingLink} from './HomeClosingLink';
+import {CopySection} from './ReadingCopy';
 import type {NativeRouteProps} from './registry';
 import {RemixTool} from './RemixTool';
 
 export default function HomePage({content, config}: NativeRouteProps) {
-  return <main id="main-content"><Container className="home-stage"><h1>{content.h1}</h1><p className="lead">{renderCopy(content.heroText)}</p><RemixTool strings={uiStringsFor(config.language ?? 'en')} /></Container></main>;
+  const closingAction = content.ctas?.find(cta => cta.primary);
+
+  return (
+    <main id="main-content">
+      <Container className="home-stage">
+        <h1>{content.h1}</h1>
+        <p className="lead">{renderCopy(content.heroText)}</p>
+        <RemixTool strings={uiStringsFor(config.language ?? 'en')} />
+      </Container>
+      {content.sections?.map(section => {
+        if (section.id !== 'remix-now') return <CopySection key={section.id} section={section} />;
+
+        return (
+          <Fragment key={section.id}>
+            {content.faq?.length ? (
+              <Section id="faq" title="FAQ">
+                {content.faq.map(entry => (
+                  <details key={entry.question}>
+                    <summary>{entry.question}</summary>
+                    <p>{renderCopy(entry.answer)}</p>
+                  </details>
+                ))}
+              </Section>
+            ) : null}
+            <Closing
+              id={section.id}
+              title={section.title}
+              line={renderCopy(section.body)}
+              action={closingAction && <HomeClosingLink href={closingAction.href} label={closingAction.label} />}
+            />
+          </Fragment>
+        );
+      })}
+    </main>
+  );
 }
 
 

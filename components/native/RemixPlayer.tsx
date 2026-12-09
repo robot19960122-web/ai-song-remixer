@@ -1,60 +1,78 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { formatMessage, type UiStrings } from '@/lib/ui-strings';
+import {useRef, useState} from 'react';
+import type {UiStrings} from '@/lib/ui-strings';
+import {RemixIcon} from './RemixIcon';
 
-export function RemixPlayer({ kind, src, duration, strings: t }: {kind: 'original' | 'remix'; src: string; duration: number; strings: UiStrings}) {
-  const ref = useRef<HTMLAudioElement>(null);
-  const [playing, setPlaying] = useState(false);
+export type Track = {url: string; duration: number; peaks: number[]};
+type Version = 'original' | 'remix';
+
+export function formatDuration(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+}
+
+export function RemixPlayer({source, result, strings: t}: {source: Track; result?: Track; strings: UiStrings}) {
+  const audio = useRef<HTMLAudioElement>(null);
+  const nextPosition = useRef<number | null>(null);
+  const resume = useRef(false);
+  const [selection, setSelection] = useState<{kind: Version; url: string}>({kind: 'original', url: source.url});
   const [time, setTime] = useState(0);
+  const [playing, setPlaying] = useState(false);
   const [error, setError] = useState(false);
-  const original = kind === 'original';
-  const seekMax = Math.max(.1, Math.floor(duration * 10) / 10);
-  // Media timestamps can land just below the requested tenth of a second.
-  const seekTime = Math.min(seekMax, Math.round(time * 10) / 10);
-  function seek(position: number) {
-    if (ref.current) ref.current.currentTime = position;
-    setTime(position);
+  const kind = selection.kind === 'remix' && result?.url === selection.url ? 'remix' : 'original';
+  const track = kind === 'remix' ? result! : source;
+  const progress = Math.min(1, time / track.duration);
+  const action = kind === 'original' ? (playing ? t.pauseOriginal : t.playOriginal) : (playing ? t.pauseRemix : t.playRemix);
+
+  function play(element: HTMLAudioElement) {
+    setError(false);
+    void element.play().catch(() => setError(true));
   }
-  const action = original ? (playing ? t.pauseOriginal : t.playOriginal) : (playing ? t.pauseRemix : t.playRemix);
-  return <div className="remix-player">
-    <p>{formatMessage(original ? t.originalLength : t.remixLength, { seconds: duration.toFixed(1) })}</p>
-    <audio ref={ref} src={src} preload="metadata" onPlay={event => {
-      const audio = event.currentTarget;
-      audio.closest('[data-tool-output]')?.querySelectorAll('audio').forEach(other => { if (other !== audio) other.pause(); });
-      setPlaying(true);
-    }} onPause={event => {
-      setPlaying(false);
-      setTime(event.currentTarget.currentTime);
-    }} onEnded={event => {
-      setPlaying(false);
-      setTime(event.currentTarget.currentTime);
-    }} onTimeUpdate={event => {
-      const audio = event.currentTarget;
-      if (!audio.paused) setTime(audio.currentTime);
-    }} />
-    <button type="button" data-playing={playing} onClick={() => {
-      const audio = ref.current;
-      if (!audio) return;
-      setError(false);
-      if (audio.paused) void audio.play().catch(() => setError(true));
-      else audio.pause();
-    }}>{action}</button>
-    <input type="range" data-seek={kind} aria-label={original ? t.seekOriginal : t.seekRemix} min={0} max={seekMax} step={.1} aria-valuenow={seekTime} value={seekTime} onChange={event => seek(event.currentTarget.valueAsNumber)} onKeyDown={event => {
-      const current = event.currentTarget.valueAsNumber;
-      let next: number;
-      switch (event.key) {
-        case 'Home': next = 0; break;
-        case 'End': next = seekMax; break;
-        case 'ArrowUp':
-        case 'ArrowRight': next = current + .1; break;
-        case 'ArrowDown':
-        case 'ArrowLeft': next = current - .1; break;
-        default: return;
-      }
-      event.preventDefault();
-      seek(Math.max(0, Math.min(seekMax, Math.round(next * 10) / 10)));
-    }} />
+  function select(version: Version) {
+    const next = version === 'original' ? source : result;
+    const element = audio.current;
+    if (!next || !element || version === kind) return;
+    resume.current = !element.paused;
+    nextPosition.current = Math.min(next.duration, (element.currentTime / track.duration) * next.duration);
+    element.pause();
+    setTime(nextPosition.current);
+    setSelection({kind: version, url: next.url});
+  }
+
+  return <div className="remix-deck">
+    <div className="remix-deck-head">
+      <div className="remix-segments" role="group" aria-label={t.listeningVersion}>
+        <button type="button" aria-pressed={kind === 'original'} onClick={() => select('original')}>{t.original}</button>
+        <button type="button" aria-pressed={kind === 'remix'} disabled={!result} onClick={() => select('remix')}>{t.remix}</button>
+      </div>
+      <output className="remix-clock">{formatDuration(Math.min(time, track.duration))} / {formatDuration(track.duration)}</output>
+    </div>
+    <svg className="remix-waveform" aria-hidden="true" viewBox={`0 0 ${track.peaks.length * 3} 64`} preserveAspectRatio="none">
+      {track.peaks.map((peak, index) => <rect key={index} className={index / track.peaks.length < progress ? 'played' : undefined} x={index * 3} width="2" y={32 - peak} height={peak * 2} />)}
+    </svg>
+    <audio ref={audio} src={track.url} preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+      onEnded={() => setPlaying(false)} onTimeUpdate={event => setTime(event.currentTarget.currentTime)}
+      onLoadedMetadata={event => {
+        const element = event.currentTarget;
+        const position = Math.min(nextPosition.current ?? 0, element.duration);
+        nextPosition.current = null;
+        element.currentTime = position;
+        setTime(position);
+        if (resume.current) { resume.current = false; play(element); }
+      }} />
+    <div className="remix-transport">
+      <button type="button" className="remix-play" aria-label={action} onClick={() => {
+        const element = audio.current;
+        if (element?.paused) play(element);
+        else element?.pause();
+      }}><RemixIcon name={playing ? 'pause' : 'play'} /></button>
+      <input type="range" min={0} max={track.duration} step=".01" value={Math.min(time, track.duration)}
+        aria-label={kind === 'original' ? t.seekOriginal : t.seekRemix} onChange={event => {
+          const position = event.currentTarget.valueAsNumber;
+          if (audio.current) audio.current.currentTime = position;
+          setTime(position);
+        }} />
+    </div>
     {error && <p role="alert">{t.playbackFailed}</p>}
   </div>;
 }

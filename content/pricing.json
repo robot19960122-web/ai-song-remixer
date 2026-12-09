@@ -1,47 +1,47 @@
 {
-  "title": "AI Song Remixer Pricing | Free, Plus and Studio",
-  "description": "Compare AI Song Remixer pricing for free MP3 exports and paid WAV downloads. See monthly and yearly billing before choosing a plan.",
+  "title": "AI Song Remixer Pricing | Free MP3 and Planned WAV Plans",
+  "description": "See what’s included in free MP3 remixing today. Compare the planned Plus and Studio WAV export and saved preset options.",
   "h1": "AI Song Remixer Pricing",
-  "heroText": "Keep Free for occasional edits, choose Plus for regular lossless exports, or pick Studio if you work through more recordings each month.",
+  "heroText": "Free MP3 remixing is available now with no account. Plus and Studio are planned for WAV exports and saved presets. Purchases are not open yet.",
   "ctas": [
     {
-      "label": "Make a free remix",
-      "href": "/",
+      "label": "Start a free remix",
+      "href": "/#song-remix",
       "primary": false
     }
   ],
   "sections": [
     {
       "id": "plans",
-      "title": "Choose a plan",
-      "body": "Secure checkout. Cancel anytime.",
+      "title": "Free today, paid plans in development",
+      "body": "Use Free today. Switch between Monthly and Yearly to compare planned rates.",
       "items": [
         {
           "title": "Free",
-          "body": "$0. Make a full MP3 export."
+          "body": "$0. Remix an MP3 or WAV and download the full MP3. No account required."
         },
         {
           "title": "Plus",
-          "body": "Recommended. $9 for your first month for new customers, then $10/month. Includes lossless WAV download and saved presets."
+          "body": "Planned at $9 for the first month for new customers, then $10/month. Includes WAV exports and saved presets."
         },
         {
           "title": "Plus",
-          "body": "Billed $100 yearly. Save 16.7% versus the regular monthly price."
+          "body": "Planned at $100/year. Equivalent to about $8.33/month, billed yearly."
         },
         {
           "title": "Studio",
-          "body": "$14.99 a month. More room for WAV exports and a larger library of saved presets."
+          "body": "Planned at $14.99/month. Includes more WAV exports and saved presets than Plus."
         },
         {
           "title": "Studio",
-          "body": "Billed $149.90 yearly. Save 16.7% versus monthly billing."
+          "body": "Planned at $149.90/year. Equivalent to about $12.49/month, billed yearly."
         }
       ]
     },
     {
       "id": "comparison",
-      "title": "Compare plan limits",
-      "body": "Yearly billing changes how you pay, not your monthly allowance.",
+      "title": "Compare export and preset allowances",
+      "body": "The table shows the current Free plan and the planned Plus and Studio allowances.",
       "table": {
         "caption": "Allowances by plan",
         "columns": [
@@ -53,13 +53,11 @@
         "rows": [
           {
             "cells": [
-              "Paid uses per month",
-              "Not applicable",
-              "30",
-              "100"
-            ],
-            "recordKey": "uses-per-month",
-            "observedAt": "2026-12-05T10:56:56.866Z"
+              "Full MP3 download",
+              "Included",
+              "Included",
+              "Included"
+            ]
           },
           {
             "cells": [
@@ -87,91 +85,37 @@
     },
     {
       "id": "faq",
-      "title": "Billing questions",
-      "body": "Before paying, check how renewal, cancellation and refund requests work."
+      "title": "Pricing and billing questions",
+      "body": "Here’s what you can use today and where to ask about future plans."
     }
   ],
   "faq": [
     {
-      "question": "When does my subscription renew?",
-      "answer": "It renews at the end of your monthly or yearly billing period unless you cancel."
+      "question": "Do I need a paid plan to download an MP3?",
+      "answer": "No. You can download the full MP3 for free without creating an account."
     },
     {
-      "question": "What happens when I cancel?",
-      "answer": "Cancelling stops the next renewal. See the [subscription terms](/terms/) for what happens to paid access."
+      "question": "Can I buy Plus or Studio now?",
+      "answer": "No. Checkout is not available. The listed prices and allowances describe the planned tiers."
     },
     {
-      "question": "How do I request a refund?",
-      "answer": "Use the [billing contact form](/contact/) and include the receipt reference and charge date so the payment can be identified. Cancelling a renewal is not a refund request."
+      "question": "Can I download a WAV on the free plan?",
+      "answer": "No. You can use a WAV as your input. The current free download is an MP3. WAV export is planned for paid tiers."
+    },
+    {
+      "question": "Where can I ask about pricing or billing?",
+      "answer": "Use the [contact form](/contact/). If you are asking about a charge, include the date and receipt reference. Never include your card number."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Product",
-        "name": "AI Song Remixer",
-        "url": "https://site.example/pricing/",
-        "offers": [
-          {
-            "@type": "Offer",
-            "name": "Plus",
-            "price": "9",
-            "priceCurrency": "USD",
-            "description": "$9 for your first month for new customers, then $10/month"
-          },
-          {
-            "@type": "Offer",
-            "name": "Plus",
-            "price": "100",
-            "priceCurrency": "USD",
-            "description": "Yearly billing"
-          },
-          {
-            "@type": "Offer",
-            "name": "Studio",
-            "price": "14.99",
-            "priceCurrency": "USD",
-            "description": "Monthly billing"
-          },
-          {
-            "@type": "Offer",
-            "name": "Studio",
-            "price": "149.90",
-            "priceCurrency": "USD",
-            "description": "Yearly billing"
-          }
-        ]
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "When does my subscription renew?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "It renews at the end of your monthly or yearly billing period unless you cancel."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What happens when I cancel?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Cancelling stops the next renewal. See the subscription terms for what happens to paid access."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How do I request a refund?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Use the billing contact form and include the receipt reference and charge date so the payment can be identified. Cancelling a renewal is not a refund request."
-            }
-          }
-        ]
-      }
-    ]
+    "@type": "WebPage",
+    "name": "AI Song Remixer Pricing | Free MP3 and Planned WAV Plans",
+    "description": "See what’s included in free MP3 remixing today. Compare the planned Plus and Studio WAV export and saved preset options.",
+    "url": "https://ai-song-remixer.com/pricing/",
+    "isPartOf": {
+      "@id": "https://ai-song-remixer.com/#website"
+    },
+    "dateModified": "2026-12-09"
   }
 }

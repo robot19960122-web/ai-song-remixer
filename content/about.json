@@ -1,8 +1,8 @@
 {
-  "title": "About AI Song Remixer",
-  "description": "See how AI Song Remixer edits a recording, what stays in your browser, and who runs the site.",
+  "title": "About AI Song Remixer | How Browser Remixing Works",
+  "description": "Learn how AI Song Remixer uses presets, tempo and dynamics to edit one MP3 or WAV locally in your browser.",
   "h1": "About AI Song Remixer",
-  "heroText": "A small change to a recording shouldn't mean starting a session in a full audio editor. This tool is for people who want to hear and save that change.",
+  "heroText": "AI Song Remixer is a browser tool for making another version of a recording you already have. It edits one MP3 or WAV on your device and exports the full result as an MP3.",
   "ctas": [
     {
       "label": "Remix a recording",
@@ -13,28 +13,29 @@
   "sections": [
     {
       "id": "method",
-      "title": "How a remix is made",
-      "body": "The browser reads one recording from your device, then applies a preset and your tempo and dynamics choices. Seekable playback lets you compare the original with the remix preview before downloading the full edit."
+      "title": "How browser remixing works",
+      "body": "After you choose a file, the browser decodes the audio and applies the selected preset, tempo, and dynamics. You can switch between the original and the remix before exporting."
     },
     {
       "id": "scope",
-      "title": "Edits the whole recording",
-      "body": "The tool does not offer stem separation, which splits a recording into parts such as vocals and drums. It does not combine recordings or generate a new song."
+      "title": "What the tool edits",
+      "body": "The remixer changes the whole recording. It works with a single source file. It does not create new music, combine tracks, or isolate vocals and instruments."
     },
     {
       "id": "operator",
       "title": "Who runs the site",
-      "body": "AI Song Remixer is an independent site run by its owner. Use the [contact form](/contact/) to report a problem or suggest a change."
+      "body": "AI Song Remixer is an independent website. Use the [contact form](/contact/) to report a problem or ask how a feature works."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "About AI Song Remixer",
-    "url": "https://site.example/about/",
-    "publisher": {
-      "@type": "Organization",
-      "name": "AI Song Remixer"
-    }
+    "@type": "AboutPage",
+    "name": "About AI Song Remixer | How Browser Remixing Works",
+    "description": "Learn how AI Song Remixer uses presets, tempo and dynamics to edit one MP3 or WAV locally in your browser.",
+    "url": "https://ai-song-remixer.com/about/",
+    "isPartOf": {
+      "@id": "https://ai-song-remixer.com/#website"
+    },
+    "dateModified": "2026-12-09"
   }
 }

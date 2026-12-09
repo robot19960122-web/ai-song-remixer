@@ -3,8 +3,7 @@ import { loadPageContent } from "../../lib/content-loader";
 
 export const dynamic = "force-static";
 
-// llms.txt (https://llmstxt.org): a compact markdown map AI answer engines
-// read before deciding what to cite. Same source of truth and same route
+// llms.txt (https://llmstxt.org): an optional compact Markdown map of indexable pages. Same source of truth and same route
 // filter as sitemap.ts — the route contract plus the frozen copy — so what an
 // answer engine reads is exactly what the site already says about itself, on
 // the same origin the sitemap advertises. Deliberately primary-language only:
@@ -36,7 +35,7 @@ export async function GET(): Promise<Response> {
     "",
     zh ? "## 可选" : "## Optional",
     "",
-    `- [${zh ? "全部页面正文" : "Full text of every page"}](${absoluteSiteUrl("/llms-full.txt")})`,
+    `- [${zh ? "可索引页面正文" : "Full text of indexable pages"}](${absoluteSiteUrl("/llms-full.txt")})`,
     "",
   ].join("\n");
   return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8" } });

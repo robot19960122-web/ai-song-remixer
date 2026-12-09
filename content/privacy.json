@@ -1,40 +1,40 @@
 {
-  "title": "Privacy Policy — AI Song Remixer",
-  "description": "Privacy Policy for AI Song Remixer: data practices, commitments, and how to reach the operator.",
+  "title": "AI Song Remixer Privacy Policy | Audio and Site Data",
+  "description": "See how AI Song Remixer handles local audio, Google sign-in, contact form submissions, and website analytics.",
   "h1": "Privacy Policy",
-  "heroText": "This page states the privacy policy for AI Song Remixer. Practices change only after this page is updated.",
+  "heroText": "Your recording is processed in your browser. This policy explains what the site receives when you choose Google sign-in, contact support, or browse the website.",
   "ctas": [],
   "sections": [
     {
       "id": "data-categories",
-      "title": "Data Categories",
-      "body": "This site does not actively collect personal data; browsing requires no account and no identifying information."
+      "title": "Account and support data",
+      "body": "The free MP3 tool is available without an account. If you use Google sign-in, the site receives and stores your Google account identifier, verified email address, and display name, and uses a session cookie. The contact form stores your email address, message, submission time, and the form page so the site operator can review your request. The form uses a time-windowed hash derived from your IP address to limit repeated submissions."
     },
     {
       "id": "rights-contact",
-      "title": "Rights/Contact",
-      "body": "You may ask what data relates to you, request corrections, or request deletion. Use the contact options available on this site; the operator responds within a reasonable time."
+      "title": "Questions and data requests",
+      "body": "Use the [contact form](/contact/) to ask about your data or request a correction or deletion. Leave out passwords, card details, and recordings."
     },
     {
       "id": "cookies",
-      "title": "Cookies",
-      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
-    },
-    {
-      "id": "non-affiliation",
-      "title": "Non-Affiliation",
-      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
+      "title": "Cookies and analytics",
+      "body": "The site loads Google Analytics, Google Tag Manager, and Microsoft Clarity to understand site use. Cloudflare also provides website performance measurements. These services may use cookies or similar technologies and collect information about your browser, device, and page interactions. Your browser settings can limit cookies. See [Google’s cookie documentation](https://support.google.com/analytics/answer/11397207) and [Microsoft Clarity’s cookie information](https://learn.microsoft.com/en-us/clarity/setup-and-installation/cookie-list) for details."
     },
     {
       "id": "your-files",
-      "title": "Your Files",
-      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+      "title": "What happens to your audio file",
+      "body": "The remixer reads, processes, and exports audio on your device. The remix process does not send the input recording or the exported MP3 to the site. Do not include a recording or a download link in your support message."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Privacy Policy",
-    "dateModified": "2026-12-08"
+    "name": "AI Song Remixer Privacy Policy | Audio and Site Data",
+    "description": "See how AI Song Remixer handles local audio, Google sign-in, contact form submissions, and website analytics.",
+    "url": "https://ai-song-remixer.com/privacy/",
+    "isPartOf": {
+      "@id": "https://ai-song-remixer.com/#website"
+    },
+    "dateModified": "2026-12-09"
   }
 }

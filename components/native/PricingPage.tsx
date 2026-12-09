@@ -7,7 +7,7 @@ export default function PricingPage({content}: NativeRouteProps) {
   return <main id="main-content">
     <Section level={1} id="pricing" title={content.h1} lead={content.heroText} className="pricing-intro" />
     {content.sections.map(section => section.id === 'plans' ? (
-      <Section key={section.id} id={section.id} title={section.title}>
+      <Section key={section.id} id={section.id} title={section.title} lead={section.body}>
         <PricingPlans items={section.items ?? []} free={content.ctas[0]} />
       </Section>
     ) : section.id === 'faq' ? (

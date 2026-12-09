@@ -1,16 +1,16 @@
 {
   "title": "AI Song Remixer",
-  "description": "Remix a song you already have. Preview the changes in your browser and download a full MP3 without signing up.",
+  "description": "Remix one MP3 or WAV in your browser, compare the original and remix, and download the full MP3 free without an account.",
   "brandName": "AI Song Remixer",
-  "domain": "ai-song-remixer.shipsite-preview.dev",
+  "domain": "ai-song-remixer.com",
   "language": "en",
   "locales": [],
   "routes": [
     {
       "path": "/",
       "contentKey": "home",
-      "title": "AI Song Remixer | Free Online Song Remix Tool",
-      "description": "Use AI Song Remixer to make a free remix from a recording you already have. Listen to both versions and take home the complete mix.",
+      "title": "AI Song Remixer | Free Online MP3 Remix Tool",
+      "description": "Remix a song you already have. Open an MP3 or WAV, change tempo and dynamics, compare both versions, and download the full MP3 free.",
       "index": true,
       "canonical": "/",
       "navLabel": "AI Song Remixer",
@@ -42,13 +42,13 @@
       "copyContractRef": "copy:eae0d346b72a1a2d1916adfb3edc2189fe4575ba01a371500b7bf41317c6a3cb",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-09"
     },
     {
       "path": "/pricing/",
       "contentKey": "pricing",
-      "title": "AI Song Remixer Pricing | Free, Plus and Studio",
-      "description": "Compare AI Song Remixer pricing for free MP3 exports and paid WAV downloads. See monthly and yearly billing before choosing a plan.",
+      "title": "AI Song Remixer Pricing | Free MP3 and Planned WAV Plans",
+      "description": "See what’s included in free MP3 remixing today. Compare the planned Plus and Studio WAV export and saved preset options.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",
@@ -71,13 +71,13 @@
       "copyContractRef": "copy:dcf2610093ecc1c876b5e5a47ada0ff8a039c2ea72a5d486eb1424be5bfd86ad",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-09"
     },
     {
       "path": "/about/",
       "contentKey": "about",
-      "title": "About AI Song Remixer",
-      "description": "See how AI Song Remixer edits a recording, what stays in your browser, and who runs the site.",
+      "title": "About AI Song Remixer | How Browser Remixing Works",
+      "description": "Learn how AI Song Remixer uses presets, tempo and dynamics to edit one MP3 or WAV locally in your browser.",
       "index": false,
       "canonical": "/about/",
       "navLabel": "About",
@@ -99,13 +99,13 @@
       "copyContractRef": "copy:af4ce4ac9725b109be45809e3762727f95c993146ea541d0569dde4fd57aa6b3",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-09"
     },
     {
       "path": "/contact/",
       "contentKey": "contact",
-      "title": "Contact AI Song Remixer — Support",
-      "description": "Use the contact form for remix problems, feature requests, billing, privacy requests or rights complaints.",
+      "title": "Contact AI Song Remixer | Remix and Export Support",
+      "description": "Get help with file imports, remix playback, or MP3 exports. Contact AI Song Remixer about privacy, billing, or rights concerns.",
       "index": false,
       "canonical": "/contact/",
       "navLabel": "Contact",
@@ -127,13 +127,13 @@
       "copyContractRef": "copy:62bbe5e82bfb0f13081bb81106fbd16390b1503b8da96b8d3ef2713de3de8f2a",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-09"
     },
     {
       "path": "/privacy/",
       "contentKey": "privacy",
-      "title": "AI Song Remixer Privacy Policy",
-      "description": "Read how AI Song Remixer handles audio files, subscription details and messages sent through the contact form.",
+      "title": "AI Song Remixer Privacy Policy | Audio and Site Data",
+      "description": "See how AI Song Remixer handles local audio, Google sign-in, contact form submissions, and website analytics.",
       "index": false,
       "canonical": "/privacy/",
       "navLabel": "Privacy",
@@ -155,13 +155,13 @@
       "copyContractRef": "copy:15bfd6b9326b5e45783c349d3cc621f0eb4b91943523c38cb1b09b482438a5ef",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-09"
     },
     {
       "path": "/terms/",
       "contentKey": "terms",
-      "title": "AI Song Remixer Terms of Service",
-      "description": "Read the terms for editing recordings, using the results, and managing paid subscriptions.",
+      "title": "AI Song Remixer Terms of Service | Audio Use and Rights",
+      "description": "Read the terms for using AI Song Remixer, editing recordings, and sharing your MP3 exports.",
       "index": false,
       "canonical": "/terms/",
       "navLabel": "Terms",
@@ -183,7 +183,7 @@
       "copyContractRef": "copy:7f2bfe70fbdf88f9da47eb72780ef01386c8538ed97103ea5cd12a6121c6a2ad",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-09"
     }
   ],
   "nav": [
@@ -906,8 +906,8 @@
     "backendMode": "WORKER_REQUIRED"
   },
   "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=Onest:wght@400;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&display=swap"
+    "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
   ],
   "ogImage": "/images/take-review.png",
   "brandLogo": "/brand/logo.svg",
@@ -947,7 +947,7 @@
       ]
     }
   ],
-  "footerNote": "An independent tool for editing recordings you have permission to use.",
+  "footerNote": "Independent browser audio tool. Use recordings you have permission to edit.",
   "attribution": false,
   "freeFirstLaunch": {
     "reason": "no_domain",

@@ -18,6 +18,10 @@
 /** Every string the site's code uses, in the primary language. */
 const primary = {
   chooseFile: 'Choose file',
+  changeFile: 'Change file',
+  trySample: 'Try a sample',
+  listeningVersion: 'Listening version',
+  adjustRemix: 'Adjust remix',
   dropSong: 'Drop an MP3 or WAV here',
   addSong: 'Add a song',
   prepareRemix: 'Prepare remix',

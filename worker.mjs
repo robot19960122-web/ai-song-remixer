@@ -76,11 +76,21 @@ export function referrerPolicyFor(requestUrl) {
 //   HSTS only works after a first https visit, and http answered 200, so
 //   every page also existed at a second, insecure URL. Local hosts
 //   (wrangler dev, the local stack) keep http.
-export function httpsRedirectFor(requestUrl) {
+const legacyProductionHost = "shipsite-site-prj-70a3e1b3-976-ai-song-remixer.robot19960122.workers.dev";
+
+export function httpsRedirectFor(requestUrl, productionOrigin) {
   let url;
   try { url = new URL(requestUrl); } catch { return null; }
-  if (url.protocol !== "http:") return null;
   const host = url.hostname.toLowerCase();
+  if (productionOrigin) {
+    const canonical = new URL(productionOrigin);
+    if (host === `www.${canonical.hostname}` || (host === legacyProductionHost && host !== canonical.hostname)) {
+      url.protocol = canonical.protocol;
+      url.host = canonical.host;
+      return url.toString();
+    }
+  }
+  if (url.protocol !== "http:") return null;
   if (host === "localhost" || host.endsWith(".localhost") || /^[\d.]+$/.test(host) || host.startsWith("[")) return null;
   url.protocol = "https:";
   return url.toString();
@@ -155,7 +165,8 @@ import { handleGoogleAuth, isGoogleAuthPath } from './backend/google-auth.mjs';
 
 export default {
   async fetch(request, env) {
-    const secureUrl = httpsRedirectFor(request.url);
+    const productionOrigin = env.SHIPSITE_ENVIRONMENT === "production" ? env.NEXT_PUBLIC_SITE_URL : undefined;
+    const secureUrl = httpsRedirectFor(request.url, productionOrigin);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const url = new URL(request.url);
     if (isGoogleAuthPath(url.pathname)) return handleGoogleAuth(request, env, url);
