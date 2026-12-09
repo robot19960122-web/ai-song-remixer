@@ -959,6 +959,10 @@
   "analyticsTags": {
     "ga4": "G-Y52JNW8TDC",
     "clarity": "zpxxfy7f48",
-    "gtm": "GTM-TD5SDH27"
+    "gtm": "GTM-TD5SDH27",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "ai-song-remixer.com"
+    }
   }
 }
