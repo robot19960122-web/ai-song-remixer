@@ -8,7 +8,12 @@
     {
       "id": "terms",
       "title": "Using AI Song Remixer",
-      "body": "By using this site you agree to these terms. If you do not agree, stop using the site. The free tool exports MP3s without an account. The [pricing page](/pricing/) describes planned paid plans and their availability."
+      "body": "By using this site you agree to these terms. If you do not agree, stop using the site. The free tool exports MP3s without an account. The [pricing page](/pricing/) lists current plan prices and allowances."
+    },
+    {
+      "id": "subscriptions",
+      "title": "Subscriptions and billing",
+      "body": "Paid subscriptions renew at the interval shown at checkout until canceled. You can cancel in your account’s billing portal. If you cancel, paid access normally continues until the end of the period you already paid for. Contact support through the [contact form](/contact/) for billing or refund requests."
     },
     {
       "id": "acceptable-use",

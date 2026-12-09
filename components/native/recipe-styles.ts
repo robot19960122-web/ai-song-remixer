@@ -120,4 +120,14 @@ details { padding-block: 10px; border-bottom: 1px solid var(--line) }
   .remix-deck-head { gap: 6px }
   .remix-segments button { padding-inline: 10px }
 }
+.google-sign-in { width:min(410px,calc(100% - 32px)); margin:auto; padding:20px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--text) }
+.google-sign-in::backdrop { background:#060a12b8 }
+.google-sign-in-head { display:flex; justify-content:space-between; align-items:center; gap:12px }
+.google-sign-in-head h2 { font-size:1.35rem }
+.google-sign-in-button { width:100%; margin-block:12px }
+.google-sign-in [role=status]:empty { display:none }
+@media(max-width:540px){
+  .site-login[data-shipsite-account="signed-in"] > button { max-width: min(27vw,124px)!important }
+}
+@media(max-width:380px){ .site-login > button { padding-inline:8px!important } }
 `;

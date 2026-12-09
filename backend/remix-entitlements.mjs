@@ -1,0 +1,93 @@
+export const plans = Object.freeze({
+  plus: {wav: 30, presets: 10},
+  studio: {wav: 100, presets: 40},
+});
+
+const nowSeconds = () => Math.floor(Date.now() / 1000);
+const active = 'eligible = 1 AND risk_hold = 0 AND paid_until > ?';
+
+export function quotaWindow(anchor, now) {
+  const start = new Date(anchor * 1000);
+  const current = new Date(now * 1000);
+  function boundary(offset) {
+    const year = current.getUTCFullYear();
+    const month = current.getUTCMonth() + offset;
+    const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    return Date.UTC(year, month, Math.min(start.getUTCDate(), lastDay), start.getUTCHours(), start.getUTCMinutes(), start.getUTCSeconds()) / 1000;
+  }
+  const candidate = boundary(0);
+  return candidate > now
+    ? {start: Math.max(anchor, boundary(-1)), resets: candidate}
+    : {start: Math.max(anchor, candidate), resets: boundary(1)};
+}
+
+async function paidState(db, sub, now) {
+  const row = await db.prepare(`SELECT plan, cycle_anchor, revision FROM remix_billing_accounts WHERE google_sub = ? AND ${active}`).bind(sub, now).first();
+  const limits = plans[row?.plan];
+  if (!limits || !row.cycle_anchor || row.cycle_anchor > now) return null;
+  return {...row, limits, window:quotaWindow(row.cycle_anchor, now)};
+}
+
+export async function getRemixAccess(db, sub) {
+  const now = nowSeconds();
+  const state = await paidState(db, sub, now);
+  if (!state) return {plan:'free', wavRemaining:0, presets:[], resetAt:null};
+  const [usage, presets] = await db.batch([
+    db.prepare("SELECT count(*) AS used FROM remix_wav_exports WHERE google_sub = ? AND window_start = ? AND (state = 'committed' OR (state = 'reserved' AND expires_at > ?))").bind(sub,state.window.start,now),
+    db.prepare('SELECT name, direction, tempo, dynamics FROM remix_presets WHERE google_sub = ? ORDER BY name').bind(sub),
+  ]);
+  return {plan:state.plan, wavRemaining:Math.max(0,state.limits.wav-usage.results[0].used), presets:presets.results, resetAt:state.window.resets};
+}
+
+export async function reserveWav(db, sub, id) {
+  const now = nowSeconds();
+  const state = await paidState(db,sub,now);
+  if (!state) return false;
+  await db.prepare(`INSERT OR IGNORE INTO remix_wav_exports (export_id, google_sub, window_start, expires_at, state)
+    SELECT ?, google_sub, ?, ?, 'reserved' FROM remix_billing_accounts
+    WHERE google_sub = ? AND revision = ? AND ${active}
+      AND (SELECT count(*) FROM remix_wav_exports WHERE google_sub = ? AND window_start = ?
+        AND (state = 'committed' OR (state = 'reserved' AND expires_at > ?))) < ?`)
+    .bind(id,state.window.start,now+300,sub,state.revision,now,sub,state.window.start,now,state.limits.wav).run();
+  const row = await db.prepare(`SELECT e.export_id FROM remix_wav_exports e JOIN remix_billing_accounts b USING (google_sub)
+    WHERE e.export_id = ? AND e.google_sub = ? AND e.window_start = ? AND e.state = 'reserved' AND e.expires_at > ? AND ${active}`)
+    .bind(id,sub,state.window.start,now,now).first();
+  return Boolean(row);
+}
+
+export async function settleWav(db,sub,id,commit) {
+  const now = nowSeconds();
+  if (commit) {
+    await db.prepare(`UPDATE remix_wav_exports SET state = 'committed' WHERE export_id = ? AND google_sub = ?
+      AND state = 'reserved' AND expires_at > ?
+      AND EXISTS (SELECT 1 FROM remix_billing_accounts b WHERE b.google_sub = remix_wav_exports.google_sub AND ${active})`)
+      .bind(id,sub,now,now).run();
+  } else {
+    await db.prepare("UPDATE remix_wav_exports SET state = 'released' WHERE export_id = ? AND google_sub = ? AND state = 'reserved'").bind(id,sub).run();
+  }
+  const row = await db.prepare('SELECT state FROM remix_wav_exports WHERE export_id = ? AND google_sub = ?').bind(id,sub).first();
+  return row?.state === (commit ? 'committed' : 'released');
+}
+
+export function parsePreset(input) {
+  const name = typeof input?.name === 'string' ? input.name.trim() : '';
+  if (!name || name.length > 40 || /[\x00-\x1f\x7f]/.test(name)) return null;
+  const {direction,tempo,dynamics} = input;
+  if (!['punch','warm','clear'].includes(direction) || !Number.isInteger(tempo) || tempo < 50 || tempo > 200
+      || !Number.isInteger(dynamics) || dynamics < 0 || dynamics > 100) return null;
+  return {name,direction,tempo,dynamics};
+}
+
+export async function savePreset(db,sub,preset) {
+  const now = nowSeconds();
+  const state = await paidState(db,sub,now);
+  if (!state) return false;
+  const {name,direction,tempo,dynamics} = preset;
+  const result = await db.prepare(`INSERT INTO remix_presets (google_sub,name,direction,tempo,dynamics)
+    SELECT google_sub,?,?,?,? FROM remix_billing_accounts WHERE google_sub = ? AND revision = ? AND ${active}
+      AND ((SELECT count(*) FROM remix_presets WHERE google_sub = ?) < ?
+        OR EXISTS (SELECT 1 FROM remix_presets WHERE google_sub = ? AND name = ?))
+    ON CONFLICT(google_sub,name) DO UPDATE SET direction = excluded.direction, tempo = excluded.tempo, dynamics = excluded.dynamics`)
+    .bind(name,direction,tempo,dynamics,sub,state.revision,now,sub,state.limits.presets,sub,name).run();
+  return result.meta.changes > 0;
+}

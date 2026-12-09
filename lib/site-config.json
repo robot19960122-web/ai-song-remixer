@@ -47,8 +47,8 @@
     {
       "path": "/pricing/",
       "contentKey": "pricing",
-      "title": "AI Song Remixer Pricing | Free MP3 and Planned WAV Plans",
-      "description": "See what’s included in free MP3 remixing today. Compare the planned Plus and Studio WAV export and saved preset options.",
+      "title": "AI Song Remixer Pricing | Free MP3 and WAV Plans",
+      "description": "Download full MP3 remixes for free. Compare Plus and Studio plans for WAV exports and saved presets.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",

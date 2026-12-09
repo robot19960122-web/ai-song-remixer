@@ -2,13 +2,18 @@
   "title": "AI Song Remixer Privacy Policy | Audio and Site Data",
   "description": "See how AI Song Remixer handles local audio, Google sign-in, contact form submissions, and website analytics.",
   "h1": "Privacy Policy",
-  "heroText": "Your recording is processed in your browser. This policy explains what the site receives when you choose Google sign-in, contact support, or browse the website.",
+  "heroText": "Your recording is processed in your browser. This policy explains what the site receives when you choose Google sign-in, subscribe, contact support, or browse the website.",
   "ctas": [],
   "sections": [
     {
       "id": "data-categories",
       "title": "Account and support data",
       "body": "The free MP3 tool is available without an account. If you use Google sign-in, the site receives and stores your Google account identifier, verified email address, and display name, and uses a session cookie. The contact form stores your email address, message, submission time, and the form page so the site operator can review your request. The form uses a time-windowed hash derived from your IP address to limit repeated submissions."
+    },
+    {
+      "id": "billing-data",
+      "title": "Subscription and payment data",
+      "body": "Stripe processes payments. The site stores subscription and payment references, billing status, WAV export usage, and your saved remix presets to provide and manage your plan. You enter card details with Stripe."
     },
     {
       "id": "rights-contact",

@@ -3,6 +3,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {decodeSong, encodeSongMp3, renderSong, type Direction} from '@/lib/remix-engine';
 import type {UiStrings} from '@/lib/ui-strings';
+import {RemixPaidTools} from './RemixPaidTools';
 import {RemixIcon} from './RemixIcon';
 import {formatDuration, RemixPlayer, type Track} from './RemixPlayer';
 
@@ -29,6 +30,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
   const urls = useRef(new Set<string>());
   const [recording, setRecording] = useState<{file: File; buffer: AudioBuffer; track: Track}>();
   const [result, setResult] = useState<Track>();
+  const [wavSource, setWavSource] = useState<AudioBuffer>();
   const [preset, setPreset] = useState<Direction>('punch');
   const [tempo, setTempo] = useState(100);
   const [dynamics, setDynamics] = useState(50);
@@ -54,6 +56,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
   function clearResult() {
     release(result);
     setResult(undefined);
+    setWavSource(undefined);
   }
   async function choose(file?: File) {
     if (!file || busy.current) return;
@@ -94,7 +97,10 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       if (id !== operation.current) return;
       report(t.encodingSong, 60);
       const mp3 = await encodeSongMp3(mix, fraction => report(t.encodingSong, 60 + 40 * fraction));
-      if (id === operation.current) setResult(makeTrack(mp3, mix, urls.current));
+      if (id === operation.current) {
+        setResult(makeTrack(mp3, mix, urls.current));
+        setWavSource(mix);
+      }
     } catch {
       if (id === operation.current) setError(t.failedRemix);
     } finally {
@@ -152,6 +158,13 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
           <RemixIcon name="download-simple" />{t.downloadMp3}</a>
           : <button data-primary data-tool-primary type="submit" disabled={!!stage}><RemixIcon name="waveform" />{t.prepareRemix}</button>}
       </form>
+      <RemixPaidTools result={wavSource} filename={recording.file.name} disabled={!!stage}
+        settings={{direction:preset,tempo,dynamics}} onPreset={value=>{
+          setPreset(value.direction);
+          setTempo(value.tempo);
+          setDynamics(value.dynamics);
+          clearResult();
+        }} />
     </>}
     {stage && <div className="remix-progress"><p role="status">{stage.label}</p><progress aria-label={stage.label} max={100} value={stage.percent} /></div>}
     {error && <p className="remix-error" role="alert">{error}</p>}

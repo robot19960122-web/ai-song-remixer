@@ -1,8 +1,8 @@
 {
-  "title": "AI Song Remixer Pricing | Free MP3 and Planned WAV Plans",
-  "description": "See what’s included in free MP3 remixing today. Compare the planned Plus and Studio WAV export and saved preset options.",
+  "title": "AI Song Remixer Pricing | Free MP3 and WAV Plans",
+  "description": "Download full MP3 remixes for free. Compare Plus and Studio plans for WAV exports and saved presets.",
   "h1": "AI Song Remixer Pricing",
-  "heroText": "Free MP3 remixing is available now with no account. Plus and Studio are planned for WAV exports and saved presets. Purchases are not open yet.",
+  "heroText": "Remix and download a full MP3 for free without an account. Subscribe to Plus or Studio for WAV exports and saved presets.",
   "ctas": [
     {
       "label": "Start a free remix",
@@ -13,8 +13,8 @@
   "sections": [
     {
       "id": "plans",
-      "title": "Free today, paid plans in development",
-      "body": "Use Free today. Switch between Monthly and Yearly to compare planned rates.",
+      "title": "Choose a plan",
+      "body": "Switch between Monthly and Yearly to compare subscription prices in USD.",
       "items": [
         {
           "title": "Free",
@@ -22,26 +22,26 @@
         },
         {
           "title": "Plus",
-          "body": "Planned at $9 for the first month for new customers, then $10/month. Includes WAV exports and saved presets."
+          "body": "$9 for the first month for new customers, then $10/month. Includes WAV exports and saved presets."
         },
         {
           "title": "Plus",
-          "body": "Planned at $100/year. Equivalent to about $8.33/month, billed yearly."
+          "body": "$100/year. Equivalent to about $8.33/month, billed yearly."
         },
         {
           "title": "Studio",
-          "body": "Planned at $14.99/month. Includes more WAV exports and saved presets than Plus."
+          "body": "$14.99/month. Includes more WAV exports and saved presets than Plus."
         },
         {
           "title": "Studio",
-          "body": "Planned at $149.90/year. Equivalent to about $12.49/month, billed yearly."
+          "body": "$149.90/year. Equivalent to about $12.49/month, billed yearly."
         }
       ]
     },
     {
       "id": "comparison",
       "title": "Compare export and preset allowances",
-      "body": "The table shows the current Free plan and the planned Plus and Studio allowances.",
+      "body": "WAV export allowances reset monthly on both monthly and yearly subscriptions.",
       "table": {
         "caption": "Allowances by plan",
         "columns": [
@@ -86,7 +86,7 @@
     {
       "id": "faq",
       "title": "Pricing and billing questions",
-      "body": "Here’s what you can use today and where to ask about future plans."
+      "body": "Find out how to subscribe, manage billing, and download your remixes."
     }
   ],
   "faq": [
@@ -96,11 +96,11 @@
     },
     {
       "question": "Can I buy Plus or Studio now?",
-      "answer": "No. Checkout is not available. The listed prices and allowances describe the planned tiers."
+      "answer": "Yes. Sign in with Google, choose a plan, and subscribe through Stripe Checkout. You can manage or cancel your subscription from your account menu."
     },
     {
       "question": "Can I download a WAV on the free plan?",
-      "answer": "No. You can use a WAV as your input. The current free download is an MP3. WAV export is planned for paid tiers."
+      "answer": "No. You can use a WAV as your input. The free download is an MP3. Plus and Studio include WAV exports."
     },
     {
       "question": "Where can I ask about pricing or billing?",
@@ -110,8 +110,8 @@
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "AI Song Remixer Pricing | Free MP3 and Planned WAV Plans",
-    "description": "See what’s included in free MP3 remixing today. Compare the planned Plus and Studio WAV export and saved preset options.",
+    "name": "AI Song Remixer Pricing | Free MP3 and WAV Plans",
+    "description": "Download full MP3 remixes for free. Compare Plus and Studio plans for WAV exports and saved presets.",
     "url": "https://ai-song-remixer.com/pricing/",
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"

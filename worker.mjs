@@ -161,6 +161,7 @@ async function receiveContact(request, env) {
   } catch { return reply(503); }
 }
 
+import { handleBilling, isBillingPath } from './backend/stripe-billing.mjs';
 import { handleGoogleAuth, isGoogleAuthPath } from './backend/google-auth.mjs';
 
 export default {
@@ -170,6 +171,7 @@ export default {
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const url = new URL(request.url);
     if (isGoogleAuthPath(url.pathname)) return handleGoogleAuth(request, env, url);
+    if (isBillingPath(url.pathname)) return handleBilling(request, env, url);
     if (url.pathname === '/api/_site/contact') return receiveContact(request, env);
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
@@ -184,10 +186,13 @@ export default {
     // names an honest type and the 404 stays diagnosable as a 404.
     if (!headers.has("Content-Type")) headers.set("Content-Type", "text/plain; charset=utf-8");
     const preview = env.SHIPSITE_ENVIRONMENT === "preview";
-    headers.set("Content-Security-Policy", `base-uri 'self'; object-src 'none'; frame-src 'self' https://www.youtube-nocookie.com; frame-ancestors ${preview ? "https://shipsite.ai https://www.shipsite.ai" : "'none'"}; form-action 'self' https://accounts.google.com https://connect.stripe.com`);
+    headers.set("Content-Security-Policy", `base-uri 'self'; object-src 'none'; frame-src 'self' https://www.youtube-nocookie.com https://accounts.google.com/gsi/; frame-ancestors ${preview ? "https://shipsite.ai https://www.shipsite.ai" : "'none'"}; form-action 'self' https://accounts.google.com https://connect.stripe.com`);
     headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
     headers.set("X-Content-Type-Options", "nosniff");
-    if (!preview) headers.set("X-Frame-Options", "DENY");
+    if (!preview) {
+      headers.set("X-Frame-Options", "DENY");
+      headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+    }
     else headers.delete("X-Frame-Options");
     headers.set("Referrer-Policy", referrerPolicyFor(request.url));
     headers.set("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
