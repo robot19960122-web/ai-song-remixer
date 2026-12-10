@@ -6,7 +6,7 @@ import {getRemixAccess, parsePreset, quotaWindow, reserveWav, savePreset, settle
 
 test('WAV limits, reservation lifecycle, and saved presets use server-side allowances', async () => {
   const sqlite = new DatabaseSync(':memory:');
-  for (const file of ['0002_google_auth.sql','0004_billing.sql']) {
+  for (const file of ['0002_google_auth.sql','0004_billing.sql','0006_preset_volume.sql']) {
     sqlite.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
   }
   const db = {
@@ -44,12 +44,15 @@ test('WAV limits, reservation lifecycle, and saved presets use server-side allow
 
   const preset=parsePreset({name:' Gentle ',direction:'warm',tempo:94,dynamics:30});
   assert.equal(preset.name,'Gentle');
+  assert.equal(preset.volume,100);
+  assert.equal(parsePreset({...preset,volume:151}),null);
   assert.equal(parsePreset({...preset,tempo:500}),null);
   assert.equal(await savePreset(db,'guest',preset),false);
   assert.equal(await savePreset(db,'owner',preset),true);
   for (let i=0;i<9;i++) assert.equal(await savePreset(db,'owner',{...preset,name:'preset'+i}),true);
   assert.equal(await savePreset(db,'owner',{...preset,name:'extra'}),false);
-  assert.equal(await savePreset(db,'owner',{...preset,tempo:103}),true);
+  assert.equal(await savePreset(db,'owner',{...preset,tempo:103,volume:75}),true);
+  assert.equal((await getRemixAccess(db,'owner')).presets.find(p=>p.name==='Gentle').volume,75);
 
   sqlite.prepare("UPDATE remix_billing_accounts SET risk_hold=1 WHERE google_sub='owner'").run();
   assert.equal((await getRemixAccess(db,'owner')).plan,'free');

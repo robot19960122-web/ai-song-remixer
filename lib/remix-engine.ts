@@ -1,7 +1,7 @@
 import type { Recording } from './remix-wav';
 
-export type Direction = 'punch' | 'warm' | 'clear';
-export type RemixSettings = { direction: Direction; tempo: number; strength: number };
+import {createRemixEffects, type RemixSettings} from './remix-effects';
+export type {Direction, RemixSettings} from './remix-effects';
 
 export function decodeSong(bytes: ArrayBuffer) {
   // Fixed sample rate for the DSP and MP3 encoder, regardless of playback hardware.
@@ -14,8 +14,9 @@ export function channelData(buffer: AudioBuffer): Recording {
 
 export async function renderSong(source: AudioBuffer, settings: RemixSettings, progress: (fraction: number) => void) {
   const rate = settings.tempo / 100;
-  const strength = settings.strength / 100;
-  if (!Number.isFinite(rate) || rate <= 0 || !Number.isFinite(strength) || strength < 0 || strength > 1) throw new RangeError('Invalid remix settings');
+  const {strength, volume} = settings;
+  if (!Number.isFinite(rate) || rate < .5 || rate > 2 || !Number.isFinite(strength) || strength < 0 || strength > 100
+      || !Number.isFinite(volume) || volume < 0 || volume > 150) throw new RangeError('Invalid remix settings');
   const { channels, sampleRate } = channelData(source);
   const frames = Math.max(1, Math.round(source.length / rate));
   const context = new OfflineAudioContext(channels.length, frames, sampleRate);
@@ -55,45 +56,15 @@ export async function renderSong(source: AudioBuffer, settings: RemixSettings, p
   }
   const player = context.createBufferSource();
   player.buffer = stretched;
-  const low = context.createBiquadFilter();
-  low.type = 'lowshelf';
-  low.frequency.value = settings.direction === 'warm' ? 250 : 135;
-  low.gain.value = strength * ({ punch: 4, warm: 3, clear: -3 }[settings.direction]);
-  const high = context.createBiquadFilter();
-  high.type = 'highshelf';
-  high.frequency.value = settings.direction === 'punch' ? 2800 : 3400;
-  high.gain.value = strength * ({ punch: 2, warm: -3, clear: 4 }[settings.direction]);
-  const compressor = context.createDynamicsCompressor();
-  compressor.threshold.value = -18;
-  compressor.knee.value = 12;
-  compressor.ratio.value = 1 + strength * (settings.direction === 'punch' ? 3 : 1.7);
-  compressor.attack.value = settings.direction === 'punch' ? 0.018 : 0.008;
-  compressor.release.value = 0.18;
-  if (strength) player.connect(low).connect(high).connect(compressor).connect(context.destination);
-  else player.connect(context.destination);
+  const effects = createRemixEffects(context);
+  effects.update(settings);
+  player.connect(effects.input);
+  effects.output.connect(context.destination);
   player.start();
-  progress(0.75);
+  progress(.75);
   const result = await context.startRendering();
-  normalizeComparison(source, result);
   progress(1);
   return result;
-}
-
-function normalizeComparison(source: AudioBuffer, result: AudioBuffer) {
-  const measure = (buffer: AudioBuffer) => {
-    let square = 0, peak = 0;
-    const { channels } = channelData(buffer);
-    for (const channel of channels) for (const value of channel) {
-      square += value * value;
-      peak = Math.max(peak, Math.abs(value));
-    }
-    return { rms: Math.sqrt(square / (buffer.length * channels.length)), peak };
-  };
-  const reference = measure(source);
-  const actual = measure(result);
-  if (!actual.rms) return;
-  const gain = Math.min(reference.rms / actual.rms, 0.98 / actual.peak);
-  for (const channel of channelData(result).channels) for (let i = 0; i < channel.length; i++) channel[i] *= gain;
 }
 
 const yieldFrame = () => new Promise<void>((resolve) => setTimeout(resolve, 0));

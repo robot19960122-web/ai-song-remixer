@@ -13,7 +13,7 @@
     {
       "id": "subscriptions",
       "title": "Subscriptions and billing",
-      "body": "Paid subscriptions renew at the interval shown at checkout until canceled. You can cancel in your account’s billing portal. If you cancel, paid access normally continues until the end of the period you already paid for. Contact support through the [contact form](/contact) for billing or refund requests."
+      "body": "Paid subscriptions renew at the interval shown at checkout until canceled. You can cancel in your account’s billing portal. If you cancel, paid access normally continues until the end of the period you already paid for. Contact support through the [contact page](/contact) for billing or refund requests."
     },
     {
       "id": "acceptable-use",
@@ -48,7 +48,7 @@
     {
       "id": "contact",
       "title": "Questions about these terms",
-      "body": "Use the [contact form](/contact) for questions or rights complaints."
+      "body": "Use the [contact page](/contact) for questions or rights complaints."
     }
   ],
   "schema": {

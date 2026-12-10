@@ -258,4 +258,24 @@ details { padding-block: 10px; border-bottom: 1px solid var(--line) }
   .support-form button, .account-actions > *, .account-actions form button, .home-closing .site-button { width: 100%; justify-content: center }
   .account-panel dl div { grid-template-columns: minmax(0, 1fr); gap: 0 }
 }
+
+.remix-live-hint { margin: 8px 0 14px; color: var(--text-muted); font-size: .9rem }
+.home-guide-copy { max-width: 78ch; display: grid; gap: 12px; color: var(--text-muted) }
+.home-guide-copy p { margin: 0 }
+@media (max-width: 540px) {
+  .remix-download { width: 100%; justify-content: center }
+}
+
+.contact-section .ss-flow, .contact-section .ss-head { max-width: 700px }
+.support-email {
+  display: flex; gap: 15px; align-items: flex-start; padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+}
+.support-email h2 { font-size: clamp(22px, 2.6vw, 33px) }
+.support-email p { margin: 6px 0 13px; color: var(--text-muted) }
+.site-footer-bottom > a { min-height: 30px; color: var(--accent) }
+@media (max-width: 420px) {
+  .support-email { flex-direction: column }
+  .support-email .site-button { width: 100%; justify-content: center }
+}
 `;

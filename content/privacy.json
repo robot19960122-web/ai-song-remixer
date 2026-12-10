@@ -1,6 +1,6 @@
 {
   "title": "AI Song Remixer Privacy Policy | Audio and Site Data",
-  "description": "See how AI Song Remixer handles local audio, Google sign-in, contact form submissions, and website analytics.",
+  "description": "See how AI Song Remixer handles local audio, Google sign-in, support requests, and website analytics.",
   "h1": "Privacy Policy",
   "heroText": "Your recording is processed in your browser. This policy explains what the site receives when you choose Google sign-in, subscribe, contact support, or browse the website.",
   "ctas": [],
@@ -8,7 +8,7 @@
     {
       "id": "data-categories",
       "title": "Account and support data",
-      "body": "The free MP3 tool is available without an account. If you use Google sign-in, the site receives and stores your Google account identifier, verified email address, and display name, and uses a session cookie. The contact form stores your email address, message, submission time, and the form page so the site operator can review your request. The form uses a time-windowed hash derived from your IP address to limit repeated submissions."
+      "body": "The free MP3 tool is available without an account. If you use Google sign-in, the site receives and stores your Google account identifier, verified email address, and display name, and uses a session cookie. When you email support, we receive your email address, message and message metadata so we can review your request and reply. Earlier requests sent through the website form may also include the page and submission time."
     },
     {
       "id": "billing-data",
@@ -18,12 +18,12 @@
     {
       "id": "activity-data",
       "title": "Remix activity",
-      "body": "When you prepare a remix while signed in, the site can record the result, time and account reference. Paid WAV export statuses are recorded to manage your allowance. The history does not store your audio, file names or download links. Guest remixes do not create account history."
+      "body": "When you export an MP3 while signed in, the site can record the result, time and account reference. Paid WAV export statuses are recorded to manage your allowance. The history does not store your audio, file names or download links. Guest remixes do not create account history."
     },
     {
       "id": "rights-contact",
       "title": "Questions and data requests",
-      "body": "Use the [contact form](/contact) to ask about your data or request a correction or deletion. Leave out passwords, card details, and recordings."
+      "body": "Use the [contact page](/contact) to ask about your data or request a correction or deletion. Leave out passwords, card details, and recordings."
     },
     {
       "id": "cookies",
@@ -40,7 +40,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "AI Song Remixer Privacy Policy | Audio and Site Data",
-    "description": "See how AI Song Remixer handles local audio, Google sign-in, contact form submissions, and website analytics.",
+    "description": "See how AI Song Remixer handles local audio, Google sign-in, support requests, and website analytics.",
     "url": "https://ai-song-remixer.com/privacy",
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"

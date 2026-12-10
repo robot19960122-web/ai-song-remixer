@@ -5,9 +5,9 @@ import type {Direction} from '@/lib/remix-engine';
 import {RemixIcon} from './RemixIcon';
 
 const examples = [
-  {direction: 'punch', tempo: 112, strength: 70, icon: 'lightning'},
-  {direction: 'warm', tempo: 92, strength: 55, icon: 'fire'},
-  {direction: 'clear', tempo: 100, strength: 45, icon: 'sparkle'},
+  {direction: 'punch', tempo: 118, strength: 100, volume: 100, icon: 'lightning'},
+  {direction: 'warm', tempo: 83, strength: 92, volume: 100, icon: 'fire'},
+  {direction: 'clear', tempo: 100, strength: 100, volume: 100, icon: 'sparkle'},
 ] as const;
 
 export function RemixExamples({items}: {items: {title: string; body: string}[]}) {

@@ -104,7 +104,7 @@
     },
     {
       "question": "Where can I ask about pricing or billing?",
-      "answer": "Use the [contact form](/contact). If you are asking about a charge, include the date and receipt reference. Never include your card number."
+      "answer": "Use the [contact page](/contact). If you are asking about a charge, include the date and receipt reference. Never include your card number."
     },
     {
       "question": "How many WAV exports and saved presets are included?",
@@ -112,7 +112,7 @@
     },
     {
       "question": "What counts toward my WAV allowance?",
-      "answer": "A confirmed WAV export uses one export. Preparing a remix, switching presets, previewing audio, downloading an MP3, and saving presets do not use WAV exports."
+      "answer": "A confirmed WAV export uses one export. Adjusting a remix, switching presets, previewing audio, downloading an MP3, and saving presets do not use WAV exports."
     },
     {
       "question": "What happens if a WAV export fails?",
@@ -128,7 +128,7 @@
     },
     {
       "question": "How do I request a refund?",
-      "answer": "Use the [contact form](/contact) with the charge date and Stripe receipt reference. Refund requests are reviewed individually. A refund can remove the related paid access. Leave out card numbers and passwords."
+      "answer": "Use the [contact page](/contact) with the charge date and Stripe receipt reference. Refund requests are reviewed individually. A refund can remove the related paid access. Leave out card numbers and passwords."
     },
     {
       "question": "Why does my plan still say Free after paying?",

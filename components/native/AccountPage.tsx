@@ -83,7 +83,7 @@ export default function AccountPage() {
             <p>Audio stays in your browser. This history shows processing and export status.</p>
             {entries === undefined ? <p role="status">Loading activity…</p>
               : entries === null ? <div><p>Activity could not load.</p><button type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>
-                : entries.length === 0 ? <div className="account-empty"><RemixIcon name="waveform" /><p>No recent activity. New remixes will appear here when you use the tool while signed in.</p><a href="/#song-remix">Open the remixer</a></div>
+                : entries.length === 0 ? <div className="account-empty"><RemixIcon name="waveform" /><p>No recent activity. MP3 and WAV export activity will appear here when you export while signed in.</p><a href="/#song-remix">Open the remixer</a></div>
                   : <ul className="account-history-list" data-clarity-mask="true">{entries.map(entry =>
                     <li key={`${entry.kind}-${entry.id}`}>
                       <div><strong>{entry.kind === 'wav' ? 'WAV export' : 'MP3 remix'}</strong><time dateTime={new Date(entry.at * 1000).toISOString()}>{dateTime.format(entry.at * 1000)} UTC</time></div>

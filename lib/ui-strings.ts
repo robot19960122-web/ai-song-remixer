@@ -24,13 +24,12 @@ const primary = {
   adjustRemix: 'Adjust remix',
   dropSong: 'Drop an MP3 or WAV here',
   addSong: 'Add a song',
-  prepareRemix: 'Prepare remix',
   readingSong: 'Reading audio…',
   renderingSong: 'Rendering remix…',
   encodingSong: 'Encoding MP3…',
   unsupportedSong: 'Choose an MP3 or WAV recording.',
   unreadableSong: 'This recording could not be read. Try another MP3 or WAV.',
-  failedRemix: 'The remix could not be prepared. Your source is still available; try again.',
+  failedRemix: 'The MP3 could not be exported. Your source is still available; try again.',
   original: 'Original',
   remix: 'Remix',
   playOriginal: 'Play original',
@@ -42,6 +41,7 @@ const primary = {
   originalLength: 'Original length: {seconds} s',
   remixLength: 'Remix length: {seconds} s',
   downloadMp3: 'Download MP3',
+  downloadStarted: 'MP3 download started.',
   exportHint: 'Full MP3 download. No sign-in required.',
   preset: 'Preset',
   punch: 'Punch',
@@ -49,6 +49,9 @@ const primary = {
   clear: 'Clear',
   tempo: 'Tempo',
   dynamics: 'Dynamics',
+  volume: 'Volume',
+  liveHint: 'Press Play, then change any setting to hear it as you edit.',
+
   playbackFailed: 'Playback could not start. Try playing again.',
 } satisfies Record<string, string>;
 

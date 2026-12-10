@@ -5,7 +5,7 @@ import {useAccount} from '@/components/AccountArea';
 import type {Direction} from '@/lib/remix-engine';
 import {encodeWav} from '@/lib/remix-wav';
 
-type Settings = {direction: Direction; tempo: number; dynamics: number};
+type Settings = {direction: Direction; tempo: number; dynamics: number; volume: number};
 type Preset = Settings & {name: string};
 type Access = {plan:string; wavRemaining:number; presets:Preset[]; resetAt:number|null};
 
@@ -13,8 +13,8 @@ async function post(path: string, body: unknown) {
   return fetch('/api/pay/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 }
 
-export function RemixPaidTools({result,filename,settings,onPreset,disabled}: {
-  result?:AudioBuffer; filename:string; settings:Settings; onPreset:(value:Settings)=>void; disabled:boolean;
+export function RemixPaidTools({render,filename,settings,onPreset,disabled}: {
+  render:()=>Promise<AudioBuffer>; filename:string; settings:Settings; onPreset:(value:Settings)=>void; disabled:boolean;
 }) {
   const account=useAccount();
   const email=account.status==='signed-in' ? account.user.email : '';
@@ -39,12 +39,13 @@ export function RemixPaidTools({result,filename,settings,onPreset,disabled}: {
   },[email,load]);
 
   async function exportWav() {
-    if (!result || operation.current) return;
+    if (operation.current) return;
     operation.current=true;
     setBusy(true);
     setStatus('');
     let exportId: string | undefined;
     try {
+      const result=await render();
       if (exportState.current?.buffer!==result) {
         exportState.current=null;
         exportId=crypto.randomUUID();
@@ -98,7 +99,7 @@ export function RemixPaidTools({result,filename,settings,onPreset,disabled}: {
   if (!email || !access || access.plan==='free') return null;
   return <section className="remix-paid" aria-label="Paid remix tools">
     <p>{access.wavRemaining} WAV exports remaining{access.resetAt ? ` · Resets ${new Intl.DateTimeFormat('en',{dateStyle:'medium',timeZone:'UTC'}).format(access.resetAt*1000)} UTC` : ''}</p>
-    {result && <button type="button" disabled={disabled || busy || (!access.wavRemaining && !exportState.current)} onClick={()=>{void exportWav();}}>Download WAV</button>}
+    <button type="button" disabled={disabled || busy || (!access.wavRemaining && !exportState.current)} onClick={()=>{void exportWav();}}>Download WAV</button>
     <details><summary>Saved presets</summary>
       <form onSubmit={event=>{event.preventDefault();void changePreset();}}>
         <label>Preset name <input value={name} maxLength={40} required onChange={event=>setName(event.target.value)} /></label>

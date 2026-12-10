@@ -35,7 +35,9 @@ export function SiteFooter({config}: {config: SiteConfig}) {
           {group.links.map(link => <a key={link.href} href={link.href}>{link.label}</a>)}
         </nav>)}
       </div>
-      <div className="site-footer-bottom"><small>© {new Date().getUTCFullYear()} {config.brandName}. All rights reserved.</small>
+      <div className="site-footer-bottom">
+        {config.contactEmail && <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>}
+        <small>© {new Date().getUTCFullYear()} {config.brandName}. All rights reserved.</small>
         {config.footerNote && <small>{config.footerNote}</small>}
       </div>
     </Container>

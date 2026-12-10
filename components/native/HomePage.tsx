@@ -15,6 +15,13 @@ const icons: Record<string, string[]> = {
 
 function HomeFeatureSection({section}: {section: PageSection}) {
   const steps = section.steps;
+  const paragraphs = section.body.split(/\n\n+/);
+  if (paragraphs.length > 1) {
+    return <Section id={section.id} title={section.title} className="home-editorial home-guide">
+      <div className="home-guide-copy">{paragraphs.map(text => <p key={text}><InlineCopy text={text} /></p>)}</div>
+    </Section>;
+  }
+
   return <Section id={section.id} title={section.title} lead={<InlineCopy text={section.body} />} className="home-editorial">
     {steps ? <ol className="home-feature-grid home-steps">{steps.map(step => <li key={step.title}><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol>
       : section.items && <div className="home-feature-grid">{section.items.map((item, index) => <article key={item.title}>
@@ -27,6 +34,7 @@ function HomeFeatureSection({section}: {section: PageSection}) {
 export default function HomePage({content, config}: NativeRouteProps) {
   const closing = content.sections.find(section => section.id === 'remix-now');
   const examples = content.sections.find(section => section.id === 'listen-to-an-example');
+  const guide = content.sections.filter(section => section.id.endsWith('-guide'));
 
   return <main id="main-content">
     <Container className="home-stage">
@@ -35,15 +43,17 @@ export default function HomePage({content, config}: NativeRouteProps) {
       <RemixTool strings={uiStringsFor(config.language ?? 'en')} />
       <div className="home-jump-links">
         <a href="#listen-to-an-example">Listen to before and after <span aria-hidden="true">↓</span></a>
+        <a href="#free-remixing">What’s free <span aria-hidden="true">↓</span></a>
         <a href="#plans">Compare plans <span aria-hidden="true">↓</span></a>
       </div>
     </Container>
     {examples?.items && <Section id={examples.id} title={examples.title} lead={examples.body} className="home-editorial"><RemixExamples items={examples.items} /></Section>}
-    {content.sections.filter(section => section !== examples && section !== closing).map(section => <HomeFeatureSection key={section.id} section={section} />)}
+    {content.sections.filter(section => section !== examples && section !== closing && !guide.includes(section)).map(section => <HomeFeatureSection key={section.id} section={section} />)}
     <Section id="plans" title="AI Song Remixer plans" lead="Start with free MP3 downloads. Upgrade for WAV exports and saved presets.">
       <PricingPlans home />
       <a className="pricing-compare-link" href="/pricing#comparison">Compare all plan features <span aria-hidden="true">→</span></a>
     </Section>
+    {guide.map(section => <HomeFeatureSection key={section.id} section={section} />)}
     {content.faq?.length ? <Section id="faq" title="AI Song Remixer FAQ" className="home-editorial">
       <div className="home-faq">{content.faq.map(entry => <details key={entry.question}>
         <summary>{entry.question}</summary><p><InlineCopy text={entry.answer} /></p>

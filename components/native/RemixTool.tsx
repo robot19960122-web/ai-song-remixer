@@ -1,12 +1,12 @@
 'use client';
 
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {decodeSong, encodeSongMp3, renderSong, type Direction} from '@/lib/remix-engine';
 import {accountNow} from '@/components/AccountArea';
 import type {UiStrings} from '@/lib/ui-strings';
 import {RemixPaidTools} from './RemixPaidTools';
 import {RemixIcon} from './RemixIcon';
-import {formatDuration, RemixPlayer, type Track} from './RemixPlayer';
+import {formatDuration, RemixPlayer, type Track, type Version} from './RemixPlayer';
 
 function makeTrack(blob: Blob, buffer: AudioBuffer, urls: Set<string>): Track {
   const url = URL.createObjectURL(blob);
@@ -30,14 +30,17 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
   const operation = useRef(0);
   const urls = useRef(new Set<string>());
   const [recording, setRecording] = useState<{file: File; buffer: AudioBuffer; track: Track}>();
-  const [result, setResult] = useState<Track>();
-  const [wavSource, setWavSource] = useState<AudioBuffer>();
+  const [version, setVersion] = useState<Version>('remix');
+  const renderCache = useRef<{key: string; render: Promise<AudioBuffer>} | null>(null);
   const [preset, setPreset] = useState<Direction>('punch');
   const [tempo, setTempo] = useState(100);
   const [dynamics, setDynamics] = useState(50);
+  const [volume, setVolume] = useState(100);
+  const settings = useMemo(() => ({direction: preset, tempo, strength: dynamics, volume}), [preset, tempo, dynamics, volume]);
   const [drag, setDrag] = useState(false);
   const [stage, setStage] = useState<{label: string; percent: number}>();
   const [error, setError] = useState('');
+  const [exported, setExported] = useState(false);
 
   useEffect(() => {
     const allocated = urls.current;
@@ -54,11 +57,6 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     URL.revokeObjectURL(track.url);
     urls.current.delete(track.url);
   }
-  function clearResult() {
-    release(result);
-    setResult(undefined);
-    setWavSource(undefined);
-  }
   async function choose(file?: File) {
     if (!file || busy.current) return;
     if (!/\.(mp3|wav)$/i.test(file.name)) { setError(t.unsupportedSong); return; }
@@ -70,22 +68,38 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       const buffer = await decodeSong(await file.arrayBuffer());
       if (id !== operation.current) return;
       if (!buffer.length) throw new Error('Empty audio');
-      clearResult();
+      renderCache.current = null;
+      setExported(false);
+      setVersion('remix');
       release(recording?.track);
       setRecording({file, buffer, track: makeTrack(file, buffer, urls.current)});
       setPreset('punch');
       setTempo(100);
       setDynamics(50);
+      setVolume(100);
     } catch {
       if (id === operation.current) setError(t.unreadableSong);
     } finally {
       if (id === operation.current) { busy.current = false; setStage(undefined); }
     }
   }
-  async function prepare() {
+  function getMix(progress: (fraction: number) => void = () => undefined) {
+    if (!recording) throw new Error('Select a recording before exporting');
+    const key = [recording.track.url, preset, tempo, dynamics, volume].join(':');
+    if (renderCache.current?.key === key) return renderCache.current.render;
+    const render = renderSong(recording.buffer, settings, progress).catch(error => {
+      if (renderCache.current?.render === render) renderCache.current = null;
+      throw error;
+    });
+    renderCache.current = {key, render};
+    return render;
+  }
+
+  async function downloadMp3() {
     if (!recording || busy.current) return;
     busy.current = true;
     const id = ++operation.current;
+    setExported(false);
     const user = accountNow();
     const activityId = user.status === 'signed-in' ? crypto.randomUUID() : null;
     function logActivity(state: 'prepared' | 'failed') {
@@ -96,21 +110,27 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
         headers: {'X-Remix-Operation': activityId, 'X-Remix-State': state},
       }).catch(() => undefined);
     }
-    clearResult();
     setError('');
     function report(label: string, percent: number) {
       if (id === operation.current) setStage({label, percent});
     }
     try {
       report(t.renderingSong, 12);
-      const mix = await renderSong(recording.buffer, {direction: preset, tempo, strength: dynamics},
-        fraction => report(t.renderingSong, 12 + 48 * fraction));
+      const mix = await getMix(fraction => report(t.renderingSong, 12 + 48 * fraction));
       if (id !== operation.current) return;
       report(t.encodingSong, 60);
       const mp3 = await encodeSongMp3(mix, fraction => report(t.encodingSong, 60 + 40 * fraction));
       if (id === operation.current) {
-        setResult(makeTrack(mp3, mix, urls.current));
-        setWavSource(mix);
+        const url = URL.createObjectURL(mp3);
+        urls.current.add(url);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = recording.file.name.replace(/\.[^.]+$/, '') + '-remix.mp3';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => { URL.revokeObjectURL(url); urls.current.delete(url); }, 30000);
+        setExported(true);
         logActivity('prepared');
       }
     } catch {
@@ -150,35 +170,41 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
           <p>{recording.file.name.split('.').at(-1)?.toUpperCase()} · {formatDuration(recording.track.duration)}</p></div>
         <button type="button" className="remix-quiet" disabled={!!stage} onClick={() => picker.current?.click()}><RemixIcon name="arrows-clockwise" />{t.changeFile}</button>
       </div>
-      <div data-tool-output data-state={result ? 'success' : stage ? 'working' : 'ready'}>
-        <RemixPlayer key={recording.track.url} source={recording.track} result={result} strings={t} />
+      <div data-tool-output data-state={stage ? 'working' : exported ? 'success' : 'ready'}>
+        <RemixPlayer key={recording.track.url} source={recording.track} settings={settings} version={version} onVersionChange={setVersion} strings={t} />
       </div>
-      <form onSubmit={event => { event.preventDefault(); void prepare(); }}>
-        <fieldset disabled={!!stage}>
-          <legend><RemixIcon name="sliders-horizontal" />{t.preset}</legend>
-          <div className="remix-presets">
-            {([['punch', 'lightning'], ['warm', 'fire'], ['clear', 'sparkle']] as const).map(([direction, icon]) =>
-              <label key={direction}><input type="radio" name="preset" value={direction} checked={preset === direction}
-                onChange={() => { setPreset(direction); clearResult(); }} /><RemixIcon name={icon} />{t[direction]}</label>)}
-          </div>
-          <details className="remix-adjust" open>
-            <summary>{t.adjustRemix}</summary>
-            <label>{t.tempo} (%) <output>{tempo}%</output><input type="range" data-tool-input="tempo" min="50" max="200" value={tempo}
-              onChange={event => { setTempo(event.currentTarget.valueAsNumber); clearResult(); }} /></label>
-            <label>{t.dynamics} (%) <output>{dynamics}%</output><input type="range" data-tool-input="dynamics" min="0" max="100" value={dynamics}
-              onChange={event => { setDynamics(event.currentTarget.valueAsNumber); clearResult(); }} /></label>
-          </details>
-        </fieldset>
-        {result ? <a className="remix-download" data-clarity-mask="true" href={result.url} download={`${recording.file.name.replace(/\.[^.]+$/, '')}-remix.mp3`}>
-          <RemixIcon name="download-simple" />{t.downloadMp3}</a>
-          : <button data-primary data-tool-primary type="submit" disabled={!!stage}><RemixIcon name="waveform" />{t.prepareRemix}</button>}
-      </form>
-      <RemixPaidTools result={wavSource} filename={recording.file.name} disabled={!!stage}
-        settings={{direction:preset,tempo,dynamics}} onPreset={value=>{
+      <p className="remix-live-hint">{t.liveHint}</p>
+      <fieldset>
+        <legend><RemixIcon name="sliders-horizontal" />{t.preset}</legend>
+        <div className="remix-presets">
+          {([['punch', 'lightning'], ['warm', 'fire'], ['clear', 'sparkle']] as const).map(([direction, icon]) =>
+            <label key={direction}><input type="radio" name="preset" value={direction} checked={preset === direction}
+              onChange={() => { setPreset(direction); setVersion('remix'); }} /><RemixIcon name={icon} />{t[direction]}</label>)}
+        </div>
+        <details className="remix-adjust" open>
+          <summary>{t.adjustRemix}</summary>
+          {([
+            ['tempo', t.tempo, 50, 200, tempo, setTempo],
+            ['dynamics', t.dynamics, 0, 100, dynamics, setDynamics],
+            ['volume', t.volume, 0, 150, volume, setVolume],
+          ] as const).map(([key, label, min, max, value, update]) =>
+            <label key={key}>{label} (%) <output>{value}%</output>
+              <input type="range" data-tool-input={key} min={min} max={max} value={value}
+                onChange={event => { update(event.currentTarget.valueAsNumber); setVersion('remix'); }} />
+            </label>)}
+        </details>
+      </fieldset>
+      <button type="button" className="remix-download" data-tool-primary disabled={!!stage} onClick={() => { void downloadMp3(); }}>
+        <RemixIcon name="download-simple" />{t.downloadMp3}
+      </button>
+      {exported && <p className="remix-export-status" role="status">{t.downloadStarted}</p>}
+      <RemixPaidTools render={getMix} filename={recording.file.name} disabled={!!stage}
+        settings={{direction:preset,tempo,dynamics,volume}} onPreset={value=>{
           setPreset(value.direction);
           setTempo(value.tempo);
           setDynamics(value.dynamics);
-          clearResult();
+          setVolume(value.volume);
+          setVersion('remix');
         }} />
     </>}
     {stage && <div className="remix-progress"><p role="status">{stage.label}</p><progress aria-label={stage.label} max={100} value={stage.percent} /></div>}

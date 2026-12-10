@@ -10,7 +10,7 @@
       "path": "/",
       "contentKey": "home",
       "title": "AI Song Remixer | Free Online MP3 Remix Tool",
-      "description": "Remix a song you already have. Open an MP3 or WAV, change tempo and dynamics, compare both versions, and download the full MP3 free.",
+      "description": "Remix an MP3 or WAV online with live tempo, dynamics, and volume controls. Compare both versions and download the full MP3 free. No signup or login.",
       "index": true,
       "canonical": "/",
       "navLabel": "AI Song Remixer",
@@ -133,7 +133,7 @@
       "path": "/privacy",
       "contentKey": "privacy",
       "title": "AI Song Remixer Privacy Policy | Audio and Site Data",
-      "description": "See how AI Song Remixer handles local audio, Google sign-in, contact form submissions, and website analytics.",
+      "description": "See how AI Song Remixer handles local audio, Google sign-in, support requests, and website analytics.",
       "index": false,
       "canonical": "/privacy",
       "navLabel": "Privacy",
@@ -599,14 +599,14 @@
   "toolSpecs": [
     {
       "id": "song-remix",
-      "title": "Prepare remix",
-      "jtbd": "Remix one local MP3 or WAV recording with a preset and adjustable tempo and dynamics, compare seekable original and remix playback, and download the full remix as MP3 or as an entitled WAV.",
+      "title": "Remix a song live",
+      "jtbd": "Remix one local MP3 or WAV with live preset, tempo, dynamics and volume controls, compare Original and Remix at the same position, and download the full remix.",
       "inputs": [
         {
           "id": "source",
           "kind": "file",
           "label": "Choose file",
-          "help": "After preparation, each player has a keyboard seek slider: [data-seek=original] and [data-seek=remix].",
+          "help": "Choose a local MP3 or WAV. The player and editing controls appear as soon as the file is read.",
           "required": true,
           "typical": {
             "kind": "song",
@@ -644,11 +644,17 @@
           "kind": "number",
           "label": "Dynamics",
           "required": true
+        },
+        {
+          "id": "volume",
+          "kind": "number",
+          "label": "Volume",
+          "required": true
         }
       ],
       "output": {
         "label": "Original and remix",
-        "description": "Stretch full decoded audio by 100/tempo without changing pitch, then apply preset EQ and dynamics. Report actual remix duration to one decimal, e.g. Remix length: 3.2 s. Each seek slider uses seconds"
+        "description": "Hear changes during playback. The playhead stays on the same musical passage when switching versions. Download MP3 encodes the full remix using the current settings."
       },
       "acceptance": [
         {
@@ -656,29 +662,26 @@
           "given": {
             "preset": "warm",
             "tempo": "125",
-            "dynamics": "60"
+            "dynamics": "60",
+            "volume": "85"
           },
           "expect": [
             {
               "kind": "contains",
-              "value": "Remix length: 3.2 s"
+              "value": "Download MP3"
             }
           ],
           "actions": [
             {
               "do": "click",
-              "target": "@primary"
+              "target": "Play remix"
             },
             {
-              "do": "wait-for",
-              "target": "[data-tool-output]",
-              "attr": "data-state",
-              "value": "success",
-              "timeoutMs": 8000
+              "do": "expect-audio"
             },
             {
               "do": "click",
-              "target": "Play original"
+              "target": "Original"
             },
             {
               "do": "expect-audio"
@@ -689,52 +692,7 @@
             },
             {
               "do": "click",
-              "target": "[data-seek=original]"
-            },
-            {
-              "do": "press",
-              "key": "Home"
-            },
-            {
-              "do": "press",
-              "key": "ArrowRight"
-            },
-            {
-              "do": "wait-for",
-              "target": "[data-seek=original]",
-              "attr": "aria-valuenow",
-              "value": "0.1",
-              "timeoutMs": 8000
-            },
-            {
-              "do": "click",
-              "target": "Play remix"
-            },
-            {
-              "do": "expect-audio"
-            },
-            {
-              "do": "click",
-              "target": "Pause remix"
-            },
-            {
-              "do": "click",
-              "target": "[data-seek=remix]"
-            },
-            {
-              "do": "press",
-              "key": "Home"
-            },
-            {
-              "do": "press",
-              "key": "ArrowRight"
-            },
-            {
-              "do": "wait-for",
-              "target": "[data-seek=remix]",
-              "attr": "aria-valuenow",
-              "value": "0.1",
-              "timeoutMs": 8000
+              "target": "Remix"
             },
             {
               "do": "download",
@@ -984,5 +942,6 @@
     "clarity": "zpxxfy7f48",
     "gtm": "GTM-TD5SDH27"
   },
-  "footerSlogan": "Remix the tracks you already have."
+  "footerSlogan": "Remix the tracks you already have.",
+  "contactEmail": "support@ai-song-remixer.com"
 }
