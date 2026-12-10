@@ -2,7 +2,7 @@
   "title": "AI Song Remixer | Free Online MP3 Remix Tool",
   "description": "Remix MP3 or WAV in your browser. Try Slowed + Reverb or Nightcore, compare two edits live, and play, loop or export a clip as a free MP3. No signup.",
   "h1": "AI Song Remixer",
-  "heroText": "AI Song Remixer lets you remix an MP3 or WAV in your browser. Switch between two edits while listening, play a selected clip once or loop it, and download an MP3 free without signing in.",
+  "heroText": "Remix an MP3 or WAV with Nightcore, Slowed + Reverb, Punch, Warm or Clear. Compare edits live, loop a clip, and download a free MP3 without signing in.",
   "ctas": [
     {
       "label": "Remix my song",
@@ -17,9 +17,41 @@
   ],
   "sections": [
     {
+      "id": "remix-modes",
+      "title": "Compare the five remix modes",
+      "body": "Nightcore changes both speed and pitch. Slowed + Reverb changes speed and adds space while keeping pitch. Punch, Warm and Clear shape tone and dynamics at your current tempo. Switch A/B in AI Song Remixer to hear how each mode changes the same passage.",
+      "items": [
+        {
+          "id": "mode-nightcore",
+          "title": "Nightcore",
+          "body": "Starts at 127% of the original speed and raises the pitch as it speeds up. The track gets shorter, vocals sound higher, and beats land closer together."
+        },
+        {
+          "id": "mode-slowed-reverb",
+          "title": "Slowed + Reverb",
+          "body": "Starts at 82% of the original speed, keeps the original pitch, and adds a room-like reverb. Hits are spaced farther apart and vocals or melodies linger between beats."
+        },
+        {
+          "id": "mode-punch",
+          "title": "Punch",
+          "body": "Boosts low and high frequencies and uses stronger compression. Kicks and bass carry more weight, bright accents stand out, and loud peaks are more controlled."
+        },
+        {
+          "id": "mode-warm",
+          "title": "Warm",
+          "body": "Boosts the lower frequencies and softens the highs. Vocals and bass sound fuller while sharp cymbals and hi-hats recede."
+        },
+        {
+          "id": "mode-clear",
+          "title": "Clear",
+          "body": "Reduces low-end weight and lifts the highs. This makes bright percussion and plucked notes easier to hear in a crowded mix."
+        }
+      ]
+    },
+    {
       "id": "listen-to-an-example",
       "title": "Hear what AI Song Remixer changes",
-      "body": "Start with Late Train, an original 122 BPM beat with kick, snare, bright hi-hats, and a stereo melody. Compare the same recording in AI Song Remixer across three presets and listen for what changes.",
+      "body": "Start with Late Train, an original 122 BPM beat with kick, snare, bright hi-hats, and a stereo melody. Hear three example edits in AI Song Remixer, each with its own tempo and dynamics settings.",
       "items": [
         {
           "title": "Punch",
@@ -27,7 +59,7 @@
         },
         {
           "title": "Warm",
-          "body": "Slow the groove down and soften the top end. Listen for how the hi-hats recede behind the bass and melody."
+          "body": "This example slows the groove down and softens the top end. Listen for how the hi-hats recede behind the bass and melody."
         },
         {
           "title": "Clear",

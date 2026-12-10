@@ -479,4 +479,8 @@ details { padding-block: 10px; border-bottom: 1px solid var(--line) }
   .remix-extra-versions { grid-row: 4; gap: 5px }
   .remix-batch-footer button { margin-inline-start: 0 }
 }
+
+.pricing-card .pricing-includes { color: var(--plan-ink); font-weight: 650; margin: 0 0 6px; font-size: .85rem }
+.home-mode-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)) }
+.home-mode-grid article[id] { scroll-margin-top: 80px }
 `;

@@ -9,6 +9,7 @@ import {RemixExamples} from './RemixExamples';
 import {PricingPlans} from './PricingPlans';
 
 const icons: Record<string, string[]> = {
+  'remix-modes': ['lightning', 'waveform', 'lightning', 'fire', 'sparkle'],
   tool: ['shield-check', 'waveform', 'download-simple'],
   'workflow-fit': ['sparkle', 'file-audio', 'sliders-horizontal'],
 };
@@ -24,7 +25,8 @@ function HomeFeatureSection({section}: {section: PageSection}) {
 
   return <Section id={section.id} title={section.title} lead={<InlineCopy text={section.body} />} className="home-editorial">
     {steps ? <ol className="home-feature-grid home-steps">{steps.map(step => <li key={step.title}><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol>
-      : section.items && <div className="home-feature-grid">{section.items.map((item, index) => <article key={item.title}>
+      : section.items && <div className={section.id === 'remix-modes' ? 'home-feature-grid home-mode-grid' : 'home-feature-grid'}>
+        {section.items.map((item, index) => <article key={item.id ?? item.title} id={item.id}>
         <span className="home-feature-icon"><RemixIcon name={icons[section.id]?.[index] ?? 'waveform'} /></span>
         <h3>{item.title}</h3><p>{item.body}</p>
       </article>)}</div>}
@@ -33,21 +35,24 @@ function HomeFeatureSection({section}: {section: PageSection}) {
 
 export default function HomePage({content, config}: NativeRouteProps) {
   const closing = content.sections.find(section => section.id === 'remix-now');
+  const modes = content.sections.find(section => section.id === 'remix-modes');
   const examples = content.sections.find(section => section.id === 'listen-to-an-example');
   const guide = content.sections.filter(section => section.id.endsWith('-guide'));
 
   return <main id="main-content">
     <Container className="home-stage">
       <h1>{content.h1}</h1>
-      <p className="lead"><span className="home-lead-desktop">{content.heroText}</span><span className="home-lead-mobile">Remix and loop clips. Free MP3, no sign-in.</span></p>
+      <p className="lead"><span className="home-lead-desktop">{content.heroText}</span><span className="home-lead-mobile">Nightcore &amp; Slowed + Reverb. Free MP3 export.</span></p>
       <RemixTool strings={uiStringsFor(config.language ?? 'en')} />
       <div className="home-jump-links">
+        {modes && <a href="#remix-modes">Compare remix modes <span aria-hidden="true">↓</span></a>}
         <a href="#listen-to-an-example">Listen to before and after <span aria-hidden="true">↓</span></a>
         <a href="#free-remixing">What’s free <span aria-hidden="true">↓</span></a>
       </div>
     </Container>
+    {modes && <HomeFeatureSection section={modes} />}
     {examples?.items && <Section id={examples.id} title={examples.title} lead={examples.body} className="home-editorial"><RemixExamples items={examples.items} /></Section>}
-    {content.sections.filter(section => section !== examples && section !== closing && !guide.includes(section)).map(section => <HomeFeatureSection key={section.id} section={section} />)}
+    {content.sections.filter(section => section !== modes && section !== examples && section !== closing && !guide.includes(section)).map(section => <HomeFeatureSection key={section.id} section={section} />)}
     <Section id="plans" title="AI Song Remixer plans" lead="Start with free MP3 downloads. Upgrade for WAV exports and saved presets.">
       <PricingPlans home />
       <a className="pricing-compare-link" href="/pricing#comparison">Compare all plan features <span aria-hidden="true">→</span></a>
