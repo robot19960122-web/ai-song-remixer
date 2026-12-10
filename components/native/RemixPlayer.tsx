@@ -92,7 +92,7 @@ export function RemixPlayer({source, settings, version, onVersionChange, strings
     <audio ref={audio} src={source.url} preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
       onEnded={() => setPlaying(false)} onTimeUpdate={event => setTime(event.currentTarget.currentTime)} />
     <div className="remix-transport">
-      <button type="button" className="remix-play" aria-label={action} onClick={() => { void togglePlay(); }}><RemixIcon name={playing ? 'pause' : 'play'} /></button>
+      <button type="button" className="remix-play" data-playing={playing || undefined} aria-label={action} onClick={() => { void togglePlay(); }}><RemixIcon name={playing ? 'pause' : 'play'} /></button>
       <input type="range" data-seek={version} min={0} max={length} step=".01" value={Math.min(time / rate, length)}
         aria-label={version === 'original' ? t.seekOriginal : t.seekRemix} onChange={event => {
           const position = event.currentTarget.valueAsNumber * rate;

@@ -70,12 +70,12 @@ export function RemixExamples({items}: {items: {title: string; body: string}[]})
           <span className="home-feature-icon"><RemixIcon name={example.icon} /></span>
           <h3>{item.title}</h3><p>{item.body}</p>
           <p className="example-settings">{example.tempo}% tempo · {example.strength}% dynamics</p>
-          <button type="button" aria-controls="example-audio" disabled={pending} onClick={() => { void preview(example); }}><RemixIcon name="play" /> Play {item.title}</button>
+          <button type="button" aria-controls="example-audio" aria-pressed={active === item.title} disabled={pending} onClick={() => { void preview(example); }}><RemixIcon name="play" /> Play {item.title}</button>
         </article>;
       })}
     </div>
     <div className="example-transport">
-      <button type="button" aria-controls="example-audio" disabled={pending} onClick={() => { void preview(); }}>Play original</button>
+      <button type="button" aria-controls="example-audio" aria-pressed={active === 'Original'} disabled={pending} onClick={() => { void preview(); }}>Play original</button>
       <audio id="example-audio" ref={player} controls hidden={!active} preload="none" aria-label={active ? `${active} example` : 'Remix example'} />
       <span role="status">{pending ? 'Preparing audio…' : message || active}</span>
     </div>

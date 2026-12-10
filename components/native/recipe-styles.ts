@@ -278,4 +278,58 @@ details { padding-block: 10px; border-bottom: 1px solid var(--line) }
   .support-email { flex-direction: column }
   .support-email .site-button { width: 100%; justify-content: center }
 }
+
+.remix-foot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 11px }
+.remix-export-actions { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 20px; margin-top: clamp(18px, 2vw, 25px) }
+.remix-free-export { min-width: 0; padding-top: 2px }
+.remix-free-export p, .remix-upgrade p { margin: 5px 0 0; color: var(--text-muted); font-size: .83rem }
+.remix-free-export .remix-export-status { color: var(--accent) }
+.remix-upgrade {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 11px; max-width: 100%;
+  padding: 9px 12px; border: 1px solid #465e86; border-radius: 9px; background: #1a273c;
+}
+.remix-upgrade-icon {
+  display: inline-grid; flex: 0 0 35px; width: 35px; height: 35px; place-items: center;
+  border: 1px solid #4c648e; border-radius: 7px; background: #111d30; color: var(--accent); font-size: 1.1rem;
+}
+.remix-upgrade strong { font-size: .94rem }
+.remix-upgrade p { margin-top: 0 }
+.remix-plan-link {
+  display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 6px;
+  padding: 6px 10px; border: 1px solid transparent; border-radius: 6px; font-size: .85rem; font-weight: 650;
+}
+.remix-upgrade .remix-plan-link { margin-inline-start: 4px; border-color: #55719f; background: #213452; text-decoration: none }
+.remix-plan-link span { font-size: 1em; flex: none }
+.site-menu summary { min-height: 44px }
+.remix-adjust > summary { min-height: 44px; display: list-item; align-content: center }
+
+:where(button, summary, .site-button, .remix-plan-link, .remix-presets label, .site-nav a, .site-menu nav a, [data-shipsite-account] a) {
+  touch-action: manipulation;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease, filter 140ms ease, translate 110ms ease;
+}
+:where(button[aria-pressed=true], button[aria-expanded=true], button[data-playing], .remix-presets label:has(:checked)) {
+  box-shadow: inset 0 0 0 1px #7295d4;
+}
+.example-section button[aria-pressed=true] { background: var(--secondary); border-color: #7295d4; color: var(--accent) }
+:where(details[open] > summary, .site-nav a[aria-current=page], .site-menu a[aria-current=page]) { color: var(--accent) }
+@media (hover: hover) and (pointer: fine) {
+  :where(button, summary, .site-button, .remix-plan-link, .remix-presets label, .site-nav a, .site-menu nav a, [data-shipsite-account] a):not(:disabled):hover {
+    filter: brightness(1.14);
+  }
+  .remix-plan-link:hover, .remix-presets label:hover { border-color: var(--accent) }
+  :where(summary, .site-nav a, .site-menu nav a, [data-shipsite-account] a):hover { text-decoration: underline }
+}
+:where(button, summary, .site-button, .remix-plan-link, .remix-presets label, .site-nav a, .site-menu nav a, [data-shipsite-account] a):not(:disabled):active {
+  filter: brightness(.88); translate: 0 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(button, summary, .site-button, .remix-plan-link, .remix-presets label, .site-nav a, .site-menu nav a, [data-shipsite-account] a) { transition: none }
+  :where(button, summary, .site-button, .remix-plan-link, .remix-presets label, .site-nav a, .site-menu nav a, [data-shipsite-account] a):not(:disabled):active { translate: none }
+}
+@media (max-width: 540px) {
+  .remix-foot-actions { column-gap: 4px }
+  .remix-export-actions > * { width: 100% }
+  .remix-upgrade > div { flex: 1; min-width: 9rem }
+  .remix-upgrade .remix-plan-link { margin-inline-start: 0; width: 100% }
+}
 `;

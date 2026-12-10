@@ -44,7 +44,6 @@ export default function HomePage({content, config}: NativeRouteProps) {
       <div className="home-jump-links">
         <a href="#listen-to-an-example">Listen to before and after <span aria-hidden="true">↓</span></a>
         <a href="#free-remixing">What’s free <span aria-hidden="true">↓</span></a>
-        <a href="#plans">Compare plans <span aria-hidden="true">↓</span></a>
       </div>
     </Container>
     {examples?.items && <Section id={examples.id} title={examples.title} lead={examples.body} className="home-editorial"><RemixExamples items={examples.items} /></Section>}

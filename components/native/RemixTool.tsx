@@ -2,7 +2,7 @@
 
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {decodeSong, encodeSongMp3, renderSong, type Direction} from '@/lib/remix-engine';
-import {accountNow} from '@/components/AccountArea';
+import {accountNow, useAccount} from '@/components/AccountArea';
 import type {UiStrings} from '@/lib/ui-strings';
 import {RemixPaidTools} from './RemixPaidTools';
 import {RemixIcon} from './RemixIcon';
@@ -24,6 +24,8 @@ function makeTrack(blob: Blob, buffer: AudioBuffer, urls: Set<string>): Track {
 }
 
 export function RemixTool({strings: t}: {strings: UiStrings}) {
+  const account = useAccount();
+  const showUpgrade = account.status !== 'signed-in' || !account.subscription;
   const picker = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const busy = useRef(false);
@@ -158,10 +160,13 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       </div>
       <div className="remix-foot">
         <p><RemixIcon name="shield-check" />{t.exportHint}</p>
-        <button type="button" className="remix-quiet" disabled={!!stage} onClick={async () => {
-          try { const {createRemixSample} = await import('@/lib/remix-sample'); void choose(createRemixSample()); }
-          catch { setError(t.unreadableSong); }
-        }}><RemixIcon name="play-circle" />{t.trySample}</button>
+        <div className="remix-foot-actions">
+          <button type="button" className="remix-quiet" disabled={!!stage} onClick={async () => {
+            try { const {createRemixSample} = await import('@/lib/remix-sample'); void choose(createRemixSample()); }
+            catch { setError(t.unreadableSong); }
+          }}><RemixIcon name="play-circle" />{t.trySample}</button>
+          {showUpgrade && <a className="remix-plan-link" href="#plans">{t.paidTools}<span aria-hidden="true">↓</span></a>}
+        </div>
       </div>
     </div> : <>
       <div className="remix-file">
@@ -194,10 +199,20 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
             </label>)}
         </details>
       </fieldset>
-      <button type="button" className="remix-download" data-tool-primary disabled={!!stage} onClick={() => { void downloadMp3(); }}>
-        <RemixIcon name="download-simple" />{t.downloadMp3}
-      </button>
-      {exported && <p className="remix-export-status" role="status">{t.downloadStarted}</p>}
+      <div className="remix-export-actions">
+        <div className="remix-free-export">
+          <button type="button" className="remix-download" data-tool-primary disabled={!!stage} onClick={() => { void downloadMp3(); }}>
+            <RemixIcon name="download-simple" />{t.downloadMp3}
+          </button>
+          <p>{t.freeExportNote}</p>
+          {exported && <p className="remix-export-status" role="status">{t.downloadStarted}</p>}
+        </div>
+        {showUpgrade && <aside className="remix-upgrade" aria-label={t.paidTools}>
+          <span className="remix-upgrade-icon"><RemixIcon name="waveform" /></span>
+          <div><strong>{t.paidTools}</strong><p>{t.paidToolsNote}</p></div>
+          <a className="remix-plan-link" href="#plans">{t.comparePaidPlans}<span aria-hidden="true">↓</span></a>
+        </aside>}
+      </div>
       <RemixPaidTools render={getMix} filename={recording.file.name} disabled={!!stage}
         settings={{direction:preset,tempo,dynamics,volume}} onPreset={value=>{
           setPreset(value.direction);
