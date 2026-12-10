@@ -39,7 +39,7 @@ export default function HomePage({content, config}: NativeRouteProps) {
   return <main id="main-content">
     <Container className="home-stage">
       <h1>{content.h1}</h1>
-      <p className="lead">{content.heroText}</p>
+      <p className="lead"><span className="home-lead-desktop">{content.heroText}</span><span className="home-lead-mobile">Remix one song live. Free MP3, no sign-in.</span></p>
       <RemixTool strings={uiStringsFor(config.language ?? 'en')} />
       <div className="home-jump-links">
         <a href="#listen-to-an-example">Listen to before and after <span aria-hidden="true">↓</span></a>

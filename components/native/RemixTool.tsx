@@ -204,7 +204,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
           <button type="button" className="remix-download" data-tool-primary disabled={!!stage} onClick={() => { void downloadMp3(); }}>
             <RemixIcon name="download-simple" />{t.downloadMp3}
           </button>
-          <p>{t.freeExportNote}</p>
+          <p className="remix-free-note">{t.freeExportNote}</p>
           {exported && <p className="remix-export-status" role="status">{t.downloadStarted}</p>}
         </div>
         {showUpgrade && <aside className="remix-upgrade" aria-label={t.paidTools}>

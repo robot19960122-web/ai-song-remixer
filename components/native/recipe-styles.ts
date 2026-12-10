@@ -332,4 +332,59 @@ details { padding-block: 10px; border-bottom: 1px solid var(--line) }
   .remix-upgrade > div { flex: 1; min-width: 9rem }
   .remix-upgrade .remix-plan-link { margin-inline-start: 0; width: 100% }
 }
+
+.home-lead-mobile { display: none }
+@media (max-width: 540px) {
+  .home-lead-desktop { display: none }
+  .home-lead-mobile { display: inline }
+  .home-stage { padding-block-start: 13px }
+  .home-stage h1 { font-size: clamp(30px, 8.3vw, 42px) }
+  .home-stage > .lead { margin: 6px 0 12px; font-size: .9rem; line-height: 1.4 }
+  .remix-file { flex-wrap: nowrap; margin-bottom: 7px }
+  .remix-file > div { min-width: 0 }
+  .remix-file h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .remix-file .remix-quiet { flex: none; padding-inline: 6px }
+  .remix-deck { display: grid; grid-template-columns: 46px minmax(0, 1fr); grid-template-rows: auto 21px 27px; gap: 0 8px; padding: 8px; margin-bottom: 7px }
+  .remix-deck-head { grid-column: 1 / -1; margin-bottom: 5px }
+  .remix-deck > [role=alert] { grid-column: 1 / -1 }
+  .remix-deck .remix-waveform { grid-area: 2 / 2; height: 21px; margin: 0 }
+  .remix-deck .remix-transport { display: contents }
+  .remix-deck .remix-play { grid-area: 2 / 1 / 4 / 2; align-self: center }
+  .remix-deck .remix-transport input { grid-area: 3 / 2; min-height: 27px }
+  .remix-live-hint { display: none }
+  .remix-tool fieldset { gap: 5px }
+  .remix-tool legend { margin-bottom: 4px }
+  .remix-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px }
+  .remix-presets label { padding-inline: 5px; justify-content: center; gap: 4px; font-size: .85rem }
+  .remix-adjust { margin: 0; padding-block: 0 4px }
+  .remix-adjust > summary { margin-bottom: 0 }
+  .remix-adjust[open] > summary { display: none }
+  .remix-adjust label { grid-template-columns: 5.3rem minmax(0, 1fr) 2.6rem; align-items: center; gap: 6px; margin: 0; font-size: .83rem }
+  .remix-adjust output { grid-area: 1 / 3; text-align: right }
+  .remix-adjust input { grid-area: 1 / 2; min-height: 38px }
+  .remix-export-actions { margin-top: 15px; gap: 7px }
+  .remix-free-export { padding-top: 0 }
+  .remix-free-note { display: none }
+  .remix-upgrade { flex-wrap: nowrap; gap: 6px; padding: 2px 7px 2px 9px }
+  .remix-upgrade-icon, .remix-upgrade p { display: none }
+  .remix-upgrade > div { min-width: 0 }
+  .remix-upgrade strong { display: block; font-size: .81rem; line-height: 1.25 }
+  .remix-upgrade .remix-plan-link { width: auto; flex: none; padding-inline: 6px; font-size: .78rem }
+}
+
+@media (max-width: 360px) {
+  .site-header-row .site-brand { gap: 6px; font-size: .81rem; white-space: nowrap }
+  .site-header-row .site-menu summary { white-space: nowrap }
+  .remix-deck-head .remix-segments { flex-wrap: nowrap }
+  .remix-deck-head .remix-segments button { padding-inline: 7px }
+  .remix-deck-head .remix-clock { font-size: .72rem; white-space: nowrap }
+}
+@media (max-width: 540px) and (max-height: 610px) {
+  .home-stage { padding-block-start: 10px }
+  .home-stage > .lead { margin-bottom: 9px }
+  .remix-tool { padding-block: 9px }
+  .remix-file { margin-bottom: 5px }
+  .remix-deck { margin-bottom: 4px; padding-block: 7px }
+  .remix-export-actions { margin-top: 12px }
+}
 `;
