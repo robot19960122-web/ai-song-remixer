@@ -436,4 +436,47 @@ details { padding-block: 10px; border-bottom: 1px solid var(--line) }
   .remix-edit-panels .remix-adjust[open] > summary { display: list-item }
   .remix-edit-panels details > summary { min-height: 42px; font-size: .84rem }
 }
+
+@media (max-width: 760px) {
+  .site-header-row { position: relative }
+  .site-menu { position: static }
+  .site-menu nav { inset-block-start: 100%; width: min(18rem, 100%) }
+  .site-login { flex: none; min-width: 0; margin-inline-start: 0!important }
+  .site-login > button { max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .site-login > button:disabled { display: inline-block!important }
+}
+
+.remix-extra-versions { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line) }
+.remix-versions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px }
+.remix-versions-current { display: grid; min-width: 0; gap: 2px }
+.remix-versions-current strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.remix-versions-current span, .remix-batch-footer > span { color: var(--text-muted); font-size: .84rem }
+.remix-version-actions, .remix-tool .remix-rename { display: flex; flex-wrap: wrap; align-items: center; gap: 5px }
+.remix-tool .remix-rename { margin: 0; min-width: 0; width: 100% }
+.remix-rename input { flex: 1 1 9rem; min-width: 0 }
+.remix-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.remix-batch { border: 1px solid var(--line); border-radius: 8px; margin-top: 12px; padding: 0 12px }
+.remix-batch summary { min-height: 44px; align-content: center; font-weight: 650 }
+.remix-batch summary .remix-icon { vertical-align: middle; margin-inline: 4px }
+.remix-batch fieldset { margin-bottom: 8px }
+.remix-batch-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 6px }
+.remix-batch-options label {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center;
+  gap: 7px; border: 1px solid var(--line); border-radius: 6px; padding-inline: 8px;
+  min-height: 44px; cursor: pointer;
+}
+.remix-batch-options label:has(:checked) { border-color: var(--accent); background: var(--palette-raised) }
+.remix-batch-options input { accent-color: var(--accent); margin: 0; width: 1rem; height: 1rem }
+.remix-batch-options span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.remix-batch-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 9px }
+.remix-batch-footer select { min-height: 44px }
+.remix-batch-footer button { margin-inline-start: auto }
+.remix-batch > p:empty { display: none }
+@media (max-width: 540px) {
+  .remix-deck:has(.remix-extra-versions) { grid-template-rows: auto 21px 27px auto }
+  .remix-extra-versions { grid-column: 1 / -1 }
+  .remix-deck:has(.remix-extra-versions):has(.remix-waveform[data-selecting]) { grid-template-rows: auto 36px 27px auto }
+  .remix-extra-versions { grid-row: 4; gap: 5px }
+  .remix-batch-footer button { margin-inline-start: 0 }
+}
 `;

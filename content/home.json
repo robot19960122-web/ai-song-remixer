@@ -1,8 +1,8 @@
 {
   "title": "AI Song Remixer | Free Online MP3 Remix Tool",
-  "description": "Remix an MP3 or WAV with Slowed + Reverb or Nightcore. Compare two versions live and download the full song or a clip as a free MP3. No signup.",
+  "description": "Remix MP3 or WAV in your browser. Try Slowed + Reverb or Nightcore, compare two edits live, and play, loop or export a clip as a free MP3. No signup.",
   "h1": "AI Song Remixer",
-  "heroText": "AI Song Remixer is a free online tool for editing an MP3 or WAV. Try Slowed + Reverb or Nightcore, compare two versions live, and download a full song or clip as an MP3. No registration or login required.",
+  "heroText": "AI Song Remixer lets you remix an MP3 or WAV in your browser. Switch between two edits while listening, play a selected clip once or loop it, and download an MP3 free without signing in.",
   "ctas": [
     {
       "label": "Remix my song",
@@ -42,15 +42,15 @@
       "items": [
         {
           "title": "Remix on your device",
-          "body": "Your recording stays in your browser. AI Song Remixer processes the audio locally."
+          "body": "AI Song Remixer processes audio in your browser. Open an MP3 or WAV without sending your recording to a server or signing up."
         },
         {
           "title": "Compare two remix versions",
-          "body": "Keep separate settings in Version A and B. Switch between them or the Original at the same point in the recording."
+          "body": "Keep separate tempo, dynamics, volume and reverb settings in Version A and Version B. Switch between them and the original at the same point in the song."
         },
         {
           "title": "Save the song or a clip",
-          "body": "Select a passage on the waveform, loop it, and add fades. Download the clip or full remix as a free MP3. Paid plans add lossless WAV."
+          "body": "Drag over the waveform, play the selection once to check the cut, or loop it while adjusting the fades. Export the clip or full song as a free MP3."
         }
       ]
     },
@@ -87,6 +87,10 @@
           "body": "Try Slowed + Reverb for a spacious mix or Nightcore for a faster, higher-pitched track. Fine-tune each version and use A/B to compare."
         },
         {
+          "title": "Preview and refine a clip",
+          "body": "Open Select a clip and drag across the waveform or adjust the start and end sliders. Use Play clip once to hear the cut and fades, or turn on Loop clip for repeated listening while making changes."
+        },
+        {
           "title": "Download your remix",
           "body": "Choose Full song or Selected clip and download the MP3 for free. If you need WAV, Plus and Studio include WAV exports and saved settings."
         }
@@ -105,7 +109,7 @@
     {
       "id": "free-remixing",
       "title": "What’s free in AI Song Remixer",
-      "body": "You can open a track, use five sound presets, adjust tempo, dynamics, volume and reverb, compare A and B, and save a full song or clip as an MP3. AI Song Remixer gives guests the same live controls without a registration step. There is no account requirement, credit balance, or WAV allowance involved in downloading an MP3. You can try a second setting and re-export without using up paid credits.\n\nThe free workflow works well for quick decisions. For example, make two MP3 versions at slightly different tempos and listen to them while you cut a video. For rehearsal, keep a slower copy as a practice reference. Downloading a full MP3 from AI Song Remixer saves the edit as a file that you can open in another player.\n\nSign in when you want an account to show your recent export activity or you are choosing a paid plan. If MP3 is enough, you can stay signed out. Plus and Studio add lossless WAV exports and saved presets with limits shown on the [AI Song Remixer pricing page](/pricing)."
+      "body": "You can open a track, use five sound presets, adjust tempo, dynamics, volume and reverb, compare A and B, play or loop a selected clip, and save a full song or clip as an MP3. AI Song Remixer gives guests the same live controls without a registration step. There is no account requirement, credit balance, or WAV allowance involved in downloading an MP3. You can try a second setting and re-export without using up paid credits.\n\nThe free workflow works well for quick decisions. For example, make two MP3 versions at slightly different tempos and listen to them while you cut a video. For rehearsal, keep a slower copy as a practice reference. Downloading a full MP3 from AI Song Remixer saves the edit as a file that you can open in another player.\n\nSign in when you want an account to show your recent export activity or you are choosing a paid plan. If MP3 is enough, you can stay signed out. Plus and Studio add lossless WAV exports and saved presets with limits shown on the [AI Song Remixer pricing page](/pricing)."
     },
     {
       "id": "tempo-guide",
@@ -120,18 +124,26 @@
     {
       "id": "compare-guide",
       "title": "Compare your mix before downloading",
-      "body": "Pick one passage you know well, such as the first two bars of a chorus. Press Play in AI Song Remixer and switch between Original, Version A and Version B at the same spot. Use Loop clip when you want to hear that passage repeatedly. The playhead stays on the same part of the recording. Notice the timing first, then listen for the balance between bass, melody, and brighter sounds. Match the overall volume before deciding which version you prefer.\n\nUse headphones to catch small changes, then check the same export on the device where you plan to use it. A phone speaker may make bass changes less obvious, while a pair of headphones can reveal changes in the stereo melody. If the remix sounds good only on one device, adjust the amount of the preset in AI Song Remixer and make a new free MP3.\n\nListen to the local file after downloading. Check that the start and end are where you expect, especially after a large tempo change. You can keep your source and your AI Song Remixer exports side by side with names that include the setting you used. For example, name one version “Warm 90” if you made it with the Warm preset at 90% tempo."
+      "body": "Pick one passage you know well, such as the first two bars of a chorus. Press Play in AI Song Remixer and switch between Original, Version A and Version B at the same spot. Use Play clip once to hear how the cut starts and ends. Use Loop clip when you want to compare small changes over several passes. The playhead stays on the same part of the recording. Notice the timing first, then listen for the balance between bass, melody, and brighter sounds. Match the overall volume before deciding which version you prefer.\n\nUse headphones to catch small changes, then check the same export on the device where you plan to use it. A phone speaker may make bass changes less obvious, while a pair of headphones can reveal changes in the stereo melody. If the remix sounds good only on one device, adjust the amount of the preset in AI Song Remixer and make a new free MP3.\n\nListen to the local file after downloading. Check that the start and end are where you expect, especially after a large tempo change. You can keep your source and your AI Song Remixer exports side by side with names that include the setting you used. For example, name one version “Warm 90” if you made it with the Warm preset at 90% tempo."
     },
     {
       "id": "export-guide",
       "title": "Choose MP3 or WAV for what you’re doing next",
-      "body": "Choose MP3 when you need a smaller file for listening, hanging onto a reference, or moving the rough edit between devices. AI Song Remixer downloads the whole track in MP3 format with no account. Importing a WAV file also works with this free MP3 option, so a WAV source does not require a subscription.\n\nChoose WAV if the file is meant to go through more editing or encoding and you want a lossless export of the processed audio. Saving a WAV from an MP3 source does not restore detail lost in the original MP3. Both versions contain the edits you applied in AI Song Remixer. Think about the next step in your project before choosing a format.\n\nThe remixer runs in your browser, so your source recording does not need to be uploaded. A longer file can take extra time to encode once you download it. Leave the tab open until the download starts. Keep the original in case you want to try a different edit in AI Song Remixer later."
+      "body": "Choose MP3 when you need a smaller file for listening, hanging onto a reference, or moving the rough edit between devices. AI Song Remixer downloads the full track or a selected clip in MP3 format with no account. Importing a WAV file also works with this free MP3 option, so a WAV source does not require a subscription.\n\nChoose WAV if the file is meant to go through more editing or encoding and you want a lossless export of the processed audio. Saving a WAV from an MP3 source does not restore detail lost in the original MP3. Both versions contain the edits you applied in AI Song Remixer. Think about the next step in your project before choosing a format.\n\nThe remixer runs in your browser, so your source recording does not need to be uploaded. A longer file can take extra time to encode once you download it. Leave the tab open until the download starts. Keep the original in case you want to try a different edit in AI Song Remixer later."
     }
   ],
   "faq": [
     {
       "question": "Is AI Song Remixer free to use?",
       "answer": "Yes. AI Song Remixer lets you adjust tempo, dynamics, volume and reverb while listening, compare two edits, and download a full song or clip as an MP3 without signing up or logging in."
+    },
+    {
+      "question": "Can I play just one part of a song before exporting?",
+      "answer": "Yes. In AI Song Remixer, open Select a clip and mark the start and end on the waveform or with the time sliders. Play clip once starts at the selection and stops at its end. Loop clip repeats the same passage. Both let you hear the fades before you export."
+    },
+    {
+      "question": "Do Version A and Version B have independent settings?",
+      "answer": "Yes. AI Song Remixer keeps separate preset, tempo, dynamics, volume and reverb settings for each version. Switch A/B while playing to hear the same source passage with each set of edits."
     },
     {
       "question": "Does AI Song Remixer upload my recording?",
@@ -147,7 +159,7 @@
     },
     {
       "question": "What comes with a paid plan?",
-      "answer": "Plus and Studio include monthly WAV exports and saved presets. See [pricing](/pricing) for exact allowances and billing options."
+      "answer": "Plus includes four named versions per song, 30 monthly WAV exports and 10 saved presets. Studio includes eight named versions, batch MP3 and WAV export, 100 monthly WAV exports and 40 saved presets. See [pricing](/pricing) for billing options."
     },
     {
       "question": "Do I need to click Prepare remix before listening?",
@@ -166,7 +178,7 @@
         "@id": "https://ai-song-remixer.com/#remixer",
         "name": "AI Song Remixer",
         "url": "https://ai-song-remixer.com/",
-        "description": "Remix a song you already have. Open an MP3 or WAV, compare two remix versions live, and download a song or clip as a free MP3.",
+        "description": "Remix MP3 or WAV in your browser. Try Slowed + Reverb or Nightcore, compare two edits live, and play, loop or export a clip as a free MP3. No signup.",
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "Web browser",
         "publisher": {
@@ -176,7 +188,15 @@
           "@type": "Offer",
           "price": "0",
           "priceCurrency": "USD"
-        }
+        },
+        "featureList": [
+          "Browser-local MP3 and WAV editing",
+          "Live Slowed + Reverb and Nightcore presets",
+          "Independent A/B remix settings with a shared source playhead",
+          "Waveform clip selection with single playback, looping and fades",
+          "Free full-song and clip MP3 downloads without an account",
+          "Studio batch export for selected versions as an MP3 or WAV ZIP"
+        ]
       }
     ],
     "dateModified": "2026-12-10"

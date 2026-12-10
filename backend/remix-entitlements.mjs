@@ -1,4 +1,4 @@
-import {paidPlans} from '../lib/remix-plans.mjs';
+import {freeVersions, paidPlans} from '../lib/remix-plans.mjs';
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 const active = 'eligible = 1 AND risk_hold = 0 AND paid_until > ?';
@@ -28,12 +28,12 @@ async function paidState(db, sub, now) {
 export async function getRemixAccess(db, sub) {
   const now = nowSeconds();
   const state = await paidState(db, sub, now);
-  if (!state) return {plan:'free', wavRemaining:0, presets:[], resetAt:null};
+  if (!state) return {plan:'free', wavRemaining:0, presets:[], resetAt:null, versionLimit:freeVersions, batchExport:false};
   const [usage, presets] = await db.batch([
     db.prepare("SELECT count(*) AS used FROM remix_wav_exports WHERE google_sub = ? AND window_start = ? AND (state = 'committed' OR (state = 'reserved' AND expires_at > ?))").bind(sub,state.window.start,now),
     db.prepare('SELECT name, direction, tempo, dynamics, volume, style, reverb FROM remix_presets WHERE google_sub = ? ORDER BY name').bind(sub),
   ]);
-  return {plan:state.plan, wavRemaining:Math.max(0,state.limits.wav-usage.results[0].used), presets:presets.results, resetAt:state.window.resets};
+  return {plan:state.plan, wavRemaining:Math.max(0,state.limits.wav-usage.results[0].used), presets:presets.results, resetAt:state.window.resets, versionLimit:state.limits.versions, batchExport:state.limits.batch};
 }
 
 export async function reserveWav(db, sub, id) {
@@ -64,6 +64,56 @@ export async function settleWav(db,sub,id,commit) {
   }
   const row = await db.prepare('SELECT state FROM remix_wav_exports WHERE export_id = ? AND google_sub = ?').bind(id,sub).first();
   return row?.state === (commit ? 'committed' : 'released');
+}
+
+// Batch IDs use a separate namespace from single-download IDs. Each ZIP's
+// WAV files reserve and commit their quota together, or none are committed.
+export async function settleWavBatch(db, sub, id, count, action) {
+  if (!Number.isInteger(count) || count < 2 || count > paidPlans.studio.versions) return false;
+  const ids = JSON.stringify(Array.from({length:count}, (_, index) => `${id}:${count}:${index}`));
+  const wanted = 'SELECT value FROM json_each(?)';
+  const now = nowSeconds();
+  if (action === 'release') {
+    await db.prepare(`UPDATE remix_wav_exports SET state = 'released'
+      WHERE google_sub = ? AND state = 'reserved' AND export_id IN (${wanted})`).bind(sub,ids).run();
+    return true;
+  }
+
+  // A retry after a lost commit response can recover even if access ended.
+  const committed = await db.prepare(`SELECT count(*) AS total FROM remix_wav_exports
+    WHERE google_sub = ? AND state = 'committed' AND export_id IN (${wanted})`).bind(sub,ids).first();
+  if (committed.total === count) return true;
+  const state = await paidState(db,sub,now);
+  if (!state?.limits.batch) return false;
+
+  if (action === 'reserve') {
+    await db.prepare(`WITH wanted(id) AS (${wanted})
+      INSERT INTO remix_wav_exports (export_id, google_sub, window_start, expires_at, state)
+      SELECT wanted.id, b.google_sub, ?, ?, 'reserved' FROM wanted CROSS JOIN remix_billing_accounts b
+      WHERE b.google_sub = ? AND revision = ? AND ${active}
+        AND NOT EXISTS (SELECT 1 FROM remix_wav_exports WHERE export_id IN (SELECT id FROM wanted))
+        AND (SELECT count(*) FROM remix_wav_exports WHERE google_sub = ? AND window_start = ?
+          AND (state = 'committed' OR (state = 'reserved' AND expires_at > ?))) + ? <= ?`)
+      .bind(ids,state.window.start,now+300,sub,state.revision,now,sub,state.window.start,now,count,state.limits.wav).run();
+  } else if (action === 'commit') {
+    await db.prepare(`WITH wanted(id) AS (${wanted}), allowed AS MATERIALIZED (
+        SELECT count(*) AS total FROM remix_wav_exports
+        WHERE google_sub = ? AND window_start = ? AND state = 'reserved' AND expires_at > ?
+          AND export_id IN (SELECT id FROM wanted)
+      )
+      UPDATE remix_wav_exports SET state = 'committed'
+      WHERE google_sub = ? AND window_start = ? AND state = 'reserved' AND expires_at > ?
+        AND export_id IN (SELECT id FROM wanted) AND (SELECT total FROM allowed) = ?
+        AND EXISTS (SELECT 1 FROM remix_billing_accounts WHERE google_sub = ? AND revision = ? AND ${active})`)
+      .bind(ids,sub,state.window.start,now,sub,state.window.start,now,count,sub,state.revision,now).run();
+  } else return false;
+
+  const result = await db.prepare(`SELECT
+      count(CASE WHEN state = 'committed' THEN 1 END) AS committed,
+      count(CASE WHEN state = 'reserved' AND expires_at > ? THEN 1 END) AS reserved
+    FROM remix_wav_exports WHERE google_sub = ? AND window_start = ? AND export_id IN (${wanted})`)
+    .bind(now,sub,state.window.start,ids).first();
+  return result.committed === count || (action === 'reserve' && result.reserved === count);
 }
 
 export function parsePreset(input) {

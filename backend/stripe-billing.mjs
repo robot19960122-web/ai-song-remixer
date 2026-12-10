@@ -1,13 +1,14 @@
 import Stripe from 'stripe';
 import {readGoogleSession} from './google-auth.mjs';
-import {getRemixAccess, parsePreset, reserveWav, savePreset, settleWav} from './remix-entitlements.mjs';
+import {getRemixAccess, parsePreset, reserveWav, savePreset, settleWav, settleWavBatch} from './remix-entitlements.mjs';
 import {checkoutChoices as choices} from '../lib/remix-plans.mjs';
 
 const paidEvents = new Set(['invoice.paid','checkout.session.completed','checkout.session.async_payment_succeeded']);
 const lifecycleEvents = new Set(['customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.payment_failed']);
 const riskEvents = new Set(['charge.refunded','charge.dispute.created','radar.early_fraud_warning.created']);
 const paths = new Set(['/api/pay/config','/api/pay/checkout','/api/pay/portal','/api/pay/webhook',
-  '/api/pay/access','/api/pay/wav/reserve','/api/pay/wav/commit','/api/pay/wav/release','/api/pay/preset','/api/pay/preset/delete']);
+  '/api/pay/access','/api/pay/wav/reserve','/api/pay/wav/commit','/api/pay/wav/release','/api/pay/preset','/api/pay/preset/delete',
+  '/api/pay/wav/batch/reserve','/api/pay/wav/batch/commit','/api/pay/wav/batch/release']);
 const reply = (data,status=200) => Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
 const fail = (status,error) => reply({error},status);
 const nowSeconds = () => Math.floor(Date.now()/1000);
@@ -229,6 +230,11 @@ export async function handleBilling(request,env,url) {
       return await savePreset(env.DB,user.google_sub,preset) ? reply({ok:true}) : fail(409,'preset_allowance_unavailable');
     }
     if (typeof body?.exportId!=='string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/.test(body.exportId)) return fail(400,'invalid_export');
+    if (path.startsWith('/api/pay/wav/batch/')) {
+      const action=path.slice(path.lastIndexOf('/')+1);
+      return await settleWavBatch(env.DB,user.google_sub,body.exportId,body.count,action)
+        ? reply({ok:true}) : fail(409,'wav_batch_unavailable');
+    }
     const ok=path.endsWith('/reserve')
       ? await reserveWav(env.DB,user.google_sub,body.exportId)
       : await settleWav(env.DB,user.google_sub,body.exportId,path.endsWith('/commit'));

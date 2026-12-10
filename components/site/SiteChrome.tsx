@@ -15,8 +15,8 @@ export function SiteHeader({config}: {config: SiteConfig}) {
     <header className="site-header" data-chrome="site"><Container className="site-header-row">
       <a className="site-brand" href="/">{config.brandLogo && <img src={config.brandLogo} alt="" width={32} height={32} />}{config.brandName}</a>
       <nav className="site-nav" aria-label={ui.primary}>{links}</nav>
-      <AccountArea className="site-login" />
       <details className="site-menu"><summary>{ui.menu}</summary><nav aria-label={ui.primary}>{links}</nav></details>
+      <AccountArea className="site-login" />
     </Container></header>
   </>;
 }

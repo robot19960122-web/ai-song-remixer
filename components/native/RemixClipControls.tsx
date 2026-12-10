@@ -2,17 +2,17 @@
 
 import {minClipLength, type Clip} from '@/lib/remix-clip';
 
-export function RemixClipControls({clip, duration, loop, onRange, onFade, onLoop, onClear, onToggle}: {
+export function RemixClipControls({clip, duration, loop, onRange, onFade, onPlay, onLoop, onClear, onToggle}: {
   clip?: Clip; duration: number; loop: boolean;
   onRange: (start: number, end: number) => void;
   onFade: (edge: 'fadeIn' | 'fadeOut', seconds: number) => void;
-  onLoop: () => void; onClear: () => void; onToggle: (open: boolean) => void;
+  onPlay: () => void; onLoop: () => void; onClear: () => void; onToggle: (open: boolean) => void;
 }) {
   const {start = 0, end = duration, fadeIn = 0, fadeOut = 0} = clip ?? {};
   const minimum = minClipLength(duration);
   return <details className="remix-clip" onToggle={event => onToggle(event.currentTarget.open)}>
     <summary>Select a clip {clip && <span>{start.toFixed(2)}–{end.toFixed(2)} s</span>}</summary>
-    <p>Drag across the waveform or adjust the start and end below. Turn on looping to hear the clip and its fades.</p>
+    <p>Drag across the waveform or adjust the start and end below. Play the clip once or loop it to fine-tune the cut and fades.</p>
     <div className="remix-clip-fields">
       <label>Start <output>{start.toFixed(2)} s</output>
         <input type="range" data-clip-start step="any" min={0} max={Math.max(0, end - minimum)} value={start}
@@ -29,6 +29,7 @@ export function RemixClipControls({clip, duration, loop, onRange, onFade, onLoop
         </label>)}
     </div>
     <div className="remix-clip-actions">
+      <button type="button" disabled={!clip} onClick={onPlay}>Play clip once</button>
       <button type="button" aria-pressed={loop} disabled={!clip} onClick={onLoop}>Loop clip</button>
       <button type="button" className="remix-quiet" disabled={!clip} onClick={onClear}>Clear clip</button>
     </div>

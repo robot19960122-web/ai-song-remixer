@@ -1,8 +1,8 @@
 {
   "title": "AI Song Remixer Pricing | Free MP3 and WAV Plans",
-  "description": "Download full MP3 remixes for free. Compare Plus and Studio plans for WAV exports and saved presets.",
+  "description": "Remix and export free MP3s with A/B comparison. Plus unlocks four named versions and WAV. Studio adds eight versions and batch MP3 and WAV export.",
   "h1": "AI Song Remixer Pricing",
-  "heroText": "Remix and download MP3s for free. Upgrade for lossless WAV exports and saved presets.",
+  "heroText": "Start with two free versions and MP3 downloads. Upgrade for more independent versions, saved presets and lossless WAV. Studio can export several versions in one ZIP.",
   "ctas": [
     {
       "label": "Start a free remix",
@@ -18,11 +18,11 @@
       "items": [
         {
           "title": "Free",
-          "body": "$0. Remix an MP3 or WAV and download the full MP3. No account required."
+          "body": "$0. Remix locally, compare A/B, play or loop a clip, and download the full song or clip as an MP3. No account required."
         },
         {
           "title": "Plus",
-          "body": "$9 for the first month for new customers, then $10/month. Includes WAV exports and saved presets."
+          "body": "$9 for the first month for new customers, then $10/month. Includes four named versions per song, 30 monthly WAV exports and 10 saved presets."
         },
         {
           "title": "Plus",
@@ -30,7 +30,7 @@
         },
         {
           "title": "Studio",
-          "body": "$14.99/month. Includes more WAV exports and saved presets than Plus."
+          "body": "$14.99/month. Includes eight named versions per song, batch export, 100 monthly WAV exports and 40 saved presets."
         },
         {
           "title": "Studio",
@@ -40,7 +40,7 @@
     },
     {
       "id": "comparison",
-      "title": "Compare export and preset allowances",
+      "title": "Compare versions, exports and saved presets",
       "body": "WAV export allowances reset monthly on both monthly and yearly subscriptions.",
       "table": {
         "caption": "Allowances by plan",
@@ -53,9 +53,33 @@
         "rows": [
           {
             "cells": [
-              "Full MP3 download",
+              "Full-song and clip MP3 downloads",
               "Included",
               "Included",
+              "Included"
+            ]
+          },
+          {
+            "cells": [
+              "Independent versions per song",
+              "2",
+              "4",
+              "8"
+            ]
+          },
+          {
+            "cells": [
+              "Custom version names",
+              "Not included",
+              "Included",
+              "Included"
+            ]
+          },
+          {
+            "cells": [
+              "Batch MP3 or WAV ZIP export",
+              "Not included",
+              "Not included",
               "Included"
             ]
           },
@@ -141,13 +165,21 @@
     {
       "question": "Can I pick a different plan after leaving Checkout?",
       "answer": "Yes. Return to this page to resume the same plan or select another plan or billing interval. If a payment has already completed, open your account to see the subscription status."
+    },
+    {
+      "question": "What is the difference between a version and a saved preset?",
+      "answer": "A version holds independent settings for the song you are editing. Free provides two versions, Plus provides four, and Studio provides eight. Plus and Studio let you name versions. A saved preset keeps your effect settings in your account so you can reuse them on another song."
+    },
+    {
+      "question": "How does Studio batch export work?",
+      "answer": "Select at least two versions and download them in one MP3 or WAV ZIP. Every version uses the selected export range. Each WAV file in the ZIP uses one monthly WAV export. MP3 batches do not use the WAV allowance."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "AI Song Remixer Pricing | Free MP3 and WAV Plans",
-    "description": "Download full MP3 remixes for free. Compare Plus and Studio plans for WAV exports and saved presets.",
+    "description": "Remix, compare edits live, and download a full song or clip as a free MP3. Plus and Studio add lossless WAV exports and saved presets.",
     "url": "https://ai-song-remixer.com/pricing",
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"

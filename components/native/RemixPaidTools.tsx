@@ -34,8 +34,13 @@ export function RemixPaidTools({render,filename,settings,onPreset,disabled,onExp
     exportState.current=null;
     if (!email) return;
     const controller=new AbortController();
-    void load(controller.signal).catch(()=>undefined);
-    return ()=>controller.abort();
+    const refresh = () => { void load(controller.signal).catch(()=>undefined); };
+    refresh();
+    window.addEventListener('remix-wav-allowance-changed', refresh);
+    return () => {
+      controller.abort();
+      window.removeEventListener('remix-wav-allowance-changed', refresh);
+    };
   },[email,load]);
 
   async function exportWav() {

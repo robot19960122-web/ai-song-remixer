@@ -1,14 +1,15 @@
 'use client';
 
-import {useEffect, useRef, useState, type PointerEvent} from 'react';
+import {useEffect, useImperativeHandle, useRef, useState, type PointerEvent, type Ref} from 'react';
 import {createRemixEffects, type RemixSettings} from '@/lib/remix-effects';
 import {clipFades, type Clip, minClipLength} from '@/lib/remix-clip';
+import {type RemixDrafts, type Variant, versionLabel} from '@/lib/remix-versions';
 import type {UiStrings} from '@/lib/ui-strings';
 import {RemixIcon} from './RemixIcon';
 
 export type Track = {url: string; duration: number; peaks: number[]};
-export type Variant = 'a' | 'b';
 export type Version = 'original' | Variant;
+export type RemixTransport = {playClip: () => void; repeatClip: () => void};
 
 export function formatDuration(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
@@ -37,8 +38,8 @@ function updatePlayer(graph: ReturnType<typeof connectPlayer>, version: Version,
   }
 }
 
-export function RemixPlayer({source, settings, version, onVersionChange, onPreview, clip, loop, selecting, onRange, strings: t}: {
-  source: Track; settings: RemixSettings; version: Version; onVersionChange: (value: Version) => void;
+export function RemixPlayer({ref, source, settings, version, enabled, drafts, onVersionChange, onPreview, clip, loop, selecting, onRange, strings: t}: {
+  ref: Ref<RemixTransport>; source: Track; settings: RemixSettings; version: Version; enabled: Variant[]; drafts: RemixDrafts; onVersionChange: (value: Version) => void;
   onPreview: () => void; clip?: Clip; loop: boolean; selecting: boolean;
   onRange: (start: number, end: number) => void; strings: UiStrings;
 }) {
@@ -48,6 +49,9 @@ export function RemixPlayer({source, settings, version, onVersionChange, onPrevi
   const [marker, setMarker] = useState<{start: number; end: number}>();
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [playOnce, setPlayOnce] = useState(false);
+  const audible = useRef(false);
+  const playRequest = useRef(0);
   const [error, setError] = useState(false);
   const rate = version === 'original' ? 1 : settings.tempo / 100;
   const length = source.duration / rate;
@@ -70,52 +74,76 @@ export function RemixPlayer({source, settings, version, onVersionChange, onPrevi
     if (graph.current) updatePlayer(graph.current, version, settings, true);
   }, [rate, settings, version]);
 
+  const range = loop || playOnce ? clip : undefined;
+  const start = range?.start;
+  const end = range?.end;
+
   useEffect(() => {
     const element = audio.current;
-    if (!element) return;
-    if (!loop || !clip) {
+    if (!element || start === undefined || end === undefined) return;
+    // Align once when the edit moves outside the playhead. Repeated seeks while
+    // the browser is seeking or rounding the target interrupt playback.
+    if (element.currentTime < start - .025 || element.currentTime >= end) {
+      element.currentTime = start;
+    }
+  }, [start, end]);
+
+  useEffect(() => {
+    const element = audio.current;
+    if (!element || !range) {
       if (graph.current) graph.current.envelope.gain.value = 1;
       return;
     }
     let frame = 0;
-    const {start: clipStart, end: clipEnd} = clip;
-    const {fadeIn, fadeOut} = clipFades(clip, rate);
+    const {start, end} = range;
+    const {fadeIn, fadeOut} = clipFades(range, rate);
+
     function update() {
-      if (!element) return;
-      if (element.currentTime < clipStart || element.currentTime >= clipEnd) element.currentTime = clipStart;
+      if (!element || element.seeking) return;
       if (graph.current) {
         const position = element.currentTime;
         graph.current.envelope.gain.value = Math.max(0, Math.min(1,
-          fadeIn ? (position - clipStart) / rate / fadeIn : 1,
-          fadeOut ? (clipEnd - position) / rate / fadeOut : 1));
+          fadeIn ? (position - start) / rate / fadeIn : 1,
+          fadeOut ? (end - position) / rate / fadeOut : 1));
       }
+      if (element.paused || element.ended || element.currentTime < end) return;
+      if (playOnce) {
+        element.pause();
+        element.currentTime = end;
+        setPlayOnce(false);
+      } else element.currentTime = start;
     }
+
     function tick() {
       update();
       if (!element?.paused) frame = requestAnimationFrame(tick);
     }
-    function start() { cancelAnimationFrame(frame); tick(); }
-    function restart() {
-      if (!element) return;
-      element.currentTime = clipStart;
-      void element.play().catch(() => setPlaying(false));
+
+    function schedule() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(tick);
     }
+
     update();
     if (playing) {
-      start();
+      schedule();
       element.addEventListener('timeupdate', update);
-      element.addEventListener('ended', restart);
+      element.addEventListener('seeked', update);
+      element.addEventListener('play', schedule);
     }
     return () => {
       cancelAnimationFrame(frame);
       element.removeEventListener('timeupdate', update);
-      element.removeEventListener('ended', restart);
+      element.removeEventListener('seeked', update);
+      element.removeEventListener('play', schedule);
     };
-  }, [clip, loop, playing, rate]);
+  }, [range, playing, playOnce, rate]);
 
   useEffect(() => {
-    if (playing && version !== 'original') onPreview();
+    if (playing && audible.current && version !== 'original') onPreview();
   }, [playing, version, onPreview]);
+
+  useEffect(() => { if (!clip) setPlayOnce(false); }, [clip]);
 
   function waveformPosition(event: PointerEvent<SVGSVGElement>) {
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -140,11 +168,12 @@ export function RemixPlayer({source, settings, version, onVersionChange, onPrevi
     setMarker(undefined);
   }
 
-  async function togglePlay() {
+  async function startPlayback(once = false, restart = once) {
     const element = audio.current;
-    if (!element) return;
-    if (!element.paused) { element.pause(); return; }
+    if (!element || (once && !clip)) return;
+    const request = ++playRequest.current;
     setError(false);
+    setPlayOnce(once);
     try {
       if (!graph.current) {
         const context = new AudioContext();
@@ -152,21 +181,66 @@ export function RemixPlayer({source, settings, version, onVersionChange, onPrevi
         catch (error) { void context.close().catch(() => undefined); throw error; }
         updatePlayer(graph.current, version, settings, false);
       }
-      if (loop && clip && (element.currentTime < clip.start || element.currentTime >= clip.end)) element.currentTime = clip.start;
+      const target = once || loop ? clip : undefined;
+      if (target && (restart || element.currentTime < target.start - .025 || element.currentTime >= target.end)) {
+        element.currentTime = target.start;
+      }
+      if (target?.fadeIn && element.currentTime <= target.start + .025) graph.current.envelope.gain.value = 0;
       // Start both within the click so browsers can authorize audio playback.
       await Promise.all([graph.current.context.resume(), element.play()]);
-    } catch { element.pause(); setError(true); }
+    } catch {
+      if (request !== playRequest.current) return;
+      element.pause();
+      setPlayOnce(false);
+      setError(true);
+    }
+  }
+
+  function togglePlay() {
+    const element = audio.current;
+    if (!element) return;
+    if (!element.paused) {
+      playRequest.current++;
+      element.pause();
+      setPlayOnce(false);
+    } else void startPlayback();
+  }
+
+  function finishPlayback() {
+    if (loop && clip && !playOnce) {
+      void startPlayback(false, true);
+      return;
+    }
+    audible.current = false;
+    setPlaying(false);
+    setPlayOnce(false);
+  }
+
+  useImperativeHandle(ref, () => ({
+    playClip: () => { void startPlayback(true); },
+    repeatClip: () => setPlayOnce(false),
+  }));
+
+  function versionButton(value: Variant) {
+    const label = versionLabel(value, drafts[value]);
+    return <button key={value} type="button" data-version={value} data-clarity-mask={drafts[value]?.name ? true : undefined}
+      aria-label={drafts[value]?.name ? `Version ${value.toUpperCase()}: ${label}` : label}
+      title={label} aria-pressed={version === value} onClick={() => onVersionChange(value)}>
+      <span>Version </span>{value.toUpperCase()}
+    </button>;
   }
 
   return <div className="remix-deck">
     <div className="remix-deck-head">
       <div className="remix-segments" role="group" aria-label={t.listeningVersion}>
         <button type="button" aria-pressed={version === 'original'} onClick={() => onVersionChange('original')}>{t.original}</button>
-        {(['a', 'b'] as const).map(value => <button key={value} type="button" data-version={value} aria-label={`Version ${value.toUpperCase()}`}
-          aria-pressed={version === value} onClick={() => onVersionChange(value)}><span>Version </span>{value.toUpperCase()}</button>)}
+        {enabled.slice(0, 2).map(value => versionButton(value))}
       </div>
       <output className="remix-clock">{formatDuration(Math.min(time / rate, length))} / {formatDuration(length)}</output>
     </div>
+    {enabled.length > 2 && <div className="remix-segments remix-extra-versions" role="group" aria-label="Additional versions">
+      {enabled.slice(2).map(value => versionButton(value))}
+    </div>}
     <svg className="remix-waveform" data-selecting={selecting || undefined} aria-hidden="true"
       viewBox={`0 0 ${waveformWidth} 64`} preserveAspectRatio="none"
       onPointerDown={event => {
@@ -181,13 +255,23 @@ export function RemixPlayer({source, settings, version, onVersionChange, onPrevi
         width={(selection.end - selection.start) / source.duration * waveformWidth} height="64" />}
       {source.peaks.map((peak, index) => <rect key={index} className={index / source.peaks.length < progress ? 'played' : undefined} x={index * 3} width="2" y={32 - peak} height={peak * 2} />)}
     </svg>
-    <audio ref={audio} src={source.url} preload="metadata" onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
-      onWaiting={() => setPlaying(false)} onEnded={() => setPlaying(false)} onTimeUpdate={event => setTime(event.currentTarget.currentTime)} />
+    <audio ref={audio} src={source.url} preload="metadata" onPlay={() => setPlaying(true)}
+      onPlaying={() => {
+        audible.current = true;
+        if (version !== 'original') onPreview();
+      }}
+      onPause={event => {
+        if (event.currentTarget.ended && loop && !playOnce) return;
+        audible.current = false;
+        setPlaying(false);
+      }}
+      onEnded={finishPlayback} onTimeUpdate={event => setTime(event.currentTarget.currentTime)} />
     <div className="remix-transport">
       <button type="button" className="remix-play" data-playing={playing || undefined} aria-label={action} onClick={() => { void togglePlay(); }}><RemixIcon name={playing ? 'pause' : 'play'} /></button>
       <input type="range" data-seek={version} min={0} max={length} step=".01" value={Math.min(time / rate, length)}
         aria-label={version === 'original' ? t.seekOriginal : t.seekRemix} onChange={event => {
-          const position = event.currentTarget.valueAsNumber * rate;
+          const requested = event.currentTarget.valueAsNumber * rate;
+          const position = range ? Math.max(range.start, Math.min(requested, range.end - .001)) : requested;
           if (audio.current) audio.current.currentTime = position;
           setTime(position);
         }} />

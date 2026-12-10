@@ -10,6 +10,9 @@ The production editor sends these events to the existing Google Analytics 4 prop
 | Preset use | Count of remix_preset_applied by remix_preset, including saved presets. |
 | Clip and comparison adoption | Divide each of remix_clip_selected, remix_loop_enabled and remix_compare_switch by remix_import. The comparison event fires on the first switch between A and B. |
 | Export reliability | Compare remix_export_started, remix_export_success and remix_export_failed by format and scope. A closed tab can leave a start without an outcome. |
+| Single-pass clip auditions | Count of remix_clip_play_once. Fires on each press of Play clip once. |
+| Extra version use | Count remix_version_added by slot, from C through H. |
+| Studio batch exports | Compare remix_batch_export_started, remix_batch_export_success and remix_batch_export_failed by format and scope. Event value is the number of selected versions. |
 
 Register event-scoped custom dimensions in GA4 for remix_source, remix_variant, remix_preset, export_format and export_scope to break down results. Use Event name, Event count and Event value for the basic measures. A user can create multiple imports. These ratios measure imports and can be approximate when an edit crosses the reporting window. Keep QA activity out of conversion reports.
 
