@@ -29,6 +29,7 @@ export const SANCTIONED_SCRIPT_URL_PREFIXES = Object.freeze([
   // Google Tag Manager's container loader (the owner's analyticsTags.gtm).
   "https://www.googletagmanager.com/gtm.js",
   "https://www.clarity.ms/tag/",
+  "https://analytics.ahrefs.com/analytics.js",
   "https://plausible.io/js/script.js",
   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
 ]);

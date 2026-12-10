@@ -294,6 +294,8 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // boundary's (Beat Maker, 2026-11-18). It is linked only when its bytes
   // are the ones rendered here; otherwise the text is inlined.
   const recipeStylesHref = staticAssetHref(recipeStyles);
+  const ahrefsKey = process.env.NEXT_PUBLIC_BUILD_ENV === "production" && normalizeRoutePath(route.path) !== "/account"
+    ? config.analyticsTags?.ahrefs : undefined;
   const pageTitle = content.title || route.title || content.h1;
   const pageDescription = (content.description || route.description || content.heroText || content.h1).slice(0, 300);
   const synchronizedSchema = synchronizeFaqJsonLd(content.schema, content.faq);
@@ -375,6 +377,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
             (generateMetadata, same fallback chain as pageTitle/pageDescription);
             emitting them here too doubled every one of them (2026-10-10). */}
         <meta name="shipsite-version" content={deployedVersionId} />
+        {ahrefsKey && <script src="https://analytics.ahrefs.com/analytics.js" data-key={ahrefsKey} async />}
         <link rel="canonical" href={canonical} />
         {alternates.map((alt) => <link key={alt.hrefLang} rel="alternate" hrefLang={alt.hrefLang} href={alt.href} />)}
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

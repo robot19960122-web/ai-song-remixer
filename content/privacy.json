@@ -28,7 +28,7 @@
     {
       "id": "cookies",
       "title": "Cookies and analytics",
-      "body": "The site loads Google Analytics, Google Tag Manager, and Microsoft Clarity to understand site use. Cloudflare also provides website performance measurements. These services may use cookies or similar technologies and collect information about your browser, device, and page interactions. Your browser settings can limit cookies. See [Google’s cookie documentation](https://support.google.com/analytics/answer/11397207) and [Microsoft Clarity’s cookie information](https://learn.microsoft.com/en-us/clarity/setup-and-installation/cookie-list) for details."
+      "body": "The site loads Google Analytics, Google Tag Manager, and Microsoft Clarity to understand site use. Ahrefs Web Analytics measures aggregate traffic without using cookies. Cloudflare also provides website performance measurements. These services may use cookies or similar technologies and collect information about your browser, device, and page interactions. Your browser settings can limit cookies. See [Google’s cookie documentation](https://support.google.com/analytics/answer/11397207) and [Microsoft Clarity’s cookie information](https://learn.microsoft.com/en-us/clarity/setup-and-installation/cookie-list) for details."
     },
     {
       "id": "your-files",

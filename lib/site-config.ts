@@ -201,6 +201,7 @@ export type SiteConfig = {
   /** The site's own domain mailbox (hello@domain), set at build once it is live; null before launch. */
   contactEmail?: string | null;
   analyticsTags?: {
+    ahrefs?: string;
     ga4?: string;
     clarity?: string;
     gtm?: string;
