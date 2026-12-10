@@ -387,4 +387,53 @@ details { padding-block: 10px; border-bottom: 1px solid var(--line) }
   .remix-deck { margin-bottom: 4px; padding-block: 7px }
   .remix-export-actions { margin-top: 12px }
 }
+
+.remix-waveform[data-selecting] { cursor: crosshair; touch-action: none }
+.remix-waveform .remix-selection {
+  fill: #516d9a55; stroke: var(--accent); stroke-width: 1px; vector-effect: non-scaling-stroke;
+}
+.remix-tool legend small { margin-inline-start: 9px; color: var(--text-muted); font-weight: 500 }
+.remix-clip { border: 1px solid var(--line); border-radius: 8px; padding-inline: 12px }
+.remix-clip summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; font-weight: 650 }
+.remix-clip summary span { margin-inline-start: 6px; color: var(--accent); font: .8rem var(--mono) }
+.remix-clip p { margin: 0 0 8px; color: var(--text-muted); font-size: .88rem }
+.remix-clip-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px }
+.remix-clip-fields label { display: grid; grid-template-columns: auto 1fr; gap: 0 6px; font-size: .85rem }
+.remix-clip-fields input { grid-column: 1 / -1 }
+.remix-clip-fields output { text-align: end; color: var(--text-muted); font-family: var(--mono) }
+.remix-clip-actions, .remix-export-scope { display: flex; flex-wrap: wrap; gap: 6px }
+.remix-clip-actions { padding-bottom: 10px }
+.remix-export-scope { margin-bottom: 8px }
+.remix-tool :is(.remix-clip-actions, .remix-export-scope) button[aria-pressed=true] {
+  background: var(--accent); color: var(--on-accent); border-color: var(--accent);
+}
+.remix-segments button { white-space: nowrap }
+.remix-segments button[data-version] { gap: .23em }
+.remix-adjust-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px }
+@media (max-width: 540px) {
+  .remix-segments button[data-version] span { display: none }
+  .remix-segments button[data-version] { min-width: 44px }
+  .remix-presets { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+  .remix-presets label { grid-column: span 2; min-height: 36px; padding-block: 5px }
+  .remix-presets label:nth-child(n+4) { grid-column: span 3; white-space: nowrap }
+  .remix-presets label:nth-child(n+4) .remix-icon { display: none }
+  .remix-clip summary { min-height: 39px; padding-block: 4px; font-size: .86rem }
+  .remix-adjust:not([open]) summary { display: list-item }
+  .remix-adjust-fields { column-gap: 14px }
+  .remix-adjust[open] label { grid-template-columns: minmax(0, 1fr) auto; gap: 0 4px; padding-top: 2px }
+  .remix-adjust[open] output { grid-area: 1 / 2 }
+  .remix-adjust[open] input { grid-area: 2 / 1 / auto / -1; min-height: 31px }
+  .remix-deck .remix-waveform[data-selecting] { height: 36px }
+  .remix-deck:has(.remix-waveform[data-selecting]) { grid-template-rows: auto 36px 27px }
+}
+
+.remix-edit-panels { margin-top: 8px }
+.remix-clip { padding-block: 0 }
+@media (max-width: 540px) and (max-height: 610px) {
+  .remix-edit-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px }
+  .remix-edit-panels:has(details[open]) { grid-template-columns: minmax(0, 1fr) }
+  .remix-edit-panels .remix-adjust { border: 1px solid var(--line); border-radius: 8px; padding: 0 9px }
+  .remix-edit-panels .remix-adjust[open] > summary { display: list-item }
+  .remix-edit-panels details > summary { min-height: 42px; font-size: .84rem }
+}
 `;

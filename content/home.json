@@ -1,8 +1,8 @@
 {
   "title": "AI Song Remixer | Free Online MP3 Remix Tool",
-  "description": "Remix an MP3 or WAV online with live tempo, dynamics, and volume controls. Compare both versions and download the full MP3 free. No signup or login.",
+  "description": "Remix an MP3 or WAV with Slowed + Reverb or Nightcore. Compare two versions live and download the full song or a clip as a free MP3. No signup.",
   "h1": "AI Song Remixer",
-  "heroText": "AI Song Remixer is a free online tool for editing an MP3 or WAV. Hear tempo, dynamics, and volume changes as you make them, then download the full MP3. No registration or login required.",
+  "heroText": "AI Song Remixer is a free online tool for editing an MP3 or WAV. Try Slowed + Reverb or Nightcore, compare two versions live, and download a full song or clip as an MP3. No registration or login required.",
   "ctas": [
     {
       "label": "Remix my song",
@@ -38,19 +38,19 @@
     {
       "id": "tool",
       "title": "What you can do with AI Song Remixer",
-      "body": "Adjust one recording and compare the result with the source before you save it.",
+      "body": "Style one recording, compare two edits at the same playhead, and save the whole song or the part you want.",
       "items": [
         {
           "title": "Remix on your device",
           "body": "Your recording stays in your browser. AI Song Remixer processes the audio locally."
         },
         {
-          "title": "Compare both versions",
-          "body": "Switch between Original and Remix to hear how a preset changes the same passage."
+          "title": "Compare two remix versions",
+          "body": "Keep separate settings in Version A and B. Switch between them or the Original at the same point in the recording."
         },
         {
-          "title": "Save the full track",
-          "body": "Download the complete MP3 for free. Paid plans add lossless WAV exports."
+          "title": "Save the song or a clip",
+          "body": "Select a passage on the waveform, loop it, and add fades. Download the clip or full remix as a free MP3. Paid plans add lossless WAV."
         }
       ]
     },
@@ -84,11 +84,11 @@
         },
         {
           "title": "Press Play and shape the sound",
-          "body": "Try a preset, move the tempo, dynamics, or volume slider, then use Original and Remix to compare from the same point in the song."
+          "body": "Try Slowed + Reverb for a spacious mix or Nightcore for a faster, higher-pitched track. Fine-tune each version and use A/B to compare."
         },
         {
           "title": "Download your remix",
-          "body": "Click Download MP3 to save the full track for free. If you need WAV, Plus and Studio include WAV exports and saved settings."
+          "body": "Choose Full song or Selected clip and download the MP3 for free. If you need WAV, Plus and Studio include WAV exports and saved settings."
         }
       ]
     },
@@ -105,7 +105,7 @@
     {
       "id": "free-remixing",
       "title": "What’s free in AI Song Remixer",
-      "body": "You can open a track, use all three sound presets, change tempo, dynamics, and volume, compare both versions, and save the whole remix as an MP3. AI Song Remixer gives guests the same live controls without a registration step. There is no account requirement, credit balance, or WAV allowance involved in downloading an MP3. You can try a second setting and re-export without using up paid credits.\n\nThe free workflow works well for quick decisions. For example, make two MP3 versions at slightly different tempos and listen to them while you cut a video. For rehearsal, keep a slower copy as a practice reference. Downloading a full MP3 from AI Song Remixer saves the edit as a file that you can open in another player.\n\nSign in when you want an account to show your recent export activity or you are choosing a paid plan. If MP3 is enough, you can stay signed out. Plus and Studio add lossless WAV exports and saved presets with limits shown on the [AI Song Remixer pricing page](/pricing)."
+      "body": "You can open a track, use five sound presets, adjust tempo, dynamics, volume and reverb, compare A and B, and save a full song or clip as an MP3. AI Song Remixer gives guests the same live controls without a registration step. There is no account requirement, credit balance, or WAV allowance involved in downloading an MP3. You can try a second setting and re-export without using up paid credits.\n\nThe free workflow works well for quick decisions. For example, make two MP3 versions at slightly different tempos and listen to them while you cut a video. For rehearsal, keep a slower copy as a practice reference. Downloading a full MP3 from AI Song Remixer saves the edit as a file that you can open in another player.\n\nSign in when you want an account to show your recent export activity or you are choosing a paid plan. If MP3 is enough, you can stay signed out. Plus and Studio add lossless WAV exports and saved presets with limits shown on the [AI Song Remixer pricing page](/pricing)."
     },
     {
       "id": "tempo-guide",
@@ -120,7 +120,7 @@
     {
       "id": "compare-guide",
       "title": "Compare your mix before downloading",
-      "body": "Pick one passage you know well, such as the first two bars of a chorus. Press Play in AI Song Remixer and toggle Original and Remix at the same spot. The playhead stays on the same part of the recording. Notice the timing first, then listen for the balance between bass, melody, and brighter sounds. Match the overall volume before deciding which version you prefer.\n\nUse headphones to catch small changes, then check the same export on the device where you plan to use it. A phone speaker may make bass changes less obvious, while a pair of headphones can reveal changes in the stereo melody. If the remix sounds good only on one device, adjust the amount of the preset in AI Song Remixer and make a new free MP3.\n\nListen to the local file after downloading. Check that the start and end are where you expect, especially after a large tempo change. You can keep your source and your AI Song Remixer exports side by side with names that include the setting you used. For example, name one version “Warm 90” if you made it with the Warm preset at 90% tempo."
+      "body": "Pick one passage you know well, such as the first two bars of a chorus. Press Play in AI Song Remixer and switch between Original, Version A and Version B at the same spot. Use Loop clip when you want to hear that passage repeatedly. The playhead stays on the same part of the recording. Notice the timing first, then listen for the balance between bass, melody, and brighter sounds. Match the overall volume before deciding which version you prefer.\n\nUse headphones to catch small changes, then check the same export on the device where you plan to use it. A phone speaker may make bass changes less obvious, while a pair of headphones can reveal changes in the stereo melody. If the remix sounds good only on one device, adjust the amount of the preset in AI Song Remixer and make a new free MP3.\n\nListen to the local file after downloading. Check that the start and end are where you expect, especially after a large tempo change. You can keep your source and your AI Song Remixer exports side by side with names that include the setting you used. For example, name one version “Warm 90” if you made it with the Warm preset at 90% tempo."
     },
     {
       "id": "export-guide",
@@ -131,7 +131,7 @@
   "faq": [
     {
       "question": "Is AI Song Remixer free to use?",
-      "answer": "Yes. AI Song Remixer lets you adjust tempo, dynamics, and volume while listening, compare both versions, and download a full MP3 without signing up or logging in."
+      "answer": "Yes. AI Song Remixer lets you adjust tempo, dynamics, volume and reverb while listening, compare two edits, and download a full song or clip as an MP3 without signing up or logging in."
     },
     {
       "question": "Does AI Song Remixer upload my recording?",
@@ -166,7 +166,7 @@
         "@id": "https://ai-song-remixer.com/#remixer",
         "name": "AI Song Remixer",
         "url": "https://ai-song-remixer.com/",
-        "description": "Remix a song you already have. Open an MP3 or WAV, change tempo and dynamics, compare both versions, and download the full MP3 free.",
+        "description": "Remix a song you already have. Open an MP3 or WAV, compare two remix versions live, and download a song or clip as a free MP3.",
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "Web browser",
         "publisher": {

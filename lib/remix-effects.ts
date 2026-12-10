@@ -1,5 +1,6 @@
 export type Direction = 'punch' | 'warm' | 'clear';
-export type RemixSettings = {direction: Direction; tempo: number; strength: number; volume: number};
+export type RemixStyle = 'classic' | 'slowed-reverb' | 'nightcore';
+export type RemixSettings = {direction: Direction; tempo: number; strength: number; volume: number; style?: RemixStyle; reverb?: number};
 
 const profiles = {
   punch: {low: 5, high: 3, crossover: 140, brightness: 2800, compression: 3, attack: .018},
@@ -16,6 +17,25 @@ const limiterCurve = Float32Array.from({length: 2049}, (_, index) => {
   return magnitude <= knee ? input : Math.sign(input) * (knee + .11 * Math.tanh((magnitude - knee) / .07));
 });
 
+const impulses = new WeakMap<BaseAudioContext, AudioBuffer>();
+
+function reverbImpulse(context: BaseAudioContext) {
+  const cached = impulses.get(context);
+  if (cached) return cached;
+  const length = Math.ceil(context.sampleRate * 1.6);
+  const impulse = context.createBuffer(2, length, context.sampleRate);
+  let seed = 77;
+  for (let channel = 0; channel < 2; channel++) {
+    const data = impulse.getChannelData(channel);
+    for (let i = Math.round(context.sampleRate * .018); i < length; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      data[i] = (seed / 2147483648 - 1) * (1 - i / length) ** 3;
+    }
+  }
+  impulses.set(context, impulse);
+  return impulse;
+}
+
 export function createRemixEffects(context: BaseAudioContext) {
   const low = context.createBiquadFilter();
   low.type = 'lowshelf';
@@ -28,7 +48,13 @@ export function createRemixEffects(context: BaseAudioContext) {
   const level = context.createGain();
   const ceiling = context.createWaveShaper();
   ceiling.curve = limiterCurve;
-  low.connect(high).connect(compressor).connect(level).connect(ceiling);
+  const direct = context.createGain();
+  const space = context.createGain();
+  space.gain.value = 0;
+  direct.connect(level).connect(ceiling);
+  space.connect(level);
+  low.connect(high).connect(compressor).connect(direct);
+  let convolver: ConvolverNode | undefined;
 
   function update(settings: RemixSettings, smooth = false) {
     const profile = profiles[settings.direction];
@@ -40,6 +66,14 @@ export function createRemixEffects(context: BaseAudioContext) {
         param.setTargetAtTime(value, now, .012);
       } else param.value = value;
     }
+    const reverb = (settings.reverb ?? 0) / 100;
+    if (reverb > 0 && !convolver) {
+      convolver = context.createConvolver();
+      convolver.buffer = reverbImpulse(context);
+      compressor.connect(convolver).connect(space);
+    }
+    set(direct.gain, 1 - reverb * .28);
+    set(space.gain, reverb * 1.5);
     set(low.frequency, profile.crossover);
     set(low.gain, profile.low * amount);
     set(high.frequency, profile.brightness);

@@ -2,10 +2,10 @@
 
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {useAccount} from '@/components/AccountArea';
-import type {Direction} from '@/lib/remix-engine';
+import type {RemixSettings} from '@/lib/remix-engine';
 import {encodeWav} from '@/lib/remix-wav';
 
-type Settings = {direction: Direction; tempo: number; dynamics: number; volume: number};
+type Settings = Omit<RemixSettings, 'strength'> & {dynamics: number};
 type Preset = Settings & {name: string};
 type Access = {plan:string; wavRemaining:number; presets:Preset[]; resetAt:number|null};
 
@@ -13,8 +13,8 @@ async function post(path: string, body: unknown) {
   return fetch('/api/pay/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 }
 
-export function RemixPaidTools({render,filename,settings,onPreset,disabled}: {
-  render:()=>Promise<AudioBuffer>; filename:string; settings:Settings; onPreset:(value:Settings)=>void; disabled:boolean;
+export function RemixPaidTools({render,filename,settings,onPreset,disabled,onExport}: {
+  render:()=>Promise<AudioBuffer>; filename:string; settings:Settings; onPreset:(value:Settings)=>void; disabled:boolean; onExport:()=> (success:boolean)=>void;
 }) {
   const account=useAccount();
   const email=account.status==='signed-in' ? account.user.email : '';
@@ -43,6 +43,8 @@ export function RemixPaidTools({render,filename,settings,onPreset,disabled}: {
     operation.current=true;
     setBusy(true);
     setStatus('');
+    const complete=onExport();
+    let success=false;
     let exportId: string | undefined;
     try {
       const result=await render();
@@ -68,7 +70,7 @@ export function RemixPaidTools({render,filename,settings,onPreset,disabled}: {
       const url=URL.createObjectURL(prepared.blob);
       const link=document.createElement('a');
       link.href=url;
-      link.download=filename.replace(/\.[^.]+$/,'')+'-remix.wav';
+      link.download=filename+'.wav';
       document.body.append(link);
       link.click();
       link.remove();
@@ -76,9 +78,11 @@ export function RemixPaidTools({render,filename,settings,onPreset,disabled}: {
       exportState.current=null;
       void load().catch(()=>undefined);
       setStatus('WAV download started.');
+      success=true;
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'WAV export failed.');
     } finally {
+      complete(success);
       operation.current=false;
       setBusy(false);
     }
