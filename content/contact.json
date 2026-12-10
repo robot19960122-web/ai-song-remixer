@@ -23,11 +23,11 @@
       "items": [
         {
           "title": "Charges and refunds",
-          "body": "Include the receipt reference and charge date. Check [plan details](/pricing/) if your question is about what's included."
+          "body": "Include the receipt reference and charge date. Check [plan details](/pricing) if your question is about what's included."
         },
         {
           "title": "Privacy or deletion",
-          "body": "Tell us which information the request concerns. Read the [privacy policy](/privacy/) for the types of information the site handles."
+          "body": "Tell us which information the request concerns. Read the [privacy policy](/privacy) for the types of information the site handles."
         },
         {
           "title": "Rights complaints",
@@ -46,10 +46,10 @@
     "@type": "ContactPage",
     "name": "Contact AI Song Remixer | Remix and Export Support",
     "description": "Get help with file imports, remix playback, or MP3 exports. Contact AI Song Remixer about privacy, billing, or rights concerns.",
-    "url": "https://ai-song-remixer.com/contact/",
+    "url": "https://ai-song-remixer.com/contact",
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"
     },
-    "dateModified": "2026-12-09"
+    "dateModified": "2026-12-10"
   }
 }

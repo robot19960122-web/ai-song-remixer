@@ -2,6 +2,7 @@
 
 import {useEffect, useRef, useState} from 'react';
 import {decodeSong, encodeSongMp3, renderSong, type Direction} from '@/lib/remix-engine';
+import {accountNow} from '@/components/AccountArea';
 import type {UiStrings} from '@/lib/ui-strings';
 import {RemixPaidTools} from './RemixPaidTools';
 import {RemixIcon} from './RemixIcon';
@@ -85,6 +86,16 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     if (!recording || busy.current) return;
     busy.current = true;
     const id = ++operation.current;
+    const user = accountNow();
+    const activityId = user.status === 'signed-in' ? crypto.randomUUID() : null;
+    function logActivity(state: 'prepared' | 'failed') {
+      const current = accountNow();
+      if (!activityId || user.status !== 'signed-in' || current.status !== 'signed-in' || current.user.email !== user.user.email) return;
+      void fetch('/api/remixes', {
+        method: 'POST', keepalive: true,
+        headers: {'X-Remix-Operation': activityId, 'X-Remix-State': state},
+      }).catch(() => undefined);
+    }
     clearResult();
     setError('');
     function report(label: string, percent: number) {
@@ -100,9 +111,13 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       if (id === operation.current) {
         setResult(makeTrack(mp3, mix, urls.current));
         setWavSource(mix);
+        logActivity('prepared');
       }
     } catch {
-      if (id === operation.current) setError(t.failedRemix);
+      if (id === operation.current) {
+        setError(t.failedRemix);
+        logActivity('failed');
+      }
     } finally {
       if (id === operation.current) { busy.current = false; setStage(undefined); }
     }

@@ -1,68 +1,55 @@
-import {Fragment} from 'react';
 import {Closing, Container, Section} from '@/components/Layout';
 import {uiStringsFor} from '@/lib/ui-strings';
-import {HomeClosingLink} from './HomeClosingLink';
-import {CopySection} from './ReadingCopy';
+import type {PageSection} from '@/lib/content';
+import {InlineCopy} from './ReadingCopy';
 import type {NativeRouteProps} from './registry';
 import {RemixTool} from './RemixTool';
+import {RemixIcon} from './RemixIcon';
+import {RemixExamples} from './RemixExamples';
 import {PricingPlans} from './PricingPlans';
 
-export default function HomePage({content, config}: NativeRouteProps) {
-  const closingAction = content.ctas?.find(cta => cta.primary);
+const icons: Record<string, string[]> = {
+  tool: ['shield-check', 'waveform', 'download-simple'],
+  'workflow-fit': ['sparkle', 'file-audio', 'sliders-horizontal'],
+};
 
-  return (
-    <main id="main-content">
-      <Container className="home-stage">
-        <h1>{content.h1}</h1>
-        <p className="lead">{renderCopy(content.heroText)}</p>
-        <RemixTool strings={uiStringsFor(config.language ?? 'en')} />
-      </Container>
-      {content.sections?.map(section => {
-        if (section.id !== 'remix-now') return <CopySection key={section.id} section={section} />;
-
-        return (
-          <Fragment key={section.id}>
-            <Section id="plans" title="Remix for free, upgrade for WAV" lead="Compare full MP3 downloads, WAV export allowances, and saved presets.">
-              <PricingPlans home />
-              <a className="pricing-compare-link" href="/pricing/#comparison">Compare all plan features <span aria-hidden="true">→</span></a>
-            </Section>
-            {content.faq?.length ? (
-              <Section id="faq" title="FAQ">
-                {content.faq.map(entry => (
-                  <details key={entry.question}>
-                    <summary>{entry.question}</summary>
-                    <p>{renderCopy(entry.answer)}</p>
-                  </details>
-                ))}
-              </Section>
-            ) : null}
-            <Closing
-              id={section.id}
-              title={section.title}
-              line={renderCopy(section.body)}
-              action={closingAction && <HomeClosingLink href={closingAction.href} label={closingAction.label} />}
-            />
-          </Fragment>
-        );
-      })}
-    </main>
-  );
+function HomeFeatureSection({section}: {section: PageSection}) {
+  const steps = section.steps;
+  return <Section id={section.id} title={section.title} lead={<InlineCopy text={section.body} />} className="home-editorial">
+    {steps ? <ol className="home-feature-grid home-steps">{steps.map(step => <li key={step.title}><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol>
+      : section.items && <div className="home-feature-grid">{section.items.map((item, index) => <article key={item.title}>
+        <span className="home-feature-icon"><RemixIcon name={icons[section.id]?.[index] ?? 'waveform'} /></span>
+        <h3>{item.title}</h3><p>{item.body}</p>
+      </article>)}</div>}
+  </Section>;
 }
 
+export default function HomePage({content, config}: NativeRouteProps) {
+  const closing = content.sections.find(section => section.id === 'remix-now');
+  const examples = content.sections.find(section => section.id === 'listen-to-an-example');
 
-function renderCopy(value: string) {
-  const text = String(value ?? "");
-  const chunks = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
-  return chunks.map((chunk, index) => {
-    const bold = /^\*\*([^*]+)\*\*$/.exec(chunk);
-    if (bold) return <strong key={index}>{bold[1]}</strong>;
-    const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(chunk);
-    if (!link) return chunk;
-    const label = link[1];
-    const href = link[2];
-    if (href.startsWith("https://")) {
-      return <a key={index} href={href} data-prose-link="" rel="nofollow noopener" target="_blank">{label}</a>;
-    }
-    return <a key={index} href={href} data-prose-link="">{label}</a>;
-  });
+  return <main id="main-content">
+    <Container className="home-stage">
+      <h1>{content.h1}</h1>
+      <p className="lead">{content.heroText}</p>
+      <RemixTool strings={uiStringsFor(config.language ?? 'en')} />
+      <div className="home-jump-links">
+        <a href="#listen-to-an-example">Listen to before and after <span aria-hidden="true">↓</span></a>
+        <a href="#plans">Compare plans <span aria-hidden="true">↓</span></a>
+      </div>
+    </Container>
+    {examples?.items && <Section id={examples.id} title={examples.title} lead={examples.body} className="home-editorial"><RemixExamples items={examples.items} /></Section>}
+    {content.sections.filter(section => section !== examples && section !== closing).map(section => <HomeFeatureSection key={section.id} section={section} />)}
+    <Section id="plans" title="AI Song Remixer plans" lead="Start with free MP3 downloads. Upgrade for WAV exports and saved presets.">
+      <PricingPlans home />
+      <a className="pricing-compare-link" href="/pricing#comparison">Compare all plan features <span aria-hidden="true">→</span></a>
+    </Section>
+    {content.faq?.length ? <Section id="faq" title="AI Song Remixer FAQ" className="home-editorial">
+      <div className="home-faq">{content.faq.map(entry => <details key={entry.question}>
+        <summary>{entry.question}</summary><p><InlineCopy text={entry.answer} /></p>
+      </details>)}</div>
+    </Section> : null}
+    {closing && <Closing id={closing.id} title={closing.title} line={closing.body} className="home-closing"
+      action={<a className="site-button" href="#song-remix">Remix a song</a>} />}
+  </main>;
 }

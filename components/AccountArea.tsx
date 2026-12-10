@@ -139,7 +139,7 @@ export function AccountArea(props: AccountAreaProps) {
 }
 
 /** The account area for a given account (what AccountArea renders; a page that already holds the account may use it). */
-export function AccountAreaView({ account, layout = "menu", labels, planName, pricingHref = "/pricing/", portalHref = "/api/pay/portal", className }: AccountAreaProps & { account: Account }) {
+export function AccountAreaView({ account, layout = "menu", labels, planName, pricingHref = "/pricing", portalHref = "/api/pay/portal", className }: AccountAreaProps & { account: Account }) {
   const words = { ...ENGLISH, ...labels };
   const [open, setOpen] = useState(false);
   const [exitError, setExitError] = useState(false);
@@ -177,6 +177,7 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   const items = (
     <>
       <p data-clarity-mask="true" style={look.meta}>{user.email}<br />{words.plan(shownPlan)}</p>
+      <a href="/account" style={look.item}>Account details</a>
       {subscription
         ? <form action={portalHref} method="post"><button type="submit" data-shipsite-billing-portal="true" style={look.item}>{words.manage}</button></form>
         : plan === "free" ? <a href={pricingHref} style={look.item}>{words.upgrade}</a> : null}

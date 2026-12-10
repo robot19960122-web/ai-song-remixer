@@ -16,9 +16,14 @@
       "body": "Stripe processes payments. The site stores subscription and payment references, billing status, WAV export usage, and your saved remix presets to provide and manage your plan. You enter card details with Stripe."
     },
     {
+      "id": "activity-data",
+      "title": "Remix activity",
+      "body": "When you prepare a remix while signed in, the site can record the result, time and account reference. Paid WAV export statuses are recorded to manage your allowance. The history does not store your audio, file names or download links. Guest remixes do not create account history."
+    },
+    {
       "id": "rights-contact",
       "title": "Questions and data requests",
-      "body": "Use the [contact form](/contact/) to ask about your data or request a correction or deletion. Leave out passwords, card details, and recordings."
+      "body": "Use the [contact form](/contact) to ask about your data or request a correction or deletion. Leave out passwords, card details, and recordings."
     },
     {
       "id": "cookies",
@@ -36,10 +41,10 @@
     "@type": "WebPage",
     "name": "AI Song Remixer Privacy Policy | Audio and Site Data",
     "description": "See how AI Song Remixer handles local audio, Google sign-in, contact form submissions, and website analytics.",
-    "url": "https://ai-song-remixer.com/privacy/",
+    "url": "https://ai-song-remixer.com/privacy",
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"
     },
-    "dateModified": "2026-12-09"
+    "dateModified": "2026-12-10"
   }
 }

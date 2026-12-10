@@ -285,7 +285,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // whose only picture is its logo shares the raster card its prebuild made
   // of the logo. The SVG logo itself is the very last resort, when no card
   // was made at all: QA advises on an SVG, and fails a page with no og:image.
-  const ogCard = shareCard(content.hero?.src) ?? shareCard(config.ogImage) ?? shareCard(config.brandLogo);
+  const ogCard = shareCard(config.ogImage) ?? shareCard(content.hero?.src) ?? shareCard(config.brandLogo);
   const ogImage = ogCard?.src ?? config.brandLogo ?? null;
   const fontLinks = config.fontLinks ?? [];
   // The site's recipe as a cached file (scripts/emit-static-assets.mjs,
@@ -395,13 +395,19 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         <meta property="og:url" content={canonical} />
         <meta property="og:locale" content={ogLocale} />
         {ogLocaleAlternates.map((value) => <meta key={value} property="og:locale:alternate" content={value} />)}
-        {ogImage ? <meta property="og:image" content={absoluteSiteUrl(ogImage)} /> : null}
+        {ogImage ? <>
+          <meta property="og:image" content={absoluteSiteUrl(ogImage)} />
+          <meta property="og:image:alt" content="AI Song Remixer logo and a waveform on a dark background" />
+        </> : null}
         {ogCard?.width ? <meta property="og:image:width" content={String(ogCard.width)} /> : null}
         {ogCard?.height ? <meta property="og:image:height" content={String(ogCard.height)} /> : null}
         <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
-        {ogImage ? <meta name="twitter:image" content={absoluteSiteUrl(ogImage)} /> : null}
+        {ogImage ? <>
+          <meta name="twitter:image" content={absoluteSiteUrl(ogImage)} />
+          <meta name="twitter:image:alt" content="AI Song Remixer logo and a waveform on a dark background" />
+        </> : null}
         {pageGraph ? <script type="application/ld+json">{JSON.stringify(pageGraph)}</script> : null}
         {/* PageRenderer owns <head>, so Next never injects app/globals.css.
             The page's whole look is the site's own: its recipe below and the

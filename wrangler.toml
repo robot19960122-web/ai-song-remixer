@@ -8,6 +8,7 @@ workers_dev = true
 directory = "dist"
 binding = "ASSETS"
 run_worker_first = true
+html_handling = "drop-trailing-slash"
 # An address the site does not have gets the built 404.html with status 404,
 # not an empty body (Mashup Maker's blank 404, 2026-11-24).
 not_found_handling = "404-page"
@@ -34,6 +35,7 @@ custom_domain = true
 directory = "dist"
 binding = "ASSETS"
 run_worker_first = true
+html_handling = "drop-trailing-slash"
 not_found_handling = "404-page"
 
 [env.preview.observability]
@@ -62,6 +64,7 @@ custom_domain = true
 directory = "dist"
 binding = "ASSETS"
 run_worker_first = true
+html_handling = "drop-trailing-slash"
 not_found_handling = "404-page"
 
 [env.production.observability]

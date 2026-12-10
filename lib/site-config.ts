@@ -197,6 +197,7 @@ export type SiteConfig = {
   assetPlan?: AssetPlanEntry[];
   footerGroups?: { title: string; links: { label: string; href: string }[] }[];
   footerNote?: string | null;
+  footerSlogan?: string | null;
   /** The site's own domain mailbox (hello@domain), set at build once it is live; null before launch. */
   contactEmail?: string | null;
   analyticsTags?: {
@@ -262,11 +263,10 @@ export function siteLocales(): SiteLocale[] {
   return siteConfig.locales ?? [];
 }
 
-/** Public URL path of a locale page, in the exported trailing-slash spelling
- * the engine normalizes canonicals to ("/es/", "/es/pricing/"). */
+/** Public URL path of a localized page. */
 export function localePublicPath(code: string, basePath: string): string {
   const base = normalizeRoutePath(basePath);
-  return base === "/" ? `/${code}/` : `/${code}${base}/`;
+  return base === "/" ? `/${code}` : `/${code}${base}`;
 }
 
 /** Split a public URL path into the locale owning it (when its first segment

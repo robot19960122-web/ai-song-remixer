@@ -65,10 +65,28 @@ async function checkout(db,stripe,config,user,choice,origin) {
   }
   const getSlot=()=>db.prepare('SELECT * FROM remix_checkout WHERE google_sub = ?').bind(user.google_sub).first();
   let slot=await getSlot();
+  // A Stripe response can be lost after creation. Before dropping an old
+  // local attempt, reconcile the customer's Stripe sessions from that point.
+  if (slot && !slot.stripe_id && slot.created_at + 3600 < nowSeconds()) {
+    const recent = await stripe.checkout.sessions.list({customer:billing.customer_id,created:{gte:slot.created_at},limit:2});
+    if (recent.data.length > 1 || recent.has_more) return fail(409,'checkout_in_progress');
+    if (recent.data.length === 1) {
+      await db.prepare('UPDATE remix_checkout SET stripe_id = ? WHERE attempt = ? AND stripe_id IS NULL')
+        .bind(recent.data[0].id,slot.attempt).run();
+    } else {
+      await db.prepare('DELETE FROM remix_checkout WHERE attempt = ? AND stripe_id IS NULL').bind(slot.attempt).run();
+    }
+    slot=await getSlot();
+  }
   if (slot?.stripe_id) {
-    const old=await stripe.checkout.sessions.retrieve(slot.stripe_id);
+    let old=await stripe.checkout.sessions.retrieve(slot.stripe_id);
     if (old.status === 'open') {
-      return slot.choice===choice ? reply({url:safeStripeUrl(old.url,'checkout.stripe.com')}) : fail(409,'checkout_in_progress');
+      if (slot.choice===choice) return reply({url:safeStripeUrl(old.url,'checkout.stripe.com')});
+      // Switching plans can retire an open checkout. A completed one must
+      // still be reconciled before any replacement is allowed.
+      try { old=await stripe.checkout.sessions.expire(slot.stripe_id); }
+      catch { old=await stripe.checkout.sessions.retrieve(slot.stripe_id); }
+      if (old.status==='open') return fail(503,'checkout_unavailable');
     }
     if (old.status !== 'expired') {
       const subscribed=id(old.subscription);
@@ -97,8 +115,8 @@ async function checkout(db,stripe,config,user,choice,origin) {
     line_items:[{price:price.id,quantity:1}],
     ...(discount?{discounts:[{coupon:discount}]}:{}),
     ...(config.automaticTax?{automatic_tax:{enabled:true}}:{}),
-    success_url:origin+'/pricing/?checkout=returned',
-    cancel_url:origin+'/pricing/?checkout=cancelled',
+    success_url:origin+'/pricing?checkout=returned',
+    cancel_url:origin+'/pricing?checkout=cancelled',
   },{idempotencyKey:'remixer-checkout-'+slot.attempt});
   const url=safeStripeUrl(session.url,'checkout.stripe.com');
   if (!url) return fail(503,'checkout_unavailable');
@@ -188,7 +206,7 @@ export async function handleBilling(request,env,url) {
     if (path==='/api/pay/portal') {
       const billing=await account(env.DB,user.google_sub);
       if (!billing) return fail(404,'customer_not_found');
-      const portal=await stripe.billingPortal.sessions.create({customer:billing.customer_id,return_url:url.origin+'/pricing/'});
+      const portal=await stripe.billingPortal.sessions.create({customer:billing.customer_id,return_url:url.origin+'/account'});
       const location=safeStripeUrl(portal.url,'billing.stripe.com');
       return location ? new Response(null,{status:303,headers:{Location:location,'Cache-Control':'no-store'}}) : fail(503,'portal_unavailable');
     }

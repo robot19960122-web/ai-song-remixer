@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useAccount} from '@/components/AccountArea';
 import {checkoutChoices, paidPlans} from '@/lib/remix-plans.mjs';
 import {RemixIcon} from './RemixIcon';
@@ -21,6 +21,7 @@ export function PricingPlans({home = false}: {home?: boolean}) {
   const [availability, setAvailability] = useState<'loading' | 'ready' | 'unavailable'>('loading');
   const [pending, setPending] = useState<keyof typeof paidPlans | null>(null);
   const [message, setMessage] = useState('');
+  const checkoutRequest = useRef<AbortController | null>(null);
   const Heading = home ? 'h3' : 'h2';
 
   useEffect(() => {
@@ -32,7 +33,22 @@ export function PricingPlans({home = false}: {home?: boolean}) {
     if (!home && new URLSearchParams(window.location.search).get('checkout') === 'returned') {
       setMessage('If you completed payment, your plan will update after Stripe confirms it.');
     }
-    return () => controller.abort();
+    if (!home && new URLSearchParams(window.location.search).get('checkout') === 'cancelled') {
+      setMessage('Checkout closed. You can choose a plan and try again.');
+    }
+    function restore(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+      checkoutRequest.current?.abort();
+      checkoutRequest.current = null;
+      setPending(null);
+      setMessage('');
+    }
+    window.addEventListener('pageshow', restore);
+    return () => {
+      controller.abort();
+      checkoutRequest.current?.abort();
+      window.removeEventListener('pageshow', restore);
+    };
   }, [home]);
 
   async function subscribe(plan: keyof typeof paidPlans) {
@@ -42,11 +58,15 @@ export function PricingPlans({home = false}: {home?: boolean}) {
       return;
     }
 
+    if (checkoutRequest.current) return;
+    const controller = new AbortController();
+    checkoutRequest.current = controller;
     setPending(plan);
     setMessage('');
     try {
       const response = await fetch('/api/pay/checkout', {
         method: 'POST',
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({choice: `${plan}_${annual ? 'year' : 'month'}`}),
       });
@@ -56,9 +76,11 @@ export function PricingPlans({home = false}: {home?: boolean}) {
           ? 'Manage your current subscription from the account menu.'
           : 'Checkout could not be opened. If you already have a checkout open, finish it or try again later.');
       }
-      window.location.assign(data.url);
+      if (!controller.signal.aborted) window.location.assign(data.url);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Checkout could not be opened.');
+      if (controller.signal.aborted) return;
+      checkoutRequest.current = null;
+      setMessage(error instanceof Error && error.name !== 'TimeoutError' ? error.message : 'Checkout could not be opened. Try again.');
       setPending(null);
     }
   }

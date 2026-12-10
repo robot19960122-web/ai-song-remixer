@@ -22,8 +22,22 @@ export function SiteHeader({config}: {config: SiteConfig}) {
 }
 
 export function SiteFooter({config}: {config: SiteConfig}) {
-  return <footer className="site-footer" data-chrome="site"><Container><div className="site-footer-groups">
-    <div><strong>{config.brandName}</strong></div>
-    {config.footerGroups?.map(group => <div key={group.title}><strong>{group.title}</strong>{group.links.map(link => <a key={link.href} href={link.href}>{link.label}</a>)}</div>)}
-  </div>{config.footerNote && <p>{config.footerNote}</p>}</Container></footer>;
+  return <footer className="site-footer" data-chrome="site">
+    <Container>
+      <div className="site-footer-groups">
+        <div className="site-footer-brand">
+          <a className="site-brand" href="/">{config.brandLogo && <img src={config.brandLogo} alt="" width={32} height={32} />}{config.brandName}</a>
+          {config.footerSlogan && <p>{config.footerSlogan}</p>}
+          <small>{config.domain}</small>
+        </div>
+        {config.footerGroups?.map(group => <nav key={group.title} aria-label={group.title}>
+          <strong>{group.title}</strong>
+          {group.links.map(link => <a key={link.href} href={link.href}>{link.label}</a>)}
+        </nav>)}
+      </div>
+      <div className="site-footer-bottom"><small>© {new Date().getUTCFullYear()} {config.brandName}. All rights reserved.</small>
+        {config.footerNote && <small>{config.footerNote}</small>}
+      </div>
+    </Container>
+  </footer>;
 }

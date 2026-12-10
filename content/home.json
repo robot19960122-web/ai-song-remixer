@@ -2,7 +2,7 @@
   "title": "AI Song Remixer | Free Online MP3 Remix Tool",
   "description": "Remix a song you already have. Open an MP3 or WAV, change tempo and dynamics, compare both versions, and download the full MP3 free.",
   "h1": "AI Song Remixer",
-  "heroText": "Remix a song you already have. Open an MP3 or WAV, change its tempo and dynamics, then compare both versions. Download the full MP3 for free, with no account.",
+  "heroText": "Open an MP3 or WAV in AI Song Remixer. Change the tempo and dynamics, listen to both versions, and download a full MP3 for free.",
   "ctas": [
     {
       "label": "Remix my song",
@@ -17,179 +17,112 @@
   ],
   "sections": [
     {
-      "id": "tool",
-      "title": "Remix one recording in your browser",
-      "body": "The remixer applies a preset, changes the tempo, and adjusts dynamics across one recording. Audio processing runs on your device.",
-      "items": [
-        {
-          "title": "Start with your own file",
-          "body": "Choose an MP3 or WAV you have permission to edit."
-        },
-        {
-          "title": "Try the sample first",
-          "body": "Use Try a sample to load a short practice loop, then prepare a remix and switch between Original and Remix."
-        }
-      ]
-    },
-    {
-      "id": "how-it-works",
-      "title": "How to remix a song",
-      "body": "Start with the version you want to keep as your source. One well-chosen change is often enough.",
-      "steps": [
-        {
-          "title": "Choose a file",
-          "body": "Select an MP3 or WAV from your device, or drop it into the tool."
-        },
-        {
-          "title": "Pick a preset and prepare the remix",
-          "body": "Start with Punch, Warm, or Clear. Use Adjust remix to change tempo or dynamics, then select Prepare remix."
-        },
-        {
-          "title": "Compare and download",
-          "body": "Switch between Original and Remix in the same player. When you like what you hear, select Download MP3."
-        }
-      ]
-    },
-    {
       "id": "listen-to-an-example",
-      "title": "What to listen for",
-      "body": "Compare the same verse or chorus in both versions.",
-      "steps": [
-        {
-          "title": "Listen to the transition",
-          "body": "Start a few seconds before the chorus. Check whether the first drum hit or word still comes through."
-        },
-        {
-          "title": "Check the vocal against the backing",
-          "body": "Listen to the end of a line. If the words become harder to hear, try less dynamics processing or a different preset."
-        },
-        {
-          "title": "Check what comes next",
-          "body": "Listen through the quieter passage after the chorus. Pick the version that works across both sections."
-        }
-      ]
-    },
-    {
-      "id": "formats-and-limits",
-      "title": "Supported files and export format",
-      "body": "Open one MP3 or WAV at a time. The free export is a full, 192 kbps MP3.",
-      "items": [
-        {
-          "title": "Inputs",
-          "body": "Your browser needs to be able to decode the recording. If a file won’t open, try another MP3 or WAV."
-        },
-        {
-          "title": "Output",
-          "body": "Download the whole edited recording as one MP3. The free tool does not export WAV or separate tracks."
-        },
-        {
-          "title": "Processing",
-          "body": "The browser reads and processes the audio on your device. The remixer does not upload the recording."
-        }
-      ]
-    },
-    {
-      "id": "choose-the-edit",
-      "title": "How Punch, Warm, and Clear sound",
-      "body": "Start with the change you want to hear, then compare it against the source.",
+      "title": "Hear what AI Song Remixer changes",
+      "body": "Compare the same practice loop across three presets. Each example uses the settings shown on its card.",
       "items": [
         {
           "title": "Punch",
-          "body": "Adds low-end weight and some brightness, with a stronger effect on dynamics."
+          "body": "A faster loop with a more pronounced attack."
         },
         {
           "title": "Warm",
-          "body": "Emphasizes the lower frequencies and softens the top end."
+          "body": "A slower loop with softer peaks and more room between beats."
         },
         {
           "title": "Clear",
-          "body": "Reduces some low-end weight and brings out higher frequencies."
+          "body": "The original pace with a brighter tone."
+        }
+      ]
+    },
+    {
+      "id": "tool",
+      "title": "What you can do with AI Song Remixer",
+      "body": "Adjust one recording and compare the result with the source before you save it.",
+      "items": [
+        {
+          "title": "Remix on your device",
+          "body": "Your recording stays in your browser. AI Song Remixer processes the audio locally."
         },
         {
-          "title": "Tempo and dynamics",
-          "body": "Set tempo below 100% to slow down or above 100% to speed up. Lower dynamics for a gentler preset effect."
+          "title": "Compare both versions",
+          "body": "Switch between Original and Remix to hear how a preset changes the same passage."
+        },
+        {
+          "title": "Save the full track",
+          "body": "Download the complete MP3 for free. Paid plans add lossless WAV exports."
         }
       ]
     },
     {
       "id": "workflow-fit",
-      "title": "What this remixer can edit",
-      "body": "AI Song Remixer changes the sound and speed of one recording from start to finish.",
+      "title": "Who AI Song Remixer is for",
+      "body": "Use a recording you own or have permission to edit.",
       "items": [
         {
-          "title": "A different feel for the same take",
-          "body": "Use it for an alternate practice mix or a version with a different pace. [About the remixer](/about/) explains how the edit works."
+          "title": "Creators",
+          "body": "Try a punchier or slower cue before editing it into a video."
         },
         {
-          "title": "A different arrangement",
-          "body": "For moving sections or editing the vocal and drums separately, start from the original multitrack session."
+          "title": "Musicians",
+          "body": "Listen back to a rehearsal take at a different tempo."
         },
         {
-          "title": "A different key",
-          "body": "Tempo controls speed. For transposing a song into another key, use a dedicated pitch control."
+          "title": "Dancers and DJs",
+          "body": "Check how a change in pace feels before exporting a practice or mix reference."
         }
       ]
     },
     {
-      "id": "check-the-export",
-      "title": "Check your downloaded MP3",
-      "body": "Open the downloaded file in another player before adding it to a project or sending it to someone.",
+      "id": "how-it-works",
+      "title": "How to use AI Song Remixer",
+      "body": "Start with your own file or use the practice loop.",
       "steps": [
         {
-          "title": "Play the beginning",
-          "body": "Confirm it is the version you meant to save."
+          "title": "Open an MP3 or WAV",
+          "body": "Choose a file or drop it into the tool."
         },
         {
-          "title": "Check the key passage",
-          "body": "Listen to the section you adjusted and compare it with the preview."
+          "title": "Choose a sound",
+          "body": "Pick Punch, Warm, or Clear. Set your tempo and dynamics, then prepare the remix."
         },
         {
-          "title": "Seek near the end",
-          "body": "Confirm that the file contains the whole recording, including its ending."
+          "title": "Listen and export",
+          "body": "Compare both versions, then download your MP3 or export a WAV with a paid plan."
         }
       ]
     },
     {
-      "id": "before-you-share",
-      "title": "Before sharing a remix",
-      "body": "Check that your permission covers both the song and the recorded performance. See the [terms of use](/terms/).",
-      "items": [
-        {
-          "title": "Keep your own production notes",
-          "body": "If you’re handing off several takes to a collaborator, say which take is the reference and which one is for use. Note the musical passage that changed most so they know where to start listening."
-        },
-        {
-          "title": "Read how data is handled",
-          "body": "See the [privacy policy](/privacy/) for how support messages and paid account details are handled separately from the music you work on."
-        }
-      ]
+      "id": "formats-and-limits",
+      "title": "Audio formats and limits",
+      "body": "AI Song Remixer edits one MP3 or WAV at a time. Very large files may take longer or exceed your browser’s memory."
     },
     {
       "id": "remix-now",
-      "title": "Make a version of your own",
-      "body": "Choose a recording and start with the passage you know best."
+      "title": "Try AI Song Remixer with your track",
+      "body": "Open a file to hear your first remix."
     }
   ],
   "faq": [
     {
-      "question": "Can I remix an MP3 or WAV online for free?",
-      "answer": "Yes. Select one MP3 or WAV, prepare a remix, and download the full 192 kbps MP3 for free. You do not need an account."
+      "question": "Is AI Song Remixer free to use?",
+      "answer": "Yes. You can prepare remixes, compare the original and remix, and download full MP3s without an account."
     },
     {
-      "question": "Is my song uploaded to a server?",
-      "answer": "No. AI Song Remixer reads and processes the audio in your browser on your device."
+      "question": "Does AI Song Remixer upload my recording?",
+      "answer": "No. Audio processing happens in your browser. If you sign in, your account can show the status of recent remixes and WAV exports."
     },
     {
-      "question": "Can I change a song’s tempo without changing its pitch?",
-      "answer": "The tempo control changes playback speed without deliberately shifting pitch. Compare the result with the original to check how it sounds."
+      "question": "Can AI Song Remixer separate vocals or combine two songs?",
+      "answer": "It edits one recording at a time. It does not separate stems, mix multiple tracks, or generate new music from a prompt."
     },
     {
-      "question": "Should I start with a finished mix or a rough recording?",
-      "answer": "Start with the version closest to what you want to keep. If the original is distorted or the vocal is buried, use a cleaner recording or adjust the balance in the original session first."
+      "question": "Can I use my remix in a video or share it?",
+      "answer": "You can share or use the exported audio if you have the rights needed to edit and use the recording."
     },
     {
-      "question": "Can I use a remix as the source for another edit?",
-      "answer": "Yes. For several alternatives, start from the same original so the versions are easier to compare and do not go through repeated lossy MP3 encoding."
+      "question": "What comes with a paid plan?",
+      "answer": "Plus and Studio include monthly WAV exports and saved presets. See [pricing](/pricing) for exact allowances and billing options."
     }
   ],
   "schema": {
@@ -212,6 +145,7 @@
           "priceCurrency": "USD"
         }
       }
-    ]
+    ],
+    "dateModified": "2026-12-10"
   }
 }

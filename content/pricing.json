@@ -104,7 +104,43 @@
     },
     {
       "question": "Where can I ask about pricing or billing?",
-      "answer": "Use the [contact form](/contact/). If you are asking about a charge, include the date and receipt reference. Never include your card number."
+      "answer": "Use the [contact form](/contact). If you are asking about a charge, include the date and receipt reference. Never include your card number."
+    },
+    {
+      "question": "How many WAV exports and saved presets are included?",
+      "answer": "Plus includes 30 WAV exports per month and 10 saved presets. Studio includes 100 WAV exports per month and 40 presets. Free includes full MP3 downloads."
+    },
+    {
+      "question": "What counts toward my WAV allowance?",
+      "answer": "A confirmed WAV export uses one export. Preparing a remix, switching presets, previewing audio, downloading an MP3, and saving presets do not use WAV exports."
+    },
+    {
+      "question": "What happens if a WAV export fails?",
+      "answer": "If the WAV cannot be prepared, the export is not confirmed and its reservation is released. An abandoned reservation expires after five minutes. If a confirmed export did not download, contact support so we can review it."
+    },
+    {
+      "question": "When does my WAV allowance reset?",
+      "answer": "The allowance resets each month on your subscription anniversary, including on yearly plans. If the date does not exist in a shorter month, the reset uses that month’s last day. Unused exports do not carry over."
+    },
+    {
+      "question": "Can I cancel, and when does access end?",
+      "answer": "Open your [account](/account) and choose Manage subscription. Canceling stops the next renewal. Paid access normally continues until the end of the period you already paid for."
+    },
+    {
+      "question": "How do I request a refund?",
+      "answer": "Use the [contact form](/contact) with the charge date and Stripe receipt reference. Refund requests are reviewed individually. A refund can remove the related paid access. Leave out card numbers and passwords."
+    },
+    {
+      "question": "Why does my plan still say Free after paying?",
+      "answer": "Stripe must confirm payment before the plan updates. Refresh your [account](/account) after confirmation. If it still shows Free, contact support with your receipt reference."
+    },
+    {
+      "question": "Can I buy separate credits or add more exports?",
+      "answer": "WAV exports are included with Plus and Studio. When you run out, you can wait for the monthly reset or contact support about changing plans."
+    },
+    {
+      "question": "Can I pick a different plan after leaving Checkout?",
+      "answer": "Yes. Return to this page to resume the same plan or select another plan or billing interval. If a payment has already completed, open your account to see the subscription status."
     }
   ],
   "schema": {
@@ -112,10 +148,10 @@
     "@type": "WebPage",
     "name": "AI Song Remixer Pricing | Free MP3 and WAV Plans",
     "description": "Download full MP3 remixes for free. Compare Plus and Studio plans for WAV exports and saved presets.",
-    "url": "https://ai-song-remixer.com/pricing/",
+    "url": "https://ai-song-remixer.com/pricing",
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"
     },
-    "dateModified": "2026-12-09"
+    "dateModified": "2026-12-10"
   }
 }

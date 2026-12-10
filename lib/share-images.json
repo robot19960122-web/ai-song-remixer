@@ -1,8 +1,8 @@
 {
-  "/images/take-review.png": {
-    "src": "/images/derived/share/take-review.512a73ad.1200x630.jpg",
+  "/brand/share-card.png": {
+    "src": "/images/derived/share/brand/share-card.0e9cf2aa.1200x630.jpg",
     "width": 1200,
     "height": 630,
-    "sha": "512a73ade5b4bef149b809738096b4004ef309a375917cb91ecfebc1620d6351"
+    "sha": "0e9cf2aa65cb52ca4fcaba18863dcd99f22bfeaa96df2d9525ad39e042f1fe07"
   }
 }

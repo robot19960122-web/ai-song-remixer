@@ -24,7 +24,7 @@
     {
       "id": "operator",
       "title": "Who runs the site",
-      "body": "AI Song Remixer is an independent website. Use the [contact form](/contact/) to report a problem or ask how a feature works."
+      "body": "AI Song Remixer is an independent website. Use the [contact form](/contact) to report a problem or ask how a feature works."
     }
   ],
   "schema": {
@@ -32,7 +32,7 @@
     "@type": "AboutPage",
     "name": "About AI Song Remixer | How Browser Remixing Works",
     "description": "Learn how AI Song Remixer uses presets, tempo and dynamics to edit one MP3 or WAV locally in your browser.",
-    "url": "https://ai-song-remixer.com/about/",
+    "url": "https://ai-song-remixer.com/about",
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"
     },

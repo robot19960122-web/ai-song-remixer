@@ -12,7 +12,7 @@ type AnalyticsWindow = Window & {
 
 export default function AnalyticsTags() {
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production") return;
+    if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production" || location.pathname === "/account") return;
     const tags = siteConfig.analyticsTags;
     if (!tags) return;
     const analytics = window as AnalyticsWindow;
