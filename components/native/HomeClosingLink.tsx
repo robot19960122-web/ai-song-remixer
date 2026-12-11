@@ -17,7 +17,7 @@ export function HomeClosingLink({href, label}: {href: string; label: string}) {
 
   return (
     <a
-      className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 py-2 font-semibold text-white no-underline hover:bg-accent-ink"
+      className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 py-2 font-semibold text-white no-underline hover:opacity-90"
       href={href}
       onClick={returnToTool}
     >

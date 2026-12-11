@@ -8,7 +8,6 @@ workers_dev = true
 directory = "dist"
 binding = "ASSETS"
 run_worker_first = true
-html_handling = "drop-trailing-slash"
 # An address the site does not have gets the built 404.html with status 404,
 # not an empty body (Mashup Maker's blank 404, 2026-11-24).
 not_found_handling = "404-page"
@@ -20,22 +19,17 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [vars]
-NEXT_PUBLIC_SITE_URL = "https://ai-song-remixer.com"
+NEXT_PUBLIC_SITE_URL = "https://prj-70a3e1b3-976-ai-song-remixer.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
 
 [env.preview]
 name = "shipsite-site-prj-70a3e1b3-976-ai-song-remixer-preview"
 workers_dev = true
 
-[[env.preview.routes]]
-pattern = "sandbox.ai-song-remixer.com"
-custom_domain = true
-
 [env.preview.assets]
 directory = "dist"
 binding = "ASSETS"
 run_worker_first = true
-html_handling = "drop-trailing-slash"
 not_found_handling = "404-page"
 
 [env.preview.observability]
@@ -45,26 +39,17 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.preview.vars]
-NEXT_PUBLIC_SITE_URL = "https://sandbox.ai-song-remixer.com"
+NEXT_PUBLIC_SITE_URL = "https://prj-70a3e1b3-976-ai-song-remixer.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 
 [env.production]
 name = "shipsite-site-prj-70a3e1b3-976-ai-song-remixer"
 workers_dev = true
 
-[[env.production.routes]]
-pattern = "ai-song-remixer.com/*"
-zone_name = "ai-song-remixer.com"
-
-[[env.production.routes]]
-pattern = "www.ai-song-remixer.com"
-custom_domain = true
-
 [env.production.assets]
 directory = "dist"
 binding = "ASSETS"
 run_worker_first = true
-html_handling = "drop-trailing-slash"
 not_found_handling = "404-page"
 
 [env.production.observability]
@@ -74,7 +59,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
-NEXT_PUBLIC_SITE_URL = "https://ai-song-remixer.com"
+NEXT_PUBLIC_SITE_URL = "https://prj-70a3e1b3-976-ai-song-remixer.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
 
 [[env.preview.d1_databases]]
