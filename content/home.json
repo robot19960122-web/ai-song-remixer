@@ -2,7 +2,7 @@
   "title": "AI Song Remixer | Free Online MP3 Remix Tool",
   "description": "Remix MP3 or WAV in your browser. Try Slowed + Reverb or Nightcore, compare two edits live, and play, loop or export a clip as a free MP3. No signup.",
   "h1": "AI Song Remixer",
-  "heroText": "Remix an MP3 or WAV with Nightcore, Slowed + Reverb, Punch, Warm or Clear. Compare edits live, loop a clip, and download a free MP3 without signing in.",
+  "heroText": "AI Song Remixer is a browser-based audio editor. Open an MP3 or WAV, change tempo and effects, compare edits, and download a free MP3 without signing in. Try Nightcore or Slowed + Reverb.",
   "ctas": [
     {
       "label": "Remix my song",
@@ -16,6 +16,11 @@
     }
   ],
   "sections": [
+    {
+      "id": "google-sign-in-and-audio",
+      "title": "How AI Song Remixer uses Google Sign-In",
+      "body": "Use the free audio editor and download MP3s as a guest. Google Sign-In is optional and identifies your account for remix history, saved presets, and paid features. Audio is processed in your browser. Google APIs are used for account authentication only and do not receive your recordings. The tool edits audio files and does not generate or edit images or video."
+    },
     {
       "id": "remix-modes",
       "title": "Compare the five remix modes",
@@ -231,6 +236,6 @@
         ]
       }
     ],
-    "dateModified": "2026-12-10"
+    "dateModified": "2026-12-11"
   }
 }

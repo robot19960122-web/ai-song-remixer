@@ -2,13 +2,18 @@
   "title": "AI Song Remixer Privacy Policy | Audio and Site Data",
   "description": "See how AI Song Remixer handles local audio, Google sign-in, support requests, and website analytics.",
   "h1": "Privacy Policy",
-  "heroText": "Your recording is processed in your browser. This policy explains what the site receives when you choose Google sign-in, subscribe, contact support, or browse the website.",
+  "heroText": "This policy explains how AI Song Remixer handles audio, Google account data, payments, support requests, and analytics. You can use the free MP3 editor as a guest.",
   "ctas": [],
   "sections": [
     {
-      "id": "data-categories",
-      "title": "Account and support data",
-      "body": "The free MP3 tool is available without an account. If you use Google sign-in, the site receives and stores your Google account identifier, verified email address, and display name, and uses a session cookie. When you email support, we receive your email address, message and message metadata so we can review your request and reply. Earlier requests sent through the website form may also include the page and submission time."
+      "id": "google-account-data",
+      "title": "Google Sign-In and account data",
+      "body": "Google Sign-In is optional. If you continue with Google, we request the basic OpenID Connect scopes openid, email and profile. Google provides a signed identity token. We verify it and store your Google account identifier, verified email address, and display name when available. We use the identifier to recognize your account and connect it to saved presets, remix history, subscription status, and WAV allowances. Your email and name identify the signed-in account. We do not request access to Gmail, Drive, contacts, photos, or other Google content. We do not retain Google access tokens or refresh tokens.\n\nThe account record is stored in our Cloudflare D1 database. A first-party session cookie expires after 30 days, and signing out revokes that session. Account information stays associated with the account until it is deleted, subject to any information that must be retained for legal or billing purposes. We do not sell Google user data or use it for advertising or model training. Cloudflare hosts our service and stores account data for us. If you choose to subscribe, we provide your email to Stripe to create or manage the billing customer. We do not send your Google identity token or Google account identifier to Stripe. We handle Google user data in accordance with the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including its Limited Use requirements."
+    },
+    {
+      "id": "support-data",
+      "title": "Support requests",
+      "body": "When you email support, we receive your email address, message, and message metadata so we can reply and resolve the request. Earlier requests sent through our website form may also include the page and submission time."
     },
     {
       "id": "billing-data",
@@ -23,7 +28,7 @@
     {
       "id": "rights-contact",
       "title": "Questions and data requests",
-      "body": "Use the [contact page](/contact) to ask about your data or request a correction or deletion. Leave out passwords, card details, and recordings."
+      "body": "Email [support@ai-song-remixer.com](mailto:support@ai-song-remixer.com) to request access to, correction of, or deletion of your account data. We may verify that you control the account before acting on your request. You can also revoke access in your [Google Account connections](https://myaccount.google.com/connections). Revoking access there does not delete the account data already stored by AI Song Remixer. Please leave passwords, card details, and recordings out of requests."
     },
     {
       "id": "cookies",
@@ -33,7 +38,7 @@
     {
       "id": "your-files",
       "title": "What happens to your audio file",
-      "body": "The remixer reads, processes, and exports audio on your device. The remix process does not send the input recording or the exported MP3 to the site. Do not include a recording or a download link in your support message."
+      "body": "The remixer reads MP3 or WAV files, applies audio effects, and generates MP3 or WAV downloads in your browser. Your recording and exported audio are not uploaded to our server or sent to Google. Google Sign-In does not access your files. Do not include recordings in support messages."
     }
   ],
   "schema": {
@@ -45,6 +50,6 @@
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"
     },
-    "dateModified": "2026-12-10"
+    "dateModified": "2026-12-11"
   }
 }

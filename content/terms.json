@@ -18,7 +18,7 @@
     {
       "id": "acceptable-use",
       "title": "Use recordings you have permission to edit",
-      "body": "Use the site lawfully. Only process recordings you have the right to use. Do not infringe others’ rights, bypass site controls, disrupt the service, or run high-volume automated scraping. Access may be blocked for misuse."
+      "body": "Use the site lawfully. Only process recordings you have the right to use. Do not infringe others’ rights, bypass site controls, disrupt the service, or run high-volume automated scraping. Access may be blocked for misuse. Do not use this service or Google Sign-In to create, distribute, or facilitate non-consensual intimate imagery, including AI-generated imagery."
     },
     {
       "id": "your-content",
@@ -60,6 +60,6 @@
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"
     },
-    "dateModified": "2026-12-09"
+    "dateModified": "2026-12-11"
   }
 }

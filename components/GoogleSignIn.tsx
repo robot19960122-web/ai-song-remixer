@@ -104,7 +104,7 @@ export function GoogleSignIn({label, buttonStyle, onSignedIn}: {
         <h2 id={titleId}>Continue with Google</h2>
         <button type="button" onClick={() => dialog.current?.close()}>Close</button>
       </div>
-      <p>Sign in to your account. You can still remix and download MP3s for free as a guest.</p>
+      <p>Google Sign-In identifies your account for history, saved presets, and paid features. You can remix and download MP3s without signing in. See our <a href="/privacy">Privacy Policy</a>.</p>
       <div ref={container} className="google-sign-in-button" />
       <p role="status">{status}</p>
       <a href="/api/auth/google/start">Use Google sign-in in a new page</a>

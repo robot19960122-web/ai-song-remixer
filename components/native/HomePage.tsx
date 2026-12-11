@@ -42,11 +42,12 @@ export default function HomePage({content, config}: NativeRouteProps) {
   return <main id="main-content">
     <Container className="home-stage">
       <h1>{content.h1}</h1>
-      <p className="lead"><span className="home-lead-desktop">{content.heroText}</span><span className="home-lead-mobile">Nightcore &amp; Slowed + Reverb. Free MP3 export.</span></p>
+      <p className="lead"><span className="home-lead-desktop">{content.heroText}</span><span className="home-lead-mobile">Nightcore &amp; Slowed + Reverb. Free MP3, no sign-in.</span></p>
       <RemixTool strings={uiStringsFor(config.language ?? 'en')} />
       <div className="home-jump-links">
         {modes && <a href="#remix-modes">Compare remix modes <span aria-hidden="true">↓</span></a>}
         <a href="#listen-to-an-example">Listen to before and after <span aria-hidden="true">↓</span></a>
+        <a href="/privacy">Privacy Policy</a>
         <a href="#free-remixing">What’s free <span aria-hidden="true">↓</span></a>
       </div>
     </Container>
