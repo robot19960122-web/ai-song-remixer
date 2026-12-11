@@ -3,9 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "export",
   distDir: "dist",
-  // Route contracts and canonical URLs are normalized to a trailing slash by
-  // the engine, so the exported file layout has to match them exactly.
-  trailingSlash: true,
+  trailingSlash: false,
   turbopack: {
     root: process.cwd(),
   },
