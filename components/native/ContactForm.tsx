@@ -19,10 +19,9 @@ export function ContactForm() {
     } catch {setStatus(ui.failed);} finally {setBusy(false);}
   }
   return <form className="support-form" data-shipsite-contact onSubmit={send} aria-busy={busy}>
-    <div><h2>Send feedback</h2><p>For billing questions, include the charge date and any Stripe receipt reference.</p></div>
     <label>{ui.email}<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
     <label>{ui.message}<textarea name="message" rows={6} required maxLength={5000} /></label>
-    <button type="submit" className="site-button" disabled={busy}>{busy ? ui.sending : ui.send}</button>
+    <button className="site-button" disabled={busy}>{busy ? ui.sending : ui.send}</button>
     <p data-shipsite-status role="status" aria-live="polite">{status}</p>
   </form>;
 }
