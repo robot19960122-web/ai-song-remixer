@@ -1,16 +1,16 @@
 {
   "title": "AI Song Remixer",
-  "description": "Remix a song you already have. Preview the changes in your browser and download a full MP3 without signing up.",
+  "description": "Remix one MP3 or WAV in your browser with live A/B comparison, waveform clip playback and looping, and free MP3 downloads without an account.",
   "brandName": "AI Song Remixer",
-  "domain": "ai-song-remixer.shipsite-preview.dev",
+  "domain": "ai-song-remixer.com",
   "language": "en",
   "locales": [],
   "routes": [
     {
       "path": "/",
       "contentKey": "home",
-      "title": "AI Song Remixer | Free Online Song Remix Tool",
-      "description": "Use AI Song Remixer to make a free remix from a recording you already have. Listen to both versions and take home the complete mix.",
+      "title": "AI Song Remixer | Free Online MP3 Remix Tool",
+      "description": "Remix MP3 or WAV in your browser. Try Slowed + Reverb or Nightcore, compare two edits live, and play, loop or export a clip as a free MP3. No signup.",
       "index": true,
       "canonical": "/",
       "navLabel": "AI Song Remixer",
@@ -42,21 +42,21 @@
       "copyContractRef": "copy:eae0d346b72a1a2d1916adfb3edc2189fe4575ba01a371500b7bf41317c6a3cb",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-10"
     },
     {
-      "path": "/pricing/",
+      "path": "/pricing",
       "contentKey": "pricing",
-      "title": "AI Song Remixer Pricing | Free, Plus and Studio",
-      "description": "Compare AI Song Remixer pricing for free MP3 exports and paid WAV downloads. See monthly and yearly billing before choosing a plan.",
+      "title": "AI Song Remixer Pricing | Free MP3 and WAV Plans",
+      "description": "Remix and export free MP3s with A/B comparison. Plus unlocks four named versions and WAV. Studio adds eight versions and batch MP3 and WAV export.",
       "index": true,
-      "canonical": "/pricing/",
+      "canonical": "/pricing",
       "navLabel": "Pricing",
       "role": "pricing",
       "routeArchetype": "pricing",
       "indexPolicy": "index",
       "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "compositionIdOrTemplateFamily": "route:/pricing",
       "coverageMode": "direct_screen",
       "representativeScreenId": null,
       "designIrHash": "3fb4e0878ea864a8f42f1dacaa8609b7fb430af30e429fa6623165e0f083a507",
@@ -71,21 +71,21 @@
       "copyContractRef": "copy:dcf2610093ecc1c876b5e5a47ada0ff8a039c2ea72a5d486eb1424be5bfd86ad",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-10"
     },
     {
-      "path": "/about/",
+      "path": "/about",
       "contentKey": "about",
-      "title": "About AI Song Remixer",
-      "description": "See how AI Song Remixer edits a recording, what stays in your browser, and who runs the site.",
+      "title": "About AI Song Remixer | How Browser Remixing Works",
+      "description": "Learn how AI Song Remixer uses presets, tempo and dynamics to edit one MP3 or WAV locally in your browser.",
       "index": false,
-      "canonical": "/about/",
+      "canonical": "/about",
       "navLabel": "About",
       "role": "about",
       "routeArchetype": "article_guide",
       "indexPolicy": "noindex",
       "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/about/",
+      "compositionIdOrTemplateFamily": "route:/about",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
       "designIrHash": "9a47dc94f64818ec8007fcec9edd103783c3d9392b198d6a6856a8d0a6edf82e",
@@ -99,21 +99,21 @@
       "copyContractRef": "copy:af4ce4ac9725b109be45809e3762727f95c993146ea541d0569dde4fd57aa6b3",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-09"
     },
     {
-      "path": "/contact/",
+      "path": "/contact",
       "contentKey": "contact",
-      "title": "Contact AI Song Remixer — Support",
-      "description": "Use the contact form for remix problems, feature requests, billing, privacy requests or rights complaints.",
+      "title": "Contact AI Song Remixer | Remix and Export Support",
+      "description": "Get help with file imports, remix playback, or MP3 exports. Contact AI Song Remixer about privacy, billing, or rights concerns.",
       "index": false,
-      "canonical": "/contact/",
+      "canonical": "/contact",
       "navLabel": "Contact",
       "role": "contact",
       "routeArchetype": "article_guide",
       "indexPolicy": "noindex",
       "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/contact/",
+      "compositionIdOrTemplateFamily": "route:/contact",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
       "designIrHash": "3c1566490461bf9a19c767370ce0f4c0f042e7ef0d11bf1f593fa39d3624e508",
@@ -127,21 +127,21 @@
       "copyContractRef": "copy:62bbe5e82bfb0f13081bb81106fbd16390b1503b8da96b8d3ef2713de3de8f2a",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-10"
     },
     {
-      "path": "/privacy/",
+      "path": "/privacy",
       "contentKey": "privacy",
-      "title": "AI Song Remixer Privacy Policy",
-      "description": "Read how AI Song Remixer handles audio files, subscription details and messages sent through the contact form.",
+      "title": "AI Song Remixer Privacy Policy | Audio and Site Data",
+      "description": "See how AI Song Remixer handles local audio, Google sign-in, support requests, and website analytics.",
       "index": false,
-      "canonical": "/privacy/",
+      "canonical": "/privacy",
       "navLabel": "Privacy",
       "role": "legal",
       "routeArchetype": "legal",
       "indexPolicy": "noindex",
       "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/privacy/",
+      "compositionIdOrTemplateFamily": "route:/privacy",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
       "designIrHash": "05891feb0ec73342c61b73d10f3cc251142f1cda8c37eb606bb7bc6bc7fd2514",
@@ -155,21 +155,21 @@
       "copyContractRef": "copy:15bfd6b9326b5e45783c349d3cc621f0eb4b91943523c38cb1b09b482438a5ef",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-10"
     },
     {
-      "path": "/terms/",
+      "path": "/terms",
       "contentKey": "terms",
-      "title": "AI Song Remixer Terms of Service",
-      "description": "Read the terms for editing recordings, using the results, and managing paid subscriptions.",
+      "title": "AI Song Remixer Terms of Service | Audio Use and Rights",
+      "description": "Read the terms for using AI Song Remixer, editing recordings, and sharing your MP3 exports.",
       "index": false,
-      "canonical": "/terms/",
+      "canonical": "/terms",
       "navLabel": "Terms",
       "role": "legal",
       "routeArchetype": "legal",
       "indexPolicy": "noindex",
       "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/terms/",
+      "compositionIdOrTemplateFamily": "route:/terms",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
       "designIrHash": "0bbf02dc8a01c5e34d34d59c79e84018d91dbc118fc97d5f7011ebab9929d295",
@@ -183,7 +183,7 @@
       "copyContractRef": "copy:7f2bfe70fbdf88f9da47eb72780ef01386c8538ed97103ea5cd12a6121c6a2ad",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-09"
     }
   ],
   "nav": [
@@ -193,7 +193,7 @@
     },
     {
       "label": "Pricing",
-      "href": "/pricing/"
+      "href": "/pricing"
     }
   ],
   "navGroups": [],
@@ -349,7 +349,7 @@
     }
   },
   "routeCompositions": {
-    "/pricing/": {
+    "/pricing": {
       "root": {
         "type": "shell",
         "children": [
@@ -378,7 +378,7 @@
         ]
       }
     },
-    "/about/": {
+    "/about": {
       "root": {
         "type": "shell",
         "children": [
@@ -406,7 +406,7 @@
         ]
       }
     },
-    "/contact/": {
+    "/contact": {
       "root": {
         "type": "shell",
         "children": [
@@ -438,7 +438,7 @@
         ]
       }
     },
-    "/privacy/": {
+    "/privacy": {
       "root": {
         "type": "shell",
         "children": [
@@ -471,7 +471,7 @@
         ]
       }
     },
-    "/terms/": {
+    "/terms": {
       "root": {
         "type": "shell",
         "children": [
@@ -589,14 +589,14 @@
   "toolSpecs": [
     {
       "id": "song-remix",
-      "title": "Prepare remix",
-      "jtbd": "Remix one local MP3 or WAV recording with a preset and adjustable tempo and dynamics, compare seekable original and remix playback, and download the full remix as MP3 or as an entitled WAV.",
+      "title": "Remix a song live",
+      "jtbd": "Remix one local MP3 or WAV with live preset, tempo, dynamics and volume controls, compare Original and Remix at the same position, and download the full remix.",
       "inputs": [
         {
           "id": "source",
           "kind": "file",
           "label": "Choose file",
-          "help": "After preparation, each player has a keyboard seek slider: [data-seek=original] and [data-seek=remix].",
+          "help": "Choose a local MP3 or WAV. The player and editing controls appear as soon as the file is read.",
           "required": true,
           "typical": {
             "kind": "song",
@@ -634,11 +634,17 @@
           "kind": "number",
           "label": "Dynamics",
           "required": true
+        },
+        {
+          "id": "volume",
+          "kind": "number",
+          "label": "Volume",
+          "required": true
         }
       ],
       "output": {
         "label": "Original and remix",
-        "description": "Stretch full decoded audio by 100/tempo without changing pitch, then apply preset EQ and dynamics. Report actual remix duration to one decimal, e.g. Remix length: 3.2 s. Each seek slider uses seconds"
+        "description": "Hear changes during playback. The playhead stays on the same musical passage when switching versions. Download MP3 encodes the full remix using the current settings."
       },
       "acceptance": [
         {
@@ -646,29 +652,26 @@
           "given": {
             "preset": "warm",
             "tempo": "125",
-            "dynamics": "60"
+            "dynamics": "60",
+            "volume": "85"
           },
           "expect": [
             {
               "kind": "contains",
-              "value": "Remix length: 3.2 s"
+              "value": "Download MP3"
             }
           ],
           "actions": [
             {
               "do": "click",
-              "target": "@primary"
+              "target": "Play remix"
             },
             {
-              "do": "wait-for",
-              "target": "[data-tool-output]",
-              "attr": "data-state",
-              "value": "success",
-              "timeoutMs": 8000
+              "do": "expect-audio"
             },
             {
               "do": "click",
-              "target": "Play original"
+              "target": "Original"
             },
             {
               "do": "expect-audio"
@@ -679,52 +682,7 @@
             },
             {
               "do": "click",
-              "target": "[data-seek=original]"
-            },
-            {
-              "do": "press",
-              "key": "Home"
-            },
-            {
-              "do": "press",
-              "key": "ArrowRight"
-            },
-            {
-              "do": "wait-for",
-              "target": "[data-seek=original]",
-              "attr": "aria-valuenow",
-              "value": "0.1",
-              "timeoutMs": 8000
-            },
-            {
-              "do": "click",
-              "target": "Play remix"
-            },
-            {
-              "do": "expect-audio"
-            },
-            {
-              "do": "click",
-              "target": "Pause remix"
-            },
-            {
-              "do": "click",
-              "target": "[data-seek=remix]"
-            },
-            {
-              "do": "press",
-              "key": "Home"
-            },
-            {
-              "do": "press",
-              "key": "ArrowRight"
-            },
-            {
-              "do": "wait-for",
-              "target": "[data-seek=remix]",
-              "attr": "aria-valuenow",
-              "value": "0.1",
-              "timeoutMs": 8000
+              "target": "Remix"
             },
             {
               "do": "download",
@@ -906,49 +864,60 @@
     "backendMode": "WORKER_REQUIRED"
   },
   "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=Onest:wght@400;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&display=swap"
+    "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
   ],
-  "ogImage": "/images/take-review.png",
+  "ogImage": "/brand/share-card.png",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
     {
-      "title": "Product",
+      "title": "Remix",
       "links": [
         {
-          "label": "Remixer",
-          "href": "/"
+          "label": "Open remixer",
+          "href": "/#song-remix"
+        },
+        {
+          "label": "Listen to examples",
+          "href": "/#listen-to-an-example"
         },
         {
           "label": "Pricing",
-          "href": "/pricing/"
+          "href": "/pricing"
         }
       ]
     },
     {
-      "title": "Site and support",
+      "title": "Support",
       "links": [
         {
-          "label": "About",
-          "href": "/about/"
-        },
-        {
           "label": "Contact",
-          "href": "/contact/"
+          "href": "/contact"
         },
         {
-          "label": "Privacy",
-          "href": "/privacy/"
+          "label": "About",
+          "href": "/about"
+        }
+      ]
+    },
+    {
+      "title": "Legal",
+      "links": [
+        {
+          "label": "Terms of Service",
+          "href": "/terms"
         },
         {
-          "label": "Terms",
-          "href": "/terms/"
+          "label": "Privacy Policy",
+          "href": "/privacy"
         }
       ]
     }
   ],
-  "footerNote": "An independent tool for editing recordings you have permission to use.",
+  "footerNote": "Use recordings you have permission to edit.",
   "attribution": false,
+  "footerSlogan": "Remix the tracks you already have.",
+  "contactEmail": "support@ai-song-remixer.com",
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -959,6 +928,7 @@
   "analyticsTags": {
     "ga4": "G-Y52JNW8TDC",
     "clarity": "zpxxfy7f48",
+    "cloudflare": "f55cd06adbbc407d8b64eaf1527cb6b0",
     "gtm": "GTM-TD5SDH27",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",

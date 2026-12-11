@@ -1,16 +1,21 @@
-import { Section } from '@/components/Layout';
-import { InlineCopy, CopySection } from './ReadingCopy';
-import { PricingPlans } from './PricingPlans';
-import type { NativeRouteProps } from './registry';
+import {Container, Section} from '@/components/Layout';
+import {InlineCopy, CopySection} from './ReadingCopy';
+import {PricingPlans} from './PricingPlans';
+import type {NativeRouteProps} from './registry';
 
 export default function PricingPage({content}: NativeRouteProps) {
-  return <main id="main-content">
-    <Section level={1} id="pricing" title={content.h1} lead={content.heroText} className="pricing-intro" />
-    {content.sections.map(section => section.id === 'plans' ? (
-      <Section key={section.id} id={section.id} title={section.title}>
-        <PricingPlans items={section.items ?? []} free={content.ctas[0]} />
-      </Section>
-    ) : section.id === 'faq' ? (
+  return <main id="main-content" className="pricing-page">
+    <section id="pricing" className="pricing-stage" aria-labelledby="pricing-title">
+      <Container>
+        <div className="pricing-intro">
+          <h1 id="pricing-title">{content.h1}</h1>
+          <p className="lead">{content.heroText}</p>
+          <a className="pricing-compare-link" href="/#listen-to-an-example">Listen to before and after <span aria-hidden="true">→</span></a>
+        </div>
+        <div id="plans"><PricingPlans /></div>
+      </Container>
+    </section>
+    {content.sections.filter(section => section.id !== 'plans').map(section => section.id === 'faq' ? (
       <Section key={section.id} id={section.id} title={section.title} lead={section.body}>
         {content.faq?.map(item => <details key={item.question}><summary>{item.question}</summary><p><InlineCopy text={item.answer} /></p></details>)}
       </Section>

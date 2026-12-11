@@ -1,3 +1,4 @@
+import { getRemixAccess } from './remix-entitlements.mjs';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 // Google's OpenID discovery document publishes these endpoints and RS256.
@@ -7,6 +8,12 @@ const googleKeys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2
 const startPath = '/api/auth/google/start';
 const callbackPath = '/api/auth/google/callback';
 const transactionCookie = '__Host-google_oauth';
+const challengePath = '/api/auth/google/challenge';
+const credentialPath = '/api/auth/google/credential';
+const configPath = '/api/auth/config';
+const mePath = '/api/auth/me';
+const logoutPath = '/api/auth/logout';
+const fedcmCookie = '__Host-google_fedcm';
 const sessionCookie = '__Host-site_session';
 const sessionLifetime = 30 * 24 * 60 * 60;
 
@@ -22,18 +29,134 @@ function headersForAuth() {
   return new Headers({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex, nofollow', 'Strict-Transport-Security': 'max-age=31536000', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY' });
 }
 
+function readCookie(request, name) {
+  return request.headers.get('Cookie')?.split(/;\s*/).find(value => value.startsWith(name + '='))?.slice(name.length + 1);
+}
+
+async function verifyIdentity(token, nonce, clientId) {
+  const { payload } = await jwtVerify(token, googleKeys, {
+    issuer: ['https://accounts.google.com', 'accounts.google.com'],
+    audience: clientId,
+    algorithms: ['RS256'],
+    requiredClaims: ['sub', 'iat', 'exp', 'nonce'],
+    maxTokenAge: '10 minutes',
+    clockTolerance: 5,
+  });
+  if (payload.nonce !== nonce || !payload.sub || payload.email_verified !== true ||
+      typeof payload.email !== 'string' || !payload.email ||
+      (((Array.isArray(payload.aud) && payload.aud.length > 1) || payload.azp !== undefined) && payload.azp !== clientId)) {
+    throw new Error('Invalid Google identity');
+  }
+  return payload;
+}
+
+async function createSession(env, identity, headers, nonce) {
+  const token = randomToken();
+  const now = Math.floor(Date.now() / 1000);
+  const statements = [
+    env.DB.prepare('DELETE FROM google_sessions WHERE expires_at <= ?').bind(now),
+    env.DB.prepare('INSERT INTO google_users (google_sub, email, name, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(google_sub) DO UPDATE SET email = excluded.email, name = excluded.name')
+      .bind(identity.sub, identity.email, typeof identity.name === 'string' ? identity.name : '', new Date().toISOString()),
+    env.DB.prepare('INSERT INTO google_sessions (token_hash, google_sub, expires_at) VALUES (?, ?, ?)')
+      .bind(await digest(token), identity.sub, now + sessionLifetime),
+  ];
+  if (nonce) {
+    statements.unshift(
+      env.DB.prepare('DELETE FROM google_used_nonces WHERE expires_at <= ?').bind(now),
+      env.DB.prepare('INSERT INTO google_used_nonces (nonce_hash, expires_at) VALUES (?, ?)').bind(await digest(nonce), now + 660),
+    );
+  }
+  await env.DB.batch(statements);
+  headers.append('Set-Cookie', cookie(sessionCookie, token, sessionLifetime));
+}
+
+async function readCredential(request) {
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let body = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    bytes += value.byteLength;
+    if (bytes > 16384) { await reader.cancel(); return null; }
+    body += decoder.decode(value, { stream: true });
+  }
+  const credential = JSON.parse(body + decoder.decode())?.credential;
+  return typeof credential === 'string' ? credential : null;
+}
+
+export async function readGoogleSession(request, env) {
+  const token = readCookie(request, sessionCookie);
+  if (!env.DB || !token || !/^[\w-]{43}$/.test(token)) return null;
+  return env.DB.prepare('SELECT u.google_sub, u.email, u.name FROM google_sessions s JOIN google_users u ON u.google_sub = s.google_sub WHERE s.token_hash = ? AND s.expires_at > ?')
+    .bind(await digest(token), Math.floor(Date.now() / 1000)).first();
+}
+
 export function isGoogleAuthPath(path) {
-  return path === startPath || path === callbackPath;
+  return [startPath, callbackPath, challengePath, credentialPath, configPath, mePath, logoutPath].includes(path);
 }
 
 export async function handleGoogleAuth(request, env, url) {
   const headers = headersForAuth();
-  const fail = (status, error) => Response.json({ error }, { status, headers });
-  if (request.method !== 'GET') {
-    headers.set('Allow', 'GET');
+  const reply = (data, status = 200) => Response.json(data, { status, headers });
+  const fail = (status, error) => reply({ error }, status);
+  const path = url.pathname;
+  const isPost = [challengePath, credentialPath, logoutPath].includes(path);
+  const method = isPost ? 'POST' : 'GET';
+  if (request.method !== method) {
+    headers.set('Allow', method);
     return fail(405, 'method_not_allowed');
   }
-  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.DB) return fail(503, 'google_sign_in_not_configured');
+  if (isPost && request.headers.get('Origin') !== url.origin) return fail(403, 'invalid_origin');
+
+  const configured = Boolean(env.GOOGLE_CLIENT_ID && env.DB);
+  if (path === configPath) return reply({ sign_in_ready: configured });
+  if (path === mePath) {
+    try {
+      const account = await readGoogleSession(request, env);
+      if (!account) return reply({ signedIn: false });
+      const plan = env.BILLING_CONFIG ? (await getRemixAccess(env.DB, account.google_sub)).plan : 'free';
+      return reply({ signedIn: true, user: { email: account.email, name: account.name }, plan, subscription: plan !== 'free' });
+    } catch { return fail(503, 'account_unavailable'); }
+  }
+  if (path === logoutPath) {
+    const token = readCookie(request, sessionCookie);
+    try {
+      if (token && /^[\w-]{43}$/.test(token)) {
+        if (!env.DB) return fail(503, 'account_unavailable');
+        await env.DB.prepare('DELETE FROM google_sessions WHERE token_hash = ?').bind(await digest(token)).run();
+      }
+    } catch { return fail(503, 'account_unavailable'); }
+    headers.append('Set-Cookie', cookie(sessionCookie, '', 0));
+    return reply({ signedIn: false });
+  }
+  if (!configured) return fail(503, 'google_sign_in_not_configured');
+
+  if (path === challengePath) {
+    const nonce = randomToken();
+    headers.append('Set-Cookie', cookie(fedcmCookie, nonce, 600));
+    return reply({ clientId: env.GOOGLE_CLIENT_ID, nonce });
+  }
+  if (path === credentialPath) {
+    const nonce = readCookie(request, fedcmCookie);
+    if (!nonce || !/^[\w-]{43}$/.test(nonce)) return fail(400, 'invalid_google_challenge');
+    if (request.headers.get('Content-Type')?.split(';')[0].trim() !== 'application/json') return fail(415, 'unsupported_content_type');
+    let identity;
+    try {
+      const credential = await readCredential(request);
+      if (!credential) return fail(400, 'missing_google_credential');
+      identity = await verifyIdentity(credential, nonce, env.GOOGLE_CLIENT_ID);
+    } catch { return fail(400, 'google_identity_verification_failed'); }
+    try {
+      await createSession(env, identity, headers, nonce);
+    } catch { return fail(409, 'google_session_unavailable'); }
+    headers.append('Set-Cookie', cookie(fedcmCookie, '', 0));
+    return reply({ signedIn: true });
+  }
+
+  if (!env.GOOGLE_CLIENT_SECRET) return fail(503, 'google_redirect_not_configured');
   const redirectUri = new URL(callbackPath, url.origin).href;
   if (url.pathname === startPath) {
     const state = randomToken();
@@ -82,38 +205,13 @@ export async function handleGoogleAuth(request, env, url) {
     });
     if (!response.ok) return fail(response.status >= 500 ? 502 : 400, 'google_code_exchange_failed');
     const { id_token: idToken } = await response.json();
-    const { payload } = await jwtVerify(idToken, googleKeys, {
-      issuer: ['https://accounts.google.com', 'accounts.google.com'],
-      audience: env.GOOGLE_CLIENT_ID,
-      algorithms: ['RS256'],
-      requiredClaims: ['sub', 'iat', 'exp', 'nonce'],
-      maxTokenAge: '10 minutes',
-      clockTolerance: 5,
-    });
-    if (payload.nonce !== nonce || !payload.sub || payload.email_verified !== true ||
-        typeof payload.email !== 'string' || !payload.email ||
-        ((Array.isArray(payload.aud) && payload.aud.length > 1) || payload.azp !== undefined) && payload.azp !== env.GOOGLE_CLIENT_ID) {
-      return fail(400, 'invalid_google_identity');
-    }
-    identity = payload;
+    identity = await verifyIdentity(idToken, nonce, env.GOOGLE_CLIENT_ID);
   } catch {
     return fail(400, 'google_identity_verification_failed');
   }
-
-  const token = randomToken();
-  const now = Math.floor(Date.now() / 1000);
   try {
-    await env.DB.batch([
-      env.DB.prepare('DELETE FROM google_sessions WHERE expires_at <= ?').bind(now),
-      env.DB.prepare('INSERT INTO google_users (google_sub, email, name, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(google_sub) DO UPDATE SET email = excluded.email, name = excluded.name')
-        .bind(identity.sub, identity.email, typeof identity.name === 'string' ? identity.name : '', new Date().toISOString()),
-      env.DB.prepare('INSERT INTO google_sessions (token_hash, google_sub, expires_at) VALUES (?, ?, ?)')
-        .bind(await digest(token), identity.sub, now + sessionLifetime),
-    ]);
-  } catch {
-    return fail(503, 'google_session_unavailable');
-  }
-  headers.append('Set-Cookie', cookie(sessionCookie, token, sessionLifetime));
+    await createSession(env, identity, headers);
+  } catch { return fail(503, 'google_session_unavailable'); }
   headers.set('Location', '/');
   return new Response(null, { status: 303, headers });
 }
