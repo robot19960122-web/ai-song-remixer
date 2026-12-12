@@ -7,13 +7,11 @@ const homeRoute = findRoute("/") ?? siteConfig.routes[0];
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await loadPageContent(homeRoute.contentKey, homeRoute);
-  const preview = isPreviewDeployment();
   return {
     // The same chain PageRenderer uses for pageTitle/pageDescription.
     title: content.title || homeRoute.title || content.h1,
     description: (content.description || homeRoute.description || content.heroText || content.h1).slice(0, 300),
-    verification: preview ? undefined : { yandex: "7714bf053785afff" },
-    robots: preview
+    robots: isPreviewDeployment()
       ? { index: false, follow: false }
       : { index: homeRoute.index, follow: true },
   };

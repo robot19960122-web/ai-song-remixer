@@ -76,21 +76,11 @@ export function referrerPolicyFor(requestUrl) {
 //   HSTS only works after a first https visit, and http answered 200, so
 //   every page also existed at a second, insecure URL. Local hosts
 //   (wrangler dev, the local stack) keep http.
-const legacyProductionHost = "shipsite-site-prj-70a3e1b3-976-ai-song-remixer.robot19960122.workers.dev";
-
-export function httpsRedirectFor(requestUrl, productionOrigin) {
+export function httpsRedirectFor(requestUrl) {
   let url;
   try { url = new URL(requestUrl); } catch { return null; }
-  const host = url.hostname.toLowerCase();
-  if (productionOrigin) {
-    const canonical = new URL(productionOrigin);
-    if (host === `www.${canonical.hostname}` || (host === legacyProductionHost && host !== canonical.hostname)) {
-      url.protocol = canonical.protocol;
-      url.host = canonical.host;
-      return url.toString();
-    }
-  }
   if (url.protocol !== "http:") return null;
+  const host = url.hostname.toLowerCase();
   if (host === "localhost" || host.endsWith(".localhost") || /^[\d.]+$/.test(host) || host.startsWith("[")) return null;
   url.protocol = "https:";
   return url.toString();
@@ -103,7 +93,9 @@ export function httpsRedirectStatus(method) {
   return method === "GET" || method === "HEAD" ? 301 : 308;
 }
 
-// Treat HTML asset aliases as permanent without changing the request method.
+// - The asset layer's trailing-slash redirect (/pricing -> /pricing/) is a
+//   307, which says "temporary"; the slash URL is the canonical one for
+//   good, so the redirect says so (308 keeps the method like 307 does).
 export function permanentRedirectStatus(status) {
   return status === 307 ? 308 : status;
 }
@@ -154,29 +146,19 @@ async function receiveContact(request, env) {
     if (!limit.meta.changes) return reply(429);
     const id = `msg_${crypto.randomUUID().replaceAll('-', '').slice(0, 16)}`;
     await env.DB.prepare('INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)')
-      .bind(id, '/contact', JSON.stringify({ name: '', email, message }), new Date().toISOString()).run();
+      .bind(id, '/contact/', JSON.stringify({ name: '', email, message }), new Date().toISOString()).run();
     return reply(201, true);
   } catch { return reply(503); }
 }
 
-import { handleRemixHistory } from './backend/remix-history.mjs';
-import { handleBilling, isBillingPath } from './backend/stripe-billing.mjs';
 import { handleGoogleAuth, isGoogleAuthPath } from './backend/google-auth.mjs';
 
 export default {
   async fetch(request, env) {
-    const productionOrigin = env.SHIPSITE_ENVIRONMENT === "production" ? env.NEXT_PUBLIC_SITE_URL : undefined;
+    const secureUrl = httpsRedirectFor(request.url);
+    if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const url = new URL(request.url);
-    const destination = new URL(httpsRedirectFor(request.url, productionOrigin) ?? url);
-    if (/^\/(pricing|about|contact|terms|privacy|account)\/+$/u.test(destination.pathname)) {
-      destination.pathname = destination.pathname.replace(/\/+$/, '');
-    }
-    if (url.href !== destination.href) return new Response(null, {
-      status: httpsRedirectStatus(request.method), headers: { Location: destination.href, "Cache-Control": "public, max-age=3600" },
-    });
     if (isGoogleAuthPath(url.pathname)) return handleGoogleAuth(request, env, url);
-    if (url.pathname === '/api/remixes') return handleRemixHistory(request, env, url);
-    if (isBillingPath(url.pathname)) return handleBilling(request, env, url);
     if (url.pathname === '/api/_site/contact') return receiveContact(request, env);
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
@@ -191,20 +173,13 @@ export default {
     // names an honest type and the 404 stays diagnosable as a 404.
     if (!headers.has("Content-Type")) headers.set("Content-Type", "text/plain; charset=utf-8");
     const preview = env.SHIPSITE_ENVIRONMENT === "preview";
-    headers.set("Content-Security-Policy", `base-uri 'self'; object-src 'none'; frame-src 'self' https://www.youtube-nocookie.com https://accounts.google.com/gsi/; frame-ancestors ${preview ? "https://shipsite.ai https://www.shipsite.ai" : "'none'"}; form-action 'self' https://accounts.google.com https://connect.stripe.com https://billing.stripe.com`);
+    headers.set("Content-Security-Policy", `base-uri 'self'; object-src 'none'; frame-src 'self' https://www.youtube-nocookie.com; frame-ancestors ${preview ? "https://shipsite.ai https://www.shipsite.ai" : "'none'"}; form-action 'self' https://accounts.google.com https://connect.stripe.com`);
     headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
     headers.set("X-Content-Type-Options", "nosniff");
-    if (!preview) {
-      headers.set("X-Frame-Options", "DENY");
-      headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
-    }
+    if (!preview) headers.set("X-Frame-Options", "DENY");
     else headers.delete("X-Frame-Options");
     headers.set("Referrer-Policy", referrerPolicyFor(request.url));
     headers.set("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
-    if (url.pathname === '/account') {
-      headers.set("X-Robots-Tag", "noindex, nofollow");
-      headers.set("Cache-Control", "no-store");
-    }
     if (env.CF_VERSION_METADATA?.id) headers.set("X-Shipsite-Worker-Version", env.CF_VERSION_METADATA.id);
     const enforceScriptSrc = String(env.CSP_SCRIPT_SRC ?? "").toLowerCase() === "enforce";
     if (enforceScriptSrc && (headers.get("Content-Type") ?? "").toLowerCase().includes("text/html")) {
