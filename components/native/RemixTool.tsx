@@ -1,104 +1,410 @@
 'use client';
-import {useEffect, useRef, useState} from 'react';
-import {decodeSong, renderSong, encodeSongMp3, type Direction} from '@/lib/remix-engine';
-import type {UiStrings} from '@/lib/ui-strings';
-import {RemixPlayer} from './RemixPlayer';
 
-type Track = {url: string; duration: number; peaks: number[]};
+import {useEffect, useRef, useState} from 'react';
+import {decodeSong, encodeSongMp3, renderSong, type RemixSettings} from '@/lib/remix-engine';
+import {accountNow, useAccount} from '@/components/AccountArea';
+import type {UiStrings} from '@/lib/ui-strings';
+import {RemixPaidTools} from './RemixPaidTools';
+import {RemixIcon} from './RemixIcon';
+import {formatDuration, RemixPlayer, type RemixTransport, type Track, type Version} from './RemixPlayer';
+
+import {RemixClipControls} from './RemixClipControls';
+import {RemixBatchExport} from './RemixBatchExport';
+import {RemixVersions} from './RemixVersions';
+import {freeVersions, paidPlans} from '@/lib/remix-plans.mjs';
+import {exportVersionName, type RemixDrafts, type Variant, versionSlots} from '@/lib/remix-versions';
+import type {Clip} from '@/lib/remix-clip';
+import {elapsedMs, trackRemix} from '@/lib/remix-metrics';
+
+const classic: RemixSettings = {direction: 'punch', tempo: 100, strength: 50, volume: 100};
+const initialDrafts = (): RemixDrafts => ({a: {settings: classic}, b: {settings: classic}});
+const styles = {
+  'slowed-reverb': {direction: 'warm', tempo: 82, strength: 36, volume: 100, style: 'slowed-reverb', reverb: 62},
+  nightcore: {direction: 'clear', tempo: 127, strength: 48, volume: 100, style: 'nightcore', reverb: 0},
+} satisfies Record<string, RemixSettings>;
+
+type ImportMetrics = {
+  source: 'file' | 'sample'; start: number; preview?: number; chosen?: boolean; previewExported?: boolean;
+  selected?: boolean; looped?: boolean; compared?: boolean;
+};
+type Scope = 'full' | 'clip';
+
+function presetName(settings: RemixSettings) {
+  return settings.style && settings.style !== 'classic' ? settings.style : settings.direction;
+}
+
+function makeTrack(blob: Blob, buffer: AudioBuffer, urls: Set<string>): Track {
+  const url = URL.createObjectURL(blob);
+  urls.add(url);
+  const samples = buffer.getChannelData(0);
+  const bins = 144;
+  const peaks = Array.from({length: bins}, (_, index) => {
+    let peak = 0;
+    for (let sample = Math.floor(index * samples.length / bins); sample < Math.floor((index + 1) * samples.length / bins); sample++) {
+      peak = Math.max(peak, Math.abs(samples[sample]));
+    }
+    return Math.max(1, Math.round(peak * 30));
+  });
+  return {url, duration: buffer.duration, peaks};
+}
 
 export function RemixTool({strings: t}: {strings: UiStrings}) {
+  const account = useAccount();
+  const plan = account.status === 'signed-in' && (account.plan === 'plus' || account.plan === 'studio')
+    ? paidPlans[account.plan] : undefined;
+  const versionLimit = plan?.versions ?? freeVersions;
+  const showUpgrade = !plan;
   const picker = useRef<HTMLInputElement>(null);
+  const tool = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const busy = useRef(false);
+  const operation = useRef(0);
   const urls = useRef(new Set<string>());
-  const [file, setFile] = useState<File>();
-  const [source, setSource] = useState<Track>();
-  const [result, setResult] = useState<Track>();
-  const [preset, setPreset] = useState<Direction>('punch');
-  const [tempo, setTempo] = useState('100');
-  const [dynamics, setDynamics] = useState('50');
+  const [recording, setRecording] = useState<{file: File; buffer: AudioBuffer; track: Track}>();
+  const [monitor, setVersion] = useState<Version>('a');
+  const [editing, setVariant] = useState<Variant>('a');
+  const [drafts, setDrafts] = useState<RemixDrafts>(initialDrafts);
+  const allowedSlots = versionSlots.slice(0, versionLimit);
+  const enabled = allowedSlots.filter((slot, index) => index < freeVersions || drafts[slot]);
+  const variant = enabled.includes(editing) ? editing : 'a';
+  const version = monitor === 'original' || enabled.includes(monitor) ? monitor : 'a';
+  const settings = (drafts[variant] ?? drafts.a)?.settings ?? classic;
+  const [clip, setClip] = useState<Clip>();
+  const [scope, setScope] = useState<Scope>('full');
+  const [selecting, setSelecting] = useState(false);
+  const [adjustOpen, setAdjustOpen] = useState(true);
+  const [loop, setLoop] = useState(false);
+  const transport = useRef<RemixTransport>(null);
+  const [wavBusy, setWavBusy] = useState(false);
+  const metrics = useRef<ImportMetrics | undefined>(undefined);
+  const renderCache = useRef<{key: string; render: Promise<AudioBuffer>} | null>(null);
   const [drag, setDrag] = useState(false);
   const [stage, setStage] = useState<{label: string; percent: number}>();
-  const [fileError, setFileError] = useState('');
-  const [renderError, setRenderError] = useState('');
+  const [error, setError] = useState('');
+  const [exported, setExported] = useState(false);
+
   useEffect(() => {
     const allocated = urls.current;
-    return () => { allocated.forEach(url => URL.revokeObjectURL(url)); allocated.clear(); };
+    return () => {
+      operation.current++;
+      allocated.forEach(url => URL.revokeObjectURL(url));
+      allocated.clear();
+    };
   }, []);
+  useEffect(() => { if (recording) heading.current?.focus({preventScroll: true}); }, [recording]);
 
-  function release(audio?: Track) {
-    if (audio) {URL.revokeObjectURL(audio.url); urls.current.delete(audio.url);}
+  function release(track?: Track) {
+    if (!track) return;
+    URL.revokeObjectURL(track.url);
+    urls.current.delete(track.url);
   }
-  function makeTrack(blob: Blob, buffer: AudioBuffer): Track {
-    const url = URL.createObjectURL(blob);
-    urls.current.add(url);
-    const samples = buffer.getChannelData(0);
-    const peaks = Array.from({length: 96}, (_, i) => {
-      let peak = 0;
-      for (let j = Math.floor(i * samples.length / 96); j < Math.floor((i + 1) * samples.length / 96); j++) peak = Math.max(peak, Math.abs(samples[j]));
-      return Math.max(1, Math.round(peak * 30));
-    });
-    return {url, duration: buffer.duration, peaks};
-  }
-  function choose(next?: File) {
-    if (!next || busy.current) return;
-    if (!/\.(mp3|wav)$/i.test(next.name)) {setFileError(t.unsupportedSong); return;}
-    release(source); release(result);
-    setSource(undefined); setResult(undefined);
-    setFileError(''); setRenderError(''); setFile(next);
-  }
-  async function prepare() {
-    if (busy.current) return;
-    if (!file) {picker.current?.click(); return;}
+  async function choose(file?: File, source: ImportMetrics['source'] = 'file') {
+    if (!file || busy.current) return;
+    if (!/\.(mp3|wav)$/i.test(file.name)) { setError(t.unsupportedSong); return; }
     busy.current = true;
-    release(result); setResult(undefined);
-    setFileError(''); setRenderError('');
+    const id = ++operation.current;
+    const start = performance.now();
+    setError('');
     setStage({label: t.readingSong, percent: 4});
-    let decoded = false;
     try {
-      const audio = await decodeSong(await file.arrayBuffer());
-      if (!audio.length) throw new Error();
-      decoded = true;
-      if (!source) setSource(makeTrack(file, audio));
-      const rendering = (f: number) => setStage({label: t.renderingSong, percent: Math.round(12 + 48 * f)});
-      rendering(0);
-      const remix = await renderSong(audio, {direction: preset, tempo: Number(tempo), strength: Number(dynamics)}, rendering);
-      const encoding = (f: number) => setStage({label: t.encodingSong, percent: Math.round(60 + 40 * f)});
-      encoding(0);
-      const mp3 = await encodeSongMp3(remix, encoding);
-      setResult(makeTrack(mp3, remix));
+      const buffer = await decodeSong(await file.arrayBuffer());
+      if (id !== operation.current) return;
+      if (!buffer.length) throw new Error('Empty audio');
+      renderCache.current = null;
+      setExported(false);
+      setVersion('a');
+      setVariant('a');
+      setDrafts(initialDrafts());
+      setClip(undefined);
+      setAdjustOpen(!window.matchMedia('(max-width: 540px) and (max-height: 610px)').matches);
+      setScope('full');
+      setLoop(false);
+      setSelecting(false);
+      release(recording?.track);
+      setRecording({file, buffer, track: makeTrack(file, buffer, urls.current)});
+      metrics.current = {source, start};
+      trackRemix('remix_import', {remix_source: source});
     } catch {
-      if (decoded) setRenderError(t.failedRemix);
-      else {setFileError(t.unreadableSong); setFile(undefined);}
+      if (id === operation.current) setError(t.unreadableSong);
     } finally {
-      busy.current = false;
-      setStage(undefined);
+      if (id === operation.current) { busy.current = false; setStage(undefined); }
+    }
+  }
+  function listen(next: Version) {
+    if (next !== 'original') {
+      if (!enabled.includes(next)) return;
+      const attempt = metrics.current;
+      if (next !== variant && attempt && !attempt.compared) {
+        attempt.compared = true;
+        trackRemix('remix_compare_switch', {remix_source: attempt.source, remix_variant: next});
+      }
+      setVariant(next);
+    }
+    setVersion(next);
+  }
+
+  function updateSettings(next: RemixSettings, reportPreset = false) {
+    setDrafts(current => ({...current, [variant]: {...current[variant], settings: next}}));
+    setVersion(variant);
+    const attempt = metrics.current;
+    if (reportPreset && attempt) trackRemix('remix_preset_applied', {
+      remix_source: attempt.source, remix_variant: variant, remix_preset: presetName(next),
+    });
+  }
+
+  function addVersion() {
+    const slot = allowedSlots[enabled.length];
+    if (!slot || busy.current) return;
+    setDrafts(current => ({...current, [slot]: {settings}}));
+    setVariant(slot);
+    setVersion(slot);
+    requestAnimationFrame(() => tool.current?.querySelector<HTMLButtonElement>(`[data-version="${slot}"]`)?.focus());
+    const attempt = metrics.current;
+    if (attempt) trackRemix('remix_version_added', {remix_source: attempt.source, remix_variant: slot});
+  }
+
+  function renameVersion(name: string) {
+    if (!plan || busy.current) return;
+    setDrafts(current => ({...current, [variant]: {settings, name: name || undefined}}));
+  }
+
+  function previewStarted() {
+    const attempt = metrics.current;
+    if (!attempt || attempt.preview !== undefined) return;
+    attempt.preview = performance.now();
+    trackRemix('remix_first_preview', {remix_source: attempt.source, remix_variant: variant, value: elapsedMs(attempt.start)});
+  }
+
+  function selectRange(start: number, end: number) {
+    setClip(current => ({fadeIn: 0, fadeOut: 0, ...current, start, end}));
+    const attempt = metrics.current;
+    if (attempt && !attempt.selected) {
+      attempt.selected = true;
+      trackRemix('remix_clip_selected', {remix_source: attempt.source});
     }
   }
 
-  return <section className="remix-tool" id="song-remix" data-tool="song-remix" data-tool-id="song-remix" data-capability="song-remix" data-operation="song-remix">
-    <form onSubmit={e => {e.preventDefault(); void prepare();}}>
-      <div className={`drop-zone${drag ? ' drag-over' : ''}`} onDragOver={e => {e.preventDefault(); if (!busy.current) setDrag(true);}} onDragLeave={() => setDrag(false)} onDrop={e => {e.preventDefault(); setDrag(false); choose(e.dataTransfer.files[0]);}}>
-        <input ref={picker} hidden type="file" name="source" data-tool-input="source" aria-label={t.chooseFile} accept=".mp3,.wav,audio/mpeg,audio/wav" disabled={!!stage} onChange={e => {choose(e.currentTarget.files?.[0]); e.currentTarget.value = '';}} />
-        <button type="button" className="pick" disabled={!!stage} onClick={() => picker.current?.click()}>{t.chooseFile}</button>
-        <span>{file?.name ?? t.dropSong}</span>
-        {fileError && <p role="alert">{fileError}</p>}
+  function toggleLoop() {
+    if (!loop) transport.current?.repeatClip();
+    setLoop(!loop);
+    const attempt = metrics.current;
+    if (!loop && attempt && !attempt.looped) {
+      attempt.looped = true;
+      trackRemix('remix_loop_enabled', {remix_source: attempt.source});
+    }
+  }
+
+  function beginExport(format: 'mp3' | 'wav') {
+    const attempt = metrics.current;
+    const parameters = attempt && {
+      remix_source: attempt.source, remix_variant: variant, remix_preset: presetName(settings),
+      export_scope: scope, export_format: format,
+    };
+    if (parameters) trackRemix('remix_export_started', parameters);
+    return (success: boolean) => {
+      if (!attempt || !parameters) return;
+      trackRemix(success ? 'remix_export_success' : 'remix_export_failed', parameters);
+      if (!success) return;
+      if (!attempt.chosen) {
+        attempt.chosen = true;
+        trackRemix('remix_version_chosen', {...parameters, value: elapsedMs(attempt.start)});
+      }
+      if (attempt.preview !== undefined && !attempt.previewExported) {
+        attempt.previewExported = true;
+        trackRemix('remix_preview_to_export', {...parameters, value: elapsedMs(attempt.preview)});
+      }
+    };
+  }
+
+  const exportClip = scope === 'clip' ? clip : undefined;
+  const sourceName = recording?.file.name.replace(/\.[^.]+$/, '') ?? '';
+  const exportName = `${exportVersionName(sourceName, variant, plan ? drafts[variant] : undefined)}${exportClip ? '-clip' : ''}`;
+
+  function getMix(progress: (fraction: number) => void = () => undefined) {
+    if (!recording) throw new Error('Select a recording before exporting');
+    const key = JSON.stringify([recording.track.url, settings, exportClip]);
+    if (renderCache.current?.key === key) return renderCache.current.render;
+    const render = renderSong(recording.buffer, settings, progress, exportClip).catch(error => {
+      if (renderCache.current?.render === render) renderCache.current = null;
+      throw error;
+    });
+    renderCache.current = {key, render};
+    return render;
+  }
+
+  async function downloadMp3() {
+    if (!recording || busy.current) return;
+    busy.current = true;
+    const id = ++operation.current;
+    setExported(false);
+    const complete = beginExport('mp3');
+    const user = accountNow();
+    const activityId = user.status === 'signed-in' ? crypto.randomUUID() : null;
+    function logActivity(state: 'prepared' | 'failed') {
+      const current = accountNow();
+      if (!activityId || user.status !== 'signed-in' || current.status !== 'signed-in' || current.user.email !== user.user.email) return;
+      void fetch('/api/remixes', {
+        method: 'POST', keepalive: true,
+        headers: {'X-Remix-Operation': activityId, 'X-Remix-State': state},
+      }).catch(() => undefined);
+    }
+    setError('');
+    function report(label: string, percent: number) {
+      if (id === operation.current) setStage({label, percent});
+    }
+    try {
+      report(t.renderingSong, 12);
+      const mix = await getMix(fraction => report(t.renderingSong, 12 + 48 * fraction));
+      if (id !== operation.current) return;
+      report(t.encodingSong, 60);
+      const mp3 = await encodeSongMp3(mix, fraction => report(t.encodingSong, 60 + 40 * fraction));
+      if (id === operation.current) {
+        const url = URL.createObjectURL(mp3);
+        urls.current.add(url);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = exportName + '.mp3';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => { URL.revokeObjectURL(url); urls.current.delete(url); }, 30000);
+        setExported(true);
+        logActivity('prepared');
+        complete(true);
+      }
+    } catch {
+      if (id === operation.current) {
+        setError(t.failedRemix);
+        logActivity('failed');
+        complete(false);
+      }
+    } finally {
+      if (id === operation.current) { busy.current = false; setStage(undefined); }
+    }
+  }
+
+  return <section ref={tool} className={`remix-tool${drag ? ' is-dragging' : ''}`} id="song-remix" data-tool="song-remix" data-tool-id="song-remix" data-capability="song-remix" data-operation="song-remix"
+    onDragOver={event => { event.preventDefault(); if (!busy.current) setDrag(true); }}
+    onDragLeave={event => { if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDrag(false); }}
+    onDrop={event => { event.preventDefault(); setDrag(false); void choose(event.dataTransfer.files[0]); }}>
+    <input ref={picker} hidden type="file" name="source" data-tool-input="source" aria-label={t.chooseFile} accept=".mp3,.wav,audio/mpeg,audio/wav" disabled={!!stage || wavBusy}
+      onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void choose(file); }} />
+    {!recording ? <div className="remix-empty">
+      <div className="remix-drop">
+        <span className="remix-emblem"><RemixIcon name="file-audio" /></span>
+        <h2>{t.addSong}</h2>
+        <p>{t.dropSong}</p>
+        <button type="button" data-primary disabled={!!stage || wavBusy} onClick={() => picker.current?.click()}><RemixIcon name="folder-open" />{t.chooseFile}</button>
       </div>
-      <div className="remix-settings">
-        <label>{t.preset}<select name="preset" data-tool-input="preset" disabled={!!stage} value={preset} onChange={e => setPreset(e.target.value as Direction)}><option value="punch">{t.punch}</option><option value="warm">{t.warm}</option><option value="clear">{t.clear}</option></select></label>
-        <label>{t.tempo} (%)<input name="tempo" data-tool-input="tempo" type="number" required min="50" max="200" disabled={!!stage} value={tempo} onChange={e => setTempo(e.target.value)} /></label>
-        <label>{t.dynamics} (%)<input name="dynamics" data-tool-input="dynamics" type="number" required min="0" max="100" disabled={!!stage} value={dynamics} onChange={e => setDynamics(e.target.value)} /></label>
+      <div className="remix-foot">
+        <p><RemixIcon name="shield-check" />{t.exportHint}</p>
+        <div className="remix-foot-actions">
+          <button type="button" className="remix-quiet" disabled={!!stage || wavBusy} onClick={async () => {
+            try { const {createRemixSample} = await import('@/lib/remix-sample'); void choose(createRemixSample(), 'sample'); }
+            catch { setError(t.unreadableSong); }
+          }}><RemixIcon name="play-circle" />{t.trySample}</button>
+          {showUpgrade && <a className="remix-plan-link" href="#plans">{t.paidTools}<span aria-hidden="true">↓</span></a>}
+        </div>
       </div>
-      <button type="submit" formNoValidate={!file} data-primary data-tool-primary aria-busy={!!stage} aria-disabled={!file || !!stage}>{stage?.label ?? (file ? t.prepareRemix : t.addSong)}</button>
-      {stage && <progress aria-label={stage.label} max={100} value={stage.percent} />}
-      {renderError && <p role="alert">{renderError}</p>}
-      <p className="remix-hint">{t.exportHint}</p>
-    </form>
-    {source && <div data-tool-output data-state={result ? 'success' : stage ? 'working' : 'error'} className="remix-output">
-      <div className="waveforms">{([['original', source], ['remix', result]] as const).map(([kind, item]) => item && <div className="remix-track" key={item.url}>
-        <svg aria-hidden="true" viewBox="0 0 288 64" preserveAspectRatio="none">{item.peaks.map((p, i) => <rect key={i} x={i * 3} width="2" y={32 - p} height={p * 2} fill="currentColor" />)}</svg>
-        <RemixPlayer kind={kind} src={item.url} duration={item.duration} strings={t} />
-      </div>)}</div>
-      {result && <a className="remix-download" href={result.url} download={`${file?.name.replace(/\.[^.]+$/, '') ?? 'song'}-remix.mp3`}>{t.downloadMp3}</a>}
-    </div>}
+    </div> : <>
+      <div className="remix-file">
+        <span className="remix-emblem"><RemixIcon name="file-audio" /></span>
+        <div><h2 ref={heading} tabIndex={-1} data-clarity-mask="true">{recording.file.name}</h2>
+          <p>{recording.file.name.split('.').at(-1)?.toUpperCase()} · {formatDuration(recording.track.duration)}</p></div>
+        <button type="button" className="remix-quiet" disabled={!!stage || wavBusy} onClick={() => picker.current?.click()}><RemixIcon name="arrows-clockwise" />{t.changeFile}</button>
+      </div>
+      <div data-tool-output data-state={stage ? 'working' : exported ? 'success' : 'ready'}>
+        <RemixPlayer ref={transport} key={recording.track.url} source={recording.track} settings={settings} version={version} enabled={enabled} drafts={plan ? drafts : {}} onVersionChange={listen}
+          onPreview={previewStarted} clip={clip} loop={loop} selecting={selecting} onRange={selectRange} strings={t} />
+      </div>
+      {plan && <RemixVersions key={`${recording.track.url}:${variant}`} drafts={drafts} variant={variant} enabled={enabled} limit={versionLimit}
+        onAdd={addVersion} onRename={renameVersion} disabled={!!stage || wavBusy} />}
+      <p className="remix-live-hint">Play to hear edits live. Switch versions to compare at the same point.</p>
+      <fieldset disabled={!!stage || wavBusy}>
+        <legend><RemixIcon name="sliders-horizontal" />{t.preset}<small>Editing {variant.toUpperCase()}</small></legend>
+        <div className="remix-presets">
+          {([['punch', 'lightning'], ['warm', 'fire'], ['clear', 'sparkle'], ['slowed-reverb', 'waveform'], ['nightcore', 'lightning']] as const).map(([preset, icon]) =>
+            <label key={preset}><input type="radio" name="preset" value={preset} checked={presetName(settings) === preset}
+              onChange={() => updateSettings(preset in styles ? styles[preset as keyof typeof styles]
+                : {...settings, direction: preset as RemixSettings['direction'], style: 'classic', reverb: 0}, true)} />
+              <RemixIcon name={icon} />{preset === 'slowed-reverb' ? 'Slowed + Reverb' : preset === 'nightcore' ? 'Nightcore' : t[preset]}</label>)}
+        </div>
+      </fieldset>
+      <div className="remix-edit-panels">
+        <details className="remix-adjust" open={adjustOpen} onToggle={event => setAdjustOpen(event.currentTarget.open)}>
+          <summary>{t.adjustRemix}</summary>
+          <div className="remix-adjust-fields">
+            {([
+              ['tempo', t.tempo, 50, 200, settings.tempo],
+              ['dynamics', t.dynamics, 0, 100, settings.strength],
+              ['volume', t.volume, 0, 150, settings.volume],
+              ['reverb', 'Reverb', 0, 100, settings.reverb ?? 0],
+            ] as const).map(([key, label, min, max, value]) =>
+              <label key={key}>{label} (%) <output>{value}%</output>
+                <input type="range" disabled={!!stage || wavBusy} data-tool-input={key} min={min} max={max} value={value}
+                  onChange={event => updateSettings({...settings, [key === 'dynamics' ? 'strength' : key]: event.currentTarget.valueAsNumber})} />
+              </label>)}
+          </div>
+        </details>
+        <RemixClipControls key={recording.track.url} clip={clip} duration={recording.track.duration} loop={loop} onRange={selectRange}
+          onFade={(edge, seconds) => setClip(current => current && {...current, [edge]: seconds})}
+          onPlay={() => {
+            setLoop(false);
+            transport.current?.playClip();
+            const attempt = metrics.current;
+            if (attempt) trackRemix('remix_clip_play_once', {remix_source: attempt.source, remix_variant: variant});
+          }}
+          onLoop={toggleLoop} onToggle={setSelecting}
+          onClear={() => { setClip(undefined); setLoop(false); setScope('full'); }} />
+      </div>
+      <div className="remix-export-actions">
+        <div className="remix-free-export">
+          {clip && <div className="remix-export-scope" role="group" aria-label="Download range">
+            <button type="button" aria-pressed={scope === 'full'} onClick={() => setScope('full')}>Full song</button>
+            <button type="button" aria-pressed={scope === 'clip'} onClick={() => setScope('clip')}>Selected clip</button>
+          </div>}
+          <button type="button" className="remix-download" data-tool-primary disabled={!!stage || wavBusy} onClick={() => { void downloadMp3(); }}>
+            <RemixIcon name="download-simple" />{t.downloadMp3}
+          </button>
+          <p className="remix-free-note">{t.freeExportNote}</p>
+          {exported && <p className="remix-export-status" role="status">{t.downloadStarted}</p>}
+        </div>
+        {showUpgrade && <aside className="remix-upgrade" aria-label={t.paidTools}>
+          <span className="remix-upgrade-icon"><RemixIcon name="waveform" /></span>
+          <div><strong>{t.paidTools}</strong><p>{t.paidToolsNote}</p></div>
+          <a className="remix-plan-link" href="#plans">{t.comparePaidPlans}<span aria-hidden="true">↓</span></a>
+        </aside>}
+      </div>
+      {plan?.batch && <RemixBatchExport key={`${recording.track.url}:${account.status === 'signed-in' ? account.user.email : ''}`}
+        enabled={enabled} drafts={drafts} buffer={recording.buffer} filename={sourceName} clip={exportClip} disabled={!!stage || wavBusy}
+        begin={(format, count) => {
+          if (busy.current) return;
+          busy.current = true;
+          setWavBusy(true);
+          const attempt = metrics.current;
+          const parameters = attempt && {remix_source: attempt.source, export_format: format, export_scope: scope, value: count};
+          if (parameters) trackRemix('remix_batch_export_started', parameters);
+          return success => {
+            busy.current = false;
+            setWavBusy(false);
+            if (parameters) trackRemix(success ? 'remix_batch_export_success' : 'remix_batch_export_failed', parameters);
+          };
+        }} />}
+      <RemixPaidTools render={getMix} filename={exportName} disabled={!!stage || wavBusy}
+        onExport={() => {
+          busy.current = true;
+          setWavBusy(true);
+          const complete = beginExport('wav');
+          return success => {
+            busy.current = false;
+            setWavBusy(false);
+            complete(success);
+          };
+        }}
+        settings={{...settings, dynamics: settings.strength}}
+        onPreset={value => updateSettings({...value, strength: value.dynamics}, true)} />
+    </>}
+    {stage && <div className="remix-progress"><p role="status">{stage.label}</p><progress aria-label={stage.label} max={100} value={stage.percent} /></div>}
+    {error && <p className="remix-error" role="alert">{error}</p>}
   </section>;
 }
