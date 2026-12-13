@@ -24,10 +24,12 @@
 // that built it (owner rule 2026-11-12); its runtime is its own
 // /__shipsite/runtime.js.
 export const SANCTIONED_SCRIPT_URL_PREFIXES = Object.freeze([
+  "https://accounts.google.com/gsi/client",
   "https://www.googletagmanager.com/gtag/js",
   // Google Tag Manager's container loader (the owner's analyticsTags.gtm).
   "https://www.googletagmanager.com/gtm.js",
   "https://www.clarity.ms/tag/",
+  "https://analytics.ahrefs.com/analytics.js",
   "https://plausible.io/js/script.js",
   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
 ]);
