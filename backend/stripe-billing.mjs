@@ -6,7 +6,7 @@ import {checkoutChoices as choices, paidPlans, freeVersions} from '../lib/remix-
 const paidEvents = new Set(['invoice.paid','checkout.session.completed','checkout.session.async_payment_succeeded']);
 const lifecycleEvents = new Set(['customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.payment_failed']);
 const riskEvents = new Set(['charge.refunded','charge.dispute.created','radar.early_fraud_warning.created']);
-const paths = new Set(['/api/pay/config','/api/pay/plan','/api/pay/return','/api/pay/checkout','/api/pay/portal','/api/pay/webhook',
+const paths = new Set(['/api/pay/status','/api/pay/config','/api/pay/plan','/api/pay/return','/api/pay/checkout','/api/pay/portal','/api/pay/webhook',
   '/api/pay/access','/api/pay/wav/reserve','/api/pay/wav/commit','/api/pay/wav/release','/api/pay/preset','/api/pay/preset/delete',
   '/api/pay/wav/batch/reserve','/api/pay/wav/batch/commit','/api/pay/wav/batch/release']);
 const reply = (data,status=200) => Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
@@ -203,6 +203,21 @@ export async function handleBilling(request,env,url) {
   const form=(purchase || manage) && request.method==='POST' && request.headers.get('Content-Type')?.split(';')[0]==='application/x-www-form-urlencoded';
   const browser=returning || confirmation || form;
   try {
+    if (path==='/api/pay/status') {
+      if (request.method!=='GET') return fail(405,'method_not_allowed');
+      const key=env.STRIPE_SECRET_KEY ?? '';
+      const mode=/^(sk|rk)_live_/.test(key) ? 'live' : /^(sk|rk)_test_/.test(key) ? 'test' : null;
+      let products={};
+      if (mode) {
+        try {
+          const config=settings(env);
+          if (config?.products) products=Object.fromEntries(Object.keys(paidPlans)
+            .filter(tier=>/^prod_\w+$|^ai_song_remixer_(plus|studio)$/.test(config.products[tier] ?? ''))
+            .map(tier=>[tier,config.products[tier]]));
+        } catch { /* A malformed catalog does not hide the selected key mode. */ }
+      }
+      return reply({keysBound:mode!==null,mode,project:env.SHIPSITE_PROJECT_ID,products});
+    }
     const config=settings(env);
     const signIn=Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
     const ready=config?.enabled===true && signIn && Boolean(config.intro);
