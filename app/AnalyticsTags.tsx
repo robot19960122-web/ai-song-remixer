@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import { siteConfig } from "../lib/site-config";
 
+import { flushRemixMetrics } from "../lib/remix-metrics";
+
 type Clarity = ((...args: unknown[]) => void) & { q?: IArguments[] };
 type AnalyticsWindow = Window & {
   dataLayer?: (IArguments | { "gtm.start": number; event: "gtm.js" })[];
@@ -12,7 +14,7 @@ type AnalyticsWindow = Window & {
 
 export default function AnalyticsTags() {
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production") return;
+    if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production" || location.pathname === "/account") return;
     const tags = siteConfig.analyticsTags;
     if (!tags) return;
     const analytics = window as AnalyticsWindow;
@@ -37,6 +39,7 @@ export default function AnalyticsTags() {
         analytics.gtag = function () { dataLayer.push(arguments); };
         analytics.gtag("js", new Date());
         analytics.gtag("config", ga4);
+        flushRemixMetrics(analytics.gtag);
       });
     }
     if (clarity) {

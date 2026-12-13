@@ -1,8 +1,8 @@
 {
-  "/images/take-review.png": {
-    "src": "/images/derived/share/take-review.512a73ad.1200x630.jpg",
+  "/brand/logo.svg": {
+    "src": "/images/derived/share/brand/logo.403e0f23.1200x630.png",
     "width": 1200,
     "height": 630,
-    "sha": "512a73ade5b4bef149b809738096b4004ef309a375917cb91ecfebc1620d6351"
+    "sha": "403e0f233d23ad47b0ea4fd05780092973988b56565e49945c4328d4f4f4f40e"
   }
 }

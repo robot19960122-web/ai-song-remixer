@@ -1,6 +1,6 @@
 import { SiteHeader, SiteFooter } from "./site/SiteChrome";
 import type { Route, SiteConfig, SiteLocale } from "../lib/site-config";
-import { absoluteSiteUrl, hreflangAlternates, isPreviewDeployment, localeNav, localeNavGroups, localeNavMore, normalizeRoutePath, ogLocaleFor } from "../lib/site-config";
+import { absoluteSiteUrl, hreflangAlternates, localeNav, localeNavGroups, localeNavMore, normalizeRoutePath, ogLocaleFor } from "../lib/site-config";
 import type { PageContent } from "../lib/content";
 import { recipeStyles } from "./native/recipe-styles";
 import { staticAssetHref } from "../lib/static-assets";
@@ -117,7 +117,7 @@ function synchronizeFaqJsonLd(schema: unknown, entries: PageContent["faq"]) {
   let hasFaq = false;
   const mainEntity = (entries ?? []).map((entry) => ({
     "@type": "Question", name: entry.question,
-    acceptedAnswer: { "@type": "Answer", text: entry.answer },
+    acceptedAnswer: { "@type": "Answer", text: entry.answer.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") },
   }));
   const visit = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(visit);
@@ -140,7 +140,7 @@ function synchronizeFaqJsonLd(schema: unknown, entries: PageContent["faq"]) {
     return node;
   };
   const value = visit(schema);
-  return { value, hasFaq };
+  return { value, hasFaq, mainEntity };
 }
 
 function completeJsonLd(
@@ -260,7 +260,6 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // Locale pages get the primary nav projected into their language; nothing
   // else about the composition contract changes per locale.
   const renderConfig = locale ? { ...config, nav: localeNav(locale), navGroups: localeNavGroups(locale), navMore: localeNavMore(locale) } : config;
-  const preview = isPreviewDeployment();
   const deployedVersionId = process.env.NEXT_PUBLIC_SHIPSITE_VERSION_ID ?? "unversioned";
   // No analytics, ads, sign-in or checkout script, preview notice or skip
   // link is stamped here (owner 2026-11-20): the site's own code adds each
@@ -286,7 +285,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // whose only picture is its logo shares the raster card its prebuild made
   // of the logo. The SVG logo itself is the very last resort, when no card
   // was made at all: QA advises on an SVG, and fails a page with no og:image.
-  const ogCard = shareCard(content.hero?.src) ?? shareCard(config.ogImage) ?? shareCard(config.brandLogo);
+  const ogCard = shareCard(config.ogImage) ?? shareCard(content.hero?.src) ?? shareCard(config.brandLogo);
   const ogImage = ogCard?.src ?? config.brandLogo ?? null;
   const fontLinks = config.fontLinks ?? [];
   // The site's recipe as a cached file (scripts/emit-static-assets.mjs,
@@ -295,17 +294,15 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // boundary's (Beat Maker, 2026-11-18). It is linked only when its bytes
   // are the ones rendered here; otherwise the text is inlined.
   const recipeStylesHref = staticAssetHref(recipeStyles);
+  const ahrefsKey = process.env.NEXT_PUBLIC_BUILD_ENV === "production" && normalizeRoutePath(route.path) !== "/account"
+    ? config.analyticsTags?.ahrefs : undefined;
   const pageTitle = content.title || route.title || content.h1;
   const pageDescription = (content.description || route.description || content.heroText || content.h1).slice(0, 300);
   const synchronizedSchema = synchronizeFaqJsonLd(content.schema, content.faq);
   const faqSchema = content.faq?.length && !synchronizedSchema.hasFaq ? {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: content.faq.map((entry) => ({
-      "@type": "Question",
-      name: entry.question,
-      acceptedAnswer: { "@type": "Answer", text: entry.answer },
-    })),
+    mainEntity: synchronizedSchema.mainEntity,
   } : null;
   // Answer engines resolve who publishes a page and how it sits in the site
   // from explicit schema, not from layout. Site identity (Organization +
@@ -380,9 +377,9 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
             (generateMetadata, same fallback chain as pageTitle/pageDescription);
             emitting them here too doubled every one of them (2026-10-10). */}
         <meta name="shipsite-version" content={deployedVersionId} />
+        {ahrefsKey && <script src="https://analytics.ahrefs.com/analytics.js" data-key={ahrefsKey} async />}
         <link rel="canonical" href={canonical} />
         {alternates.map((alt) => <link key={alt.hrefLang} rel="alternate" hrefLang={alt.hrefLang} href={alt.href} />)}
-        <meta name="robots" content={preview ? "noindex, nofollow" : route.index ? "index, follow" : "noindex, follow"} />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
@@ -401,13 +398,19 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         <meta property="og:url" content={canonical} />
         <meta property="og:locale" content={ogLocale} />
         {ogLocaleAlternates.map((value) => <meta key={value} property="og:locale:alternate" content={value} />)}
-        {ogImage ? <meta property="og:image" content={absoluteSiteUrl(ogImage)} /> : null}
+        {ogImage ? <>
+          <meta property="og:image" content={absoluteSiteUrl(ogImage)} />
+          <meta property="og:image:alt" content="AI Song Remixer logo and a waveform on a dark background" />
+        </> : null}
         {ogCard?.width ? <meta property="og:image:width" content={String(ogCard.width)} /> : null}
         {ogCard?.height ? <meta property="og:image:height" content={String(ogCard.height)} /> : null}
         <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
-        {ogImage ? <meta name="twitter:image" content={absoluteSiteUrl(ogImage)} /> : null}
+        {ogImage ? <>
+          <meta name="twitter:image" content={absoluteSiteUrl(ogImage)} />
+          <meta name="twitter:image:alt" content="AI Song Remixer logo and a waveform on a dark background" />
+        </> : null}
         {pageGraph ? <script type="application/ld+json">{JSON.stringify(pageGraph)}</script> : null}
         {/* PageRenderer owns <head>, so Next never injects app/globals.css.
             The page's whole look is the site's own: its recipe below and the
