@@ -160,6 +160,7 @@ async function receiveContact(request, env) {
 }
 
 import { handleRemixHistory } from './backend/remix-history.mjs';
+import { receiveSiteEvent, recentResults } from './backend/site-events.mjs';
 import { handleBilling, isBillingPath } from './backend/stripe-billing.mjs';
 import { handleGoogleAuth, isGoogleAuthPath } from './backend/google-auth.mjs';
 
@@ -177,6 +178,8 @@ export default {
     if (isGoogleAuthPath(url.pathname)) return handleGoogleAuth(request, env, url);
     if (url.pathname === '/api/remixes') return handleRemixHistory(request, env, url);
     if (isBillingPath(url.pathname)) return handleBilling(request, env, url);
+    if (url.pathname === '/api/_site/events') return receiveSiteEvent(request, env);
+    if (url.pathname === '/api/_site/recent-results') return recentResults(request, env);
     if (url.pathname === '/api/_site/contact') return receiveContact(request, env);
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
