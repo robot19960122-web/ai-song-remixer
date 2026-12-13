@@ -22,13 +22,6 @@ export async function GET(): Promise<Response> {
       if (inline(section.body)) lines.push(inline(section.body), "");
       for (const item of section.items ?? []) lines.push(`- ${inline(item.title)}${inline(item.body) ? `: ${inline(item.body)}` : ""}`);
       for (const step of section.steps ?? []) lines.push(`- ${inline(step.title)}${inline(step.body) ? `: ${inline(step.body)}` : ""}`);
-      if (section.table?.rows.length) {
-        const tableRow = (cells: string[]) => `| ${cells.map(cell => inline(cell).replaceAll("|", "\\|")).join(" | ")} |`;
-        if (section.table.caption) lines.push(inline(section.table.caption), "");
-        lines.push(tableRow(section.table.columns), tableRow(section.table.columns.map(() => "---")));
-        for (const row of section.table.rows) lines.push(tableRow(row.cells));
-        lines.push("");
-      }
       if ((section.items ?? []).length || (section.steps ?? []).length) lines.push("");
     }
     if ((content.faq ?? []).length) {

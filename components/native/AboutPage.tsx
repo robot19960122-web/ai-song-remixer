@@ -9,7 +9,7 @@ export default function AboutPage({ content }: NativeRouteProps) {
       {content.sections.map(section => <CopySection key={section.id} section={section} />)}
       {content.ctas.map(cta => (
         <Closing key={cta.href} title={cta.label} action={(
-          <a className="site-button" href={cta.href}>{cta.label}</a>
+          <a className="remix-button" href={cta.href}>{cta.label}</a>
         )} />
       ))}
     </main>

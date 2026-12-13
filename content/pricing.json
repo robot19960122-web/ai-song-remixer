@@ -1,12 +1,12 @@
 {
-  "title": "AI Song Remixer Pricing | Free MP3 and WAV Plans",
-  "description": "Remix and export free MP3s with A/B comparison. Plus unlocks four named versions and WAV. Studio adds eight versions and batch MP3 and WAV export.",
+  "title": "AI Song Remixer Pricing | Free, Plus and Studio",
+  "description": "Compare AI Song Remixer pricing for free MP3 exports and paid WAV downloads. See monthly and yearly billing before choosing a plan.",
   "h1": "AI Song Remixer Pricing",
-  "heroText": "Start with two free versions and MP3 downloads. Upgrade for more independent versions, saved presets and lossless WAV. Studio can export several versions in one ZIP.",
+  "heroText": "Keep Free for occasional edits, choose Plus for regular lossless exports, or pick Studio if you work through more recordings each month.",
   "ctas": [
     {
-      "label": "Start a free remix",
-      "href": "/#song-remix",
+      "label": "Make a free remix",
+      "href": "/",
       "primary": false
     }
   ],
@@ -14,34 +14,34 @@
     {
       "id": "plans",
       "title": "Choose a plan",
-      "body": "Switch between Monthly and Yearly to compare subscription prices in USD.",
+      "body": "Secure checkout. Cancel anytime.",
       "items": [
         {
           "title": "Free",
-          "body": "$0. Remix locally, compare A/B, play or loop a clip, and download the full song or clip as an MP3. No account required."
+          "body": "$0. Make a full MP3 export."
         },
         {
           "title": "Plus",
-          "body": "$9 for the first month for new customers, then $10/month. Includes four named versions per song, 30 monthly WAV exports and 10 saved presets."
+          "body": "Recommended. $9 for your first month for new customers, then $10/month. Includes lossless WAV download and saved presets."
         },
         {
           "title": "Plus",
-          "body": "$100/year. Equivalent to about $8.33/month, billed yearly."
+          "body": "Billed $100 yearly. Save 16.7% versus the regular monthly price."
         },
         {
           "title": "Studio",
-          "body": "$14.99/month. Includes eight named versions per song, batch export, 100 monthly WAV exports and 40 saved presets."
+          "body": "$14.99 a month. More room for WAV exports and a larger library of saved presets."
         },
         {
           "title": "Studio",
-          "body": "$149.90/year. Equivalent to about $12.49/month, billed yearly."
+          "body": "Billed $149.90 yearly. Save 16.7% versus monthly billing."
         }
       ]
     },
     {
       "id": "comparison",
-      "title": "Compare versions, exports and saved presets",
-      "body": "WAV export allowances reset monthly on both monthly and yearly subscriptions.",
+      "title": "Compare plan limits",
+      "body": "Yearly billing changes how you pay, not your monthly allowance.",
       "table": {
         "caption": "Allowances by plan",
         "columns": [
@@ -53,35 +53,13 @@
         "rows": [
           {
             "cells": [
-              "Full-song and clip MP3 downloads",
-              "Included",
-              "Included",
-              "Included"
-            ]
-          },
-          {
-            "cells": [
-              "Independent versions per song",
-              "2",
-              "4",
-              "8"
-            ]
-          },
-          {
-            "cells": [
-              "Custom version names",
-              "Not included",
-              "Included",
-              "Included"
-            ]
-          },
-          {
-            "cells": [
-              "Batch MP3 or WAV ZIP export",
-              "Not included",
-              "Not included",
-              "Included"
-            ]
+              "Paid uses per month",
+              "Not applicable",
+              "30",
+              "100"
+            ],
+            "recordKey": "uses-per-month",
+            "observedAt": "2026-12-05T10:56:56.866Z"
           },
           {
             "cells": [
@@ -109,81 +87,91 @@
     },
     {
       "id": "faq",
-      "title": "Pricing and billing questions",
-      "body": "Find out how to subscribe, manage billing, and download your remixes."
+      "title": "Billing questions",
+      "body": "Before paying, check how renewal, cancellation and refund requests work."
     }
   ],
   "faq": [
     {
-      "question": "Do I need a paid plan to download an MP3?",
-      "answer": "No. You can download the full MP3 for free without creating an account."
+      "question": "When does my subscription renew?",
+      "answer": "It renews at the end of your monthly or yearly billing period unless you cancel."
     },
     {
-      "question": "Can I buy Plus or Studio now?",
-      "answer": "Yes. Sign in with Google, choose a plan, and subscribe through Stripe Checkout. You can manage or cancel your subscription from your account menu."
-    },
-    {
-      "question": "Can I download a WAV on the free plan?",
-      "answer": "No. You can use a WAV as your input. The free download is an MP3. Plus and Studio include WAV exports."
-    },
-    {
-      "question": "Where can I ask about pricing or billing?",
-      "answer": "Use the [contact page](/contact). If you are asking about a charge, include the date and receipt reference. Never include your card number."
-    },
-    {
-      "question": "How many WAV exports and saved presets are included?",
-      "answer": "Plus includes 30 WAV exports per month and 10 saved presets. Studio includes 100 WAV exports per month and 40 presets. Free includes full MP3 downloads."
-    },
-    {
-      "question": "What counts toward my WAV allowance?",
-      "answer": "A confirmed WAV export uses one export. Adjusting a remix, switching presets, previewing audio, downloading an MP3, and saving presets do not use WAV exports."
-    },
-    {
-      "question": "What happens if a WAV export fails?",
-      "answer": "If the WAV cannot be prepared, the export is not confirmed and its reservation is released. An abandoned reservation expires after five minutes. If a confirmed export did not download, contact support so we can review it."
-    },
-    {
-      "question": "When does my WAV allowance reset?",
-      "answer": "The allowance resets each month on your subscription anniversary, including on yearly plans. If the date does not exist in a shorter month, the reset uses that month’s last day. Unused exports do not carry over."
-    },
-    {
-      "question": "Can I cancel, and when does access end?",
-      "answer": "Open your [account](/account) and choose Manage subscription. Canceling stops the next renewal. Paid access normally continues until the end of the period you already paid for."
+      "question": "What happens when I cancel?",
+      "answer": "Cancelling stops the next renewal. See the [subscription terms](/terms/) for what happens to paid access."
     },
     {
       "question": "How do I request a refund?",
-      "answer": "Use the [contact page](/contact) with the charge date and Stripe receipt reference. Refund requests are reviewed individually. A refund can remove the related paid access. Leave out card numbers and passwords."
-    },
-    {
-      "question": "Why does my plan still say Free after paying?",
-      "answer": "Stripe must confirm payment before the plan updates. Refresh your [account](/account) after confirmation. If it still shows Free, contact support with your receipt reference."
-    },
-    {
-      "question": "Can I buy separate credits or add more exports?",
-      "answer": "WAV exports are included with Plus and Studio. When you run out, you can wait for the monthly reset or contact support about changing plans."
-    },
-    {
-      "question": "Can I pick a different plan after leaving Checkout?",
-      "answer": "Yes. Return to this page to resume the same plan or select another plan or billing interval. If a payment has already completed, open your account to see the subscription status."
-    },
-    {
-      "question": "What is the difference between a version and a saved preset?",
-      "answer": "A version holds independent settings for the song you are editing. Free provides two versions, Plus provides four, and Studio provides eight. Plus and Studio let you name versions. A saved preset keeps your effect settings in your account so you can reuse them on another song."
-    },
-    {
-      "question": "How does Studio batch export work?",
-      "answer": "Select at least two versions and download them in one MP3 or WAV ZIP. Every version uses the selected export range. Each WAV file in the ZIP uses one monthly WAV export. MP3 batches do not use the WAV allowance."
+      "answer": "Use the [billing contact form](/contact/) and include the receipt reference and charge date so the payment can be identified. Cancelling a renewal is not a refund request."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "AI Song Remixer Pricing | Free MP3 and WAV Plans",
-    "description": "Remix, compare edits live, and download a full song or clip as a free MP3. Plus and Studio add lossless WAV exports and saved presets.",
-    "url": "https://ai-song-remixer.com/pricing",
-    "isPartOf": {
-      "@id": "https://ai-song-remixer.com/#website"
-    },
-    "dateModified": "2026-12-10"
+    "@graph": [
+      {
+        "@type": "Product",
+        "name": "AI Song Remixer",
+        "url": "https://site.example/pricing/",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Plus",
+            "price": "9",
+            "priceCurrency": "USD",
+            "description": "$9 for your first month for new customers, then $10/month"
+          },
+          {
+            "@type": "Offer",
+            "name": "Plus",
+            "price": "100",
+            "priceCurrency": "USD",
+            "description": "Yearly billing"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio",
+            "price": "14.99",
+            "priceCurrency": "USD",
+            "description": "Monthly billing"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio",
+            "price": "149.90",
+            "priceCurrency": "USD",
+            "description": "Yearly billing"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "When does my subscription renew?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It renews at the end of your monthly or yearly billing period unless you cancel."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens when I cancel?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Cancelling stops the next renewal. See the subscription terms for what happens to paid access."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I request a refund?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use the billing contact form and include the receipt reference and charge date so the payment can be identified. Cancelling a renewal is not a refund request."
+            }
+          }
+        ]
+      }
+    ]
   }
 }
