@@ -1,3 +1,4 @@
+const billingTier = tier => ['portal','plus','studio','plus-annual','studio-annual'].includes(tier) ? tier : 'home';
 import { getRemixAccess } from './remix-entitlements.mjs';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
@@ -174,16 +175,16 @@ export async function handleGoogleAuth(request, env, url) {
       code_challenge_method: 'S256',
     }).toString();
     headers.set('Location', google.href);
-    headers.append('Set-Cookie', cookie(transactionCookie, `${state}.${nonce}.${verifier}`, 600));
+    headers.append('Set-Cookie', cookie(transactionCookie, `${state}.${nonce}.${verifier}.${billingTier(url.searchParams.get('billing'))}`, 600));
     return new Response(null, { status: 302, headers });
   }
 
   const transaction = request.headers.get('Cookie')?.split(/;\s*/).find((part) => part.startsWith(`${transactionCookie}=`))?.slice(transactionCookie.length + 1);
-  const match = transaction?.match(/^([\w-]{43})\.([\w-]{43})\.([\w-]{43})$/);
+  const match = transaction?.match(/^([\w-]{43})\.([\w-]{43})\.([\w-]{43})(?:\.(home|portal|plus|studio|plus-annual|studio-annual))?$/);
   if (!match || url.searchParams.getAll('state').length !== 1 || url.searchParams.get('state') !== match[1]) {
     return fail(400, 'invalid_oauth_state');
   }
-  const [, , nonce, verifier] = match;
+  const [, , nonce, verifier, billing] = match;
   headers.append('Set-Cookie', cookie(transactionCookie, '', 0));
   const code = url.searchParams.get('code');
   if (url.searchParams.has('error') || url.searchParams.getAll('code').length !== 1 || !code) return fail(400, 'google_sign_in_cancelled');
@@ -212,6 +213,6 @@ export async function handleGoogleAuth(request, env, url) {
   try {
     await createSession(env, identity, headers);
   } catch { return fail(503, 'google_session_unavailable'); }
-  headers.set('Location', '/');
+  headers.set('Location', billing === 'portal' ? '/api/pay/portal' : billingTier(billing) === 'home' ? '/' : `/api/pay/checkout?plan=${billing}`);
   return new Response(null, { status: 303, headers });
 }

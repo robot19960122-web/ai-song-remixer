@@ -324,7 +324,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
         <legend><RemixIcon name="sliders-horizontal" />{t.preset}<small>Editing {variant.toUpperCase()}</small></legend>
         <div className="remix-presets">
           {([['punch', 'lightning'], ['warm', 'fire'], ['clear', 'sparkle'], ['slowed-reverb', 'waveform'], ['nightcore', 'lightning']] as const).map(([preset, icon]) =>
-            <label key={preset}><input type="radio" name="preset" value={preset} checked={presetName(settings) === preset}
+            <label key={preset}><input type="radio" name="preset" data-tool-input="preset" value={preset} checked={presetName(settings) === preset}
               onChange={() => updateSettings(preset in styles ? styles[preset as keyof typeof styles]
                 : {...settings, direction: preset as RemixSettings['direction'], style: 'classic', reverb: 0}, true)} />
               <RemixIcon name={icon} />{preset === 'slowed-reverb' ? 'Slowed + Reverb' : preset === 'nightcore' ? 'Nightcore' : t[preset]}</label>)}

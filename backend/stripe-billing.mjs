@@ -1,12 +1,12 @@
 import Stripe from 'stripe';
 import {readGoogleSession} from './google-auth.mjs';
 import {getRemixAccess, parsePreset, reserveWav, savePreset, settleWav, settleWavBatch} from './remix-entitlements.mjs';
-import {checkoutChoices as choices} from '../lib/remix-plans.mjs';
+import {checkoutChoices as choices, paidPlans, freeVersions} from '../lib/remix-plans.mjs';
 
 const paidEvents = new Set(['invoice.paid','checkout.session.completed','checkout.session.async_payment_succeeded']);
 const lifecycleEvents = new Set(['customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.payment_failed']);
 const riskEvents = new Set(['charge.refunded','charge.dispute.created','radar.early_fraud_warning.created']);
-const paths = new Set(['/api/pay/config','/api/pay/checkout','/api/pay/portal','/api/pay/webhook',
+const paths = new Set(['/api/pay/config','/api/pay/plan','/api/pay/return','/api/pay/checkout','/api/pay/portal','/api/pay/webhook',
   '/api/pay/access','/api/pay/wav/reserve','/api/pay/wav/commit','/api/pay/wav/release','/api/pay/preset','/api/pay/preset/delete',
   '/api/pay/wav/batch/reserve','/api/pay/wav/batch/commit','/api/pay/wav/batch/release']);
 const reply = (data,status=200) => Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
@@ -116,7 +116,7 @@ async function checkout(db,stripe,config,user,choice,origin) {
     line_items:[{price:price.id,quantity:1}],
     ...(discount?{discounts:[{coupon:discount}]}:{}),
     ...(config.automaticTax?{automatic_tax:{enabled:true}}:{}),
-    success_url:origin+'/pricing?checkout=returned',
+    success_url:origin+'/api/pay/return?session_id={CHECKOUT_SESSION_ID}',
     cancel_url:origin+'/pricing?checkout=cancelled',
   },{idempotencyKey:'remixer-checkout-'+slot.attempt});
   const url=safeStripeUrl(session.url,'checkout.stripe.com');
@@ -190,10 +190,53 @@ async function webhook(request,env,stripe,config) {
   return reply({received:true});
 }
 
+const tiers = Object.freeze({plus:'plus_month',studio:'studio_month','plus-annual':'plus_year','studio-annual':'studio_year'});
+const redirect = location => new Response(null,{status:303,headers:{Location:location,'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
+const page = (message,action='') => new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Billing | AI Song Remixer</title><main><h1>Subscription billing</h1><p>${message}</p>${action}<p><a href="/pricing/">Back to pricing</a> · <a href="/account/">Account</a></p></main></html>`,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','Strict-Transport-Security':'max-age=31536000','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com"}});
+const unavailable = () => page('Billing could not be opened. Return to pricing or check your account.');
+
 export async function handleBilling(request,env,url) {
+  const path=url.pathname;
+  const purchase=path==='/api/pay/checkout', manage=path==='/api/pay/portal';
+  const returning=path==='/api/pay/return' && request.method==='GET';
+  const confirmation=(purchase || manage) && request.method==='GET';
+  const form=(purchase || manage) && request.method==='POST' && request.headers.get('Content-Type')?.split(';')[0]==='application/x-www-form-urlencoded';
+  const browser=returning || confirmation || form;
   try {
     const config=settings(env);
-    const path=url.pathname;
+    const signIn=Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+    const ready=config?.enabled===true && signIn && Boolean(config.intro);
+    if (request.method==='GET' && (path==='/api/pay/plan' || path==='/api/pay/config')) return reply({enabled:ready,checkout_ready:ready,plans:{free:{versions:freeVersions,wav:0,presets:0,batch:false},...Object.fromEntries(Object.entries(tiers).map(([tier,choice])=>[tier,{...choices[choice],...paidPlans[choices[choice].plan]}]))}});
+    if (browser) {
+      const tier=url.searchParams.get('plan');
+      if (!config || (purchase && (!ready || !Object.hasOwn(tiers,tier))) || (form && request.headers.get('Origin')!==url.origin)) return unavailable();
+      const user=await readGoogleSession(request,env);
+      const destination=manage?'/api/pay/portal':purchase?`/api/pay/checkout?plan=${tier}`:'/account/';
+      if (!user) return page('Sign in with Google to continue.',signIn && !returning?`<p><a href="/api/auth/google/start?billing=${manage?'portal':tier}">Sign in with Google</a></p>`:'<p><a href="/account/">Go to your account</a></p>');
+      const stripe=new Stripe(env.STRIPE_SECRET_KEY,{timeout:10000,maxNetworkRetries:0,httpClient:Stripe.createFetchHttpClient()});
+      if (returning) {
+        const sessionId=url.searchParams.get('session_id');
+        const billing=await account(env.DB,user.google_sub);
+        if (billing && /^cs_(?:test|live)_[a-zA-Z0-9]+$/.test(sessionId ?? '')) {
+          const session=await stripe.checkout.sessions.retrieve(sessionId);
+          if (session.livemode===config.livemode && session.mode==='subscription' && id(session.customer)===billing.customer_id && session.status==='complete' && session.payment_status==='paid' && id(session.subscription)) await syncSubscription(env.DB,stripe,config,id(session.subscription));
+        }
+        return redirect('/pricing/?checkout=returned');
+      }
+      const billing=manage?await account(env.DB,user.google_sub):null;
+      if (manage && !billing?.customer_id) return page('There is no Stripe subscription to manage for this account.');
+      if (confirmation) return page(manage?'Manage or cancel your subscription on Stripe.':`Continue to Stripe to review ${tier.replace('-', ' ')} pricing and payment details.`,`<form method="post" action="${destination}"><button name="continue" value="1">Continue to Stripe</button></form>`);
+      if (purchase) {
+        const response=await checkout(env.DB,stripe,config,user,tiers[tier],url.origin);
+        const data=await response.json();
+        if (response.ok && safeStripeUrl(data.url,'checkout.stripe.com')) return redirect(data.url);
+        if (data.error==='manage_existing_subscription') return redirect('/api/pay/portal');
+        return unavailable();
+      }
+      const portal=await stripe.billingPortal.sessions.create({customer:billing.customer_id,return_url:url.origin+'/account/'});
+      const location=safeStripeUrl(portal.url,'billing.stripe.com');
+      return location?redirect(location):unavailable();
+    }
     const get=path==='/api/pay/config' || path==='/api/pay/access';
     if (request.method!==(get?'GET':'POST')) return fail(405,'method_not_allowed');
     if (!get && path!=='/api/pay/webhook' && request.headers.get('Origin')!==url.origin) return fail(403,'invalid_origin');
@@ -239,5 +282,5 @@ export async function handleBilling(request,env,url) {
       ? await reserveWav(env.DB,user.google_sub,body.exportId)
       : await settleWav(env.DB,user.google_sub,body.exportId,path.endsWith('/commit'));
     return ok ? reply({ok:true}) : fail(409,'wav_allowance_unavailable');
-  } catch { return fail(503,'billing_unavailable'); }
+  } catch { return browser ? unavailable() : fail(503,'billing_unavailable'); }
 }
