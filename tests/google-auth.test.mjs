@@ -63,13 +63,19 @@ test('Google sign-in verifies FedCM and OAuth, checks PKCE, and restores checkou
   const unavailable=await callback();
   assert.equal(unavailable.status,502);
   assert.deepEqual(await unavailable.json(),{error:'google_code_exchange_unavailable'});
+  exchange=async options=>{
+    assert.equal(options.redirect,'manual');
+    return new Response(null,{status:302,headers:{Location:'https://other.example'}});
+  };
+  assert.deepEqual(await (await callback()).json(),{error:'google_code_exchange_failed'});
   exchange=async()=>Response.json({});
   assert.deepEqual(await (await callback()).json(),{error:'google_token_response_invalid'});
   exchange=async()=>Response.json({id_token:await issue(oauthNonce,env.GOOGLE_CLIENT_ID,'false')});
   assert.deepEqual(await (await callback()).json(),{error:'google_identity_verification_failed',reason:'email_unverified'});
   exchange=async()=>Response.json({id_token:await issue('wrong-nonce',env.GOOGLE_CLIENT_ID,'true')});
   assert.deepEqual(await (await callback()).json(),{error:'google_identity_verification_failed',reason:'nonce_mismatch'});
-  exchange=async ({body})=>{
+  exchange=async ({body,redirect})=>{
+    assert.equal(redirect,'manual');
     assert.equal(body.get('code'),'fixture-code');
     assert.equal(body.get('redirect_uri'),origin+'/api/auth/google/callback');
     const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body.get('code_verifier')));

@@ -213,7 +213,9 @@ export async function handleGoogleAuth(request, env, url) {
   try {
     const response = await fetch(tokenEndpoint, {
       method: 'POST',
-      redirect: 'error',
+      // Workers on our compatibility date reject redirect: 'error' before
+      // sending. Manual mode returns 3xx for the status check below.
+      redirect: 'manual',
       signal: AbortSignal.timeout(8000),
       body: new URLSearchParams({
         code,
