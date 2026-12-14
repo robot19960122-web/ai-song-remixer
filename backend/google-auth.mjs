@@ -43,7 +43,9 @@ async function verifyIdentity(token, nonce, clientId) {
     maxTokenAge: '10 minutes',
     clockTolerance: 5,
   });
-  if (payload.nonce !== nonce || !payload.sub || payload.email_verified !== true ||
+  // Google documents both the JSON boolean and the string form of this claim.
+  const emailVerified = payload.email_verified === true || payload.email_verified === 'true';
+  if (payload.nonce !== nonce || typeof payload.sub !== 'string' || !payload.sub || !emailVerified ||
       typeof payload.email !== 'string' || !payload.email ||
       (((Array.isArray(payload.aud) && payload.aud.length > 1) || payload.azp !== undefined) && payload.azp !== clientId)) {
     throw new Error('Invalid Google identity');
@@ -189,7 +191,7 @@ export async function handleGoogleAuth(request, env, url) {
   const code = url.searchParams.get('code');
   if (url.searchParams.has('error') || url.searchParams.getAll('code').length !== 1 || !code) return fail(400, 'google_sign_in_cancelled');
 
-  let identity;
+  let idToken;
   try {
     const response = await fetch(tokenEndpoint, {
       method: 'POST',
@@ -205,7 +207,13 @@ export async function handleGoogleAuth(request, env, url) {
       }),
     });
     if (!response.ok) return fail(response.status >= 500 ? 502 : 400, 'google_code_exchange_failed');
-    const { id_token: idToken } = await response.json();
+    idToken = (await response.json())?.id_token;
+    if (typeof idToken !== 'string' || !idToken) return fail(502, 'google_token_response_invalid');
+  } catch {
+    return fail(502, 'google_code_exchange_unavailable');
+  }
+  let identity;
+  try {
     identity = await verifyIdentity(idToken, nonce, env.GOOGLE_CLIENT_ID);
   } catch {
     return fail(400, 'google_identity_verification_failed');
