@@ -43,14 +43,32 @@ async function verifyIdentity(token, nonce, clientId) {
     maxTokenAge: '10 minutes',
     clockTolerance: 5,
   });
-  // Google documents both the JSON boolean and the string form of this claim.
+  const reject = code => { throw Object.assign(new Error('Invalid Google identity'), {code}); };
+  if (payload.nonce !== nonce) reject('nonce_mismatch');
+  if (typeof payload.sub !== 'string' || !payload.sub) reject('subject_missing');
   const emailVerified = payload.email_verified === true || payload.email_verified === 'true';
-  if (payload.nonce !== nonce || typeof payload.sub !== 'string' || !payload.sub || !emailVerified ||
-      typeof payload.email !== 'string' || !payload.email ||
-      (((Array.isArray(payload.aud) && payload.aud.length > 1) || payload.azp !== undefined) && payload.azp !== clientId)) {
-    throw new Error('Invalid Google identity');
+  if (!emailVerified) reject('email_unverified');
+  if (typeof payload.email !== 'string' || !payload.email) reject('email_missing');
+  if (((Array.isArray(payload.aud) && payload.aud.length > 1) || payload.azp !== undefined) && payload.azp !== clientId) {
+    reject('presenter_mismatch');
   }
   return payload;
+}
+
+function identityFailureReason(error) {
+  const reasons = {
+    ERR_JWKS_TIMEOUT: 'google_keys_timeout',
+    ERR_JWKS_NO_MATCHING_KEY: 'google_key_unavailable',
+    ERR_JWS_SIGNATURE_VERIFICATION_FAILED: 'signature_invalid',
+    ERR_JWT_EXPIRED: 'token_expired',
+    nonce_mismatch: 'nonce_mismatch', subject_missing: 'subject_missing',
+    email_unverified: 'email_unverified', email_missing: 'email_missing',
+    presenter_mismatch: 'presenter_mismatch',
+  };
+  if (error?.code === 'ERR_JWT_CLAIM_VALIDATION_FAILED') {
+    return {aud:'audience_mismatch',iss:'issuer_mismatch',iat:'token_too_old',nonce:'nonce_missing'}[error.claim] || 'claim_invalid';
+  }
+  return reasons[error?.code] || 'identity_check_unavailable';
 }
 
 async function createSession(env, identity, headers, nonce) {
@@ -104,7 +122,7 @@ export function isGoogleAuthPath(path) {
 export async function handleGoogleAuth(request, env, url) {
   const headers = headersForAuth();
   const reply = (data, status = 200) => Response.json(data, { status, headers });
-  const fail = (status, error) => reply({ error }, status);
+  const fail = (status, error, reason) => reply({ error, ...(reason ? {reason} : {}) }, status);
   const path = url.pathname;
   const isPost = [challengePath, credentialPath, logoutPath].includes(path);
   const method = isPost ? 'POST' : 'GET';
@@ -151,7 +169,7 @@ export async function handleGoogleAuth(request, env, url) {
       const credential = await readCredential(request);
       if (!credential) return fail(400, 'missing_google_credential');
       identity = await verifyIdentity(credential, nonce, env.GOOGLE_CLIENT_ID);
-    } catch { return fail(400, 'google_identity_verification_failed'); }
+    } catch (error) { return fail(400, 'google_identity_verification_failed', identityFailureReason(error)); }
     try {
       await createSession(env, identity, headers, nonce);
     } catch { return fail(409, 'google_session_unavailable'); }
@@ -215,8 +233,8 @@ export async function handleGoogleAuth(request, env, url) {
   let identity;
   try {
     identity = await verifyIdentity(idToken, nonce, env.GOOGLE_CLIENT_ID);
-  } catch {
-    return fail(400, 'google_identity_verification_failed');
+  } catch (error) {
+    return fail(400, 'google_identity_verification_failed', identityFailureReason(error));
   }
   try {
     await createSession(env, identity, headers);

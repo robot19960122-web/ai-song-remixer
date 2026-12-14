@@ -66,9 +66,9 @@ test('Google sign-in verifies FedCM and OAuth, checks PKCE, and restores checkou
   exchange=async()=>Response.json({});
   assert.deepEqual(await (await callback()).json(),{error:'google_token_response_invalid'});
   exchange=async()=>Response.json({id_token:await issue(oauthNonce,env.GOOGLE_CLIENT_ID,'false')});
-  assert.equal((await callback()).status,400);
+  assert.deepEqual(await (await callback()).json(),{error:'google_identity_verification_failed',reason:'email_unverified'});
   exchange=async()=>Response.json({id_token:await issue('wrong-nonce',env.GOOGLE_CLIENT_ID,'true')});
-  assert.equal((await callback()).status,400);
+  assert.deepEqual(await (await callback()).json(),{error:'google_identity_verification_failed',reason:'nonce_mismatch'});
   exchange=async ({body})=>{
     assert.equal(body.get('code'),'fixture-code');
     assert.equal(body.get('redirect_uri'),origin+'/api/auth/google/callback');
