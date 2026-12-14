@@ -82,3 +82,22 @@ export async function receiveSiteEvent(request, env) {
     return answer(503);
   }
 }
+
+// Count successful first previews of visitor files, not demo plays or QA probes.
+export async function recentRemixResults(request, env) {
+  const headers = {'Cache-Control': 'no-store'};
+  if (request.method !== 'GET') return answer(405, {Allow: 'GET'});
+  if (!env.DB) return answer(503);
+  const now = Date.now();
+  try {
+    const row = await env.DB.prepare(`SELECT COUNT(*) AS count FROM shipsite_events
+      WHERE name = 'task_complete' AND path = '/' AND occurred_at >= ? AND occurred_at <= ?
+      AND json_extract(props, '$.tool') = 'remix' AND json_extract(props, '$.source') = 'file'
+      AND json_extract(props, '$.probe') IS NULL`)
+      .bind(new Date(now - 7 * 86400000).toISOString(), new Date(now).toISOString()).first();
+    return Response.json({count: Number(row.count)}, {headers});
+  } catch (error) {
+    console.error('Recent remix results could not be read', error);
+    return answer(503);
+  }
+}
