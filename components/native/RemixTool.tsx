@@ -1,5 +1,6 @@
 'use client';
 
+import { track } from '@/lib/shipsite-events';
 import {useEffect, useRef, useState} from 'react';
 import {decodeSong, encodeSongMp3, renderSong, type RemixSettings} from '@/lib/remix-engine';
 import {accountNow, useAccount} from '@/components/AccountArea';
@@ -104,6 +105,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     busy.current = true;
     const id = ++operation.current;
     const start = performance.now();
+    track('task_start', {tool: 'remix', source});
     setError('');
     setStage({label: t.readingSong, percent: 4});
     try {
@@ -125,7 +127,10 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       metrics.current = {source, start};
       trackRemix('remix_import', {remix_source: source});
     } catch {
-      if (id === operation.current) setError(t.unreadableSong);
+      if (id === operation.current) {
+        setError(t.unreadableSong);
+        track('task_error', {tool: 'remix', stage: 'decode'});
+      }
     } finally {
       if (id === operation.current) { busy.current = false; setStage(undefined); }
     }
@@ -172,6 +177,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     const attempt = metrics.current;
     if (!attempt || attempt.preview !== undefined) return;
     attempt.preview = performance.now();
+    track('task_complete', {tool: 'remix', source: attempt.source});
     trackRemix('remix_first_preview', {remix_source: attempt.source, remix_variant: variant, value: elapsedMs(attempt.start)});
   }
 
@@ -204,7 +210,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     return (success: boolean) => {
       if (!attempt || !parameters) return;
       trackRemix(success ? 'remix_export_success' : 'remix_export_failed', parameters);
-      if (!success) return;
+      if (!success) { track('task_error', {tool: 'remix', stage: 'export'}); return; }
       if (!attempt.chosen) {
         attempt.chosen = true;
         trackRemix('remix_version_chosen', {...parameters, value: elapsedMs(attempt.start)});
