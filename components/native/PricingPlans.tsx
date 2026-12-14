@@ -2,7 +2,7 @@
 
 import {useEffect, useRef, useState} from 'react';
 import {useAccount} from '@/components/AccountArea';
-import {checkoutChoices, freeVersions, paidPlans} from '@/lib/remix-plans.mjs';
+import {checkoutChoices, freeVersions, paidPlans, plusIntroCents} from '@/lib/remix-plans.mjs';
 import {RemixIcon} from './RemixIcon';
 
 const tiers = [
@@ -27,6 +27,7 @@ export function PricingPlans({home = false}: {home?: boolean}) {
   const [annual, setAnnual] = useState(false);
   const [availability, setAvailability] = useState<'loading' | 'ready' | 'unavailable'>('loading');
   const [pending, setPending] = useState<keyof typeof paidPlans | null>(null);
+  const [recentResults, setRecentResults] = useState<number | null>(null);
   const [message, setMessage] = useState('');
   const checkoutRequest = useRef<AbortController | null>(null);
   const Heading = home ? 'h3' : 'h2';
@@ -57,6 +58,17 @@ export function PricingPlans({home = false}: {home?: boolean}) {
       window.removeEventListener('pageshow', restore);
     };
   }, [home]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/remix/recent-results', {signal: controller.signal})
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (!controller.signal.aborted && Number.isSafeInteger(data?.count) && data.count >= 0) setRecentResults(data.count);
+      })
+      .catch(() => { /* Unavailable counts are not displayed as proof. */ });
+    return () => controller.abort();
+  }, []);
 
   async function subscribe(plan: keyof typeof paidPlans) {
     if (account.status !== 'signed-in') {
@@ -100,6 +112,9 @@ export function PricingPlans({home = false}: {home?: boolean}) {
       </div>
       <span>Prices in USD</span>
     </div>
+    {recentResults !== null && <p className="recent-remix-results">{recentResults === 0
+      ? 'No remix previews from uploaded files were recorded in the last 7 days.'
+      : `${recentResults.toLocaleString('en-US')} ${recentResults === 1 ? 'remix preview' : 'remix previews'} from uploaded files in the last 7 days.`}</p>}
     <div className="pricing-grid">
       {tiers.map(tier => {
         const {id, name, icon, summary} = tier;
@@ -108,7 +123,10 @@ export function PricingPlans({home = false}: {home?: boolean}) {
         const paid = id !== 'free';
         const monthly = paid ? checkoutChoices[`${id}_month`].amount : 0;
         const yearly = paid ? checkoutChoices[`${id}_year`].amount : 0;
+        const intro = id === 'plus' && !annual;
         const amount = annual ? Math.round(yearly / 12) : monthly;
+        const offer = intro ? `Get ${name} — ${dollars(plusIntroCents)} first month, then ${dollars(monthly)}/month`
+          : `Get ${name} — ${dollars(annual ? yearly : monthly)}/${annual ? 'year' : 'month'}`;
         const features = [
           paid ? `${paidPlans[id].versions} independently editable, named versions` : `${freeVersions} independent versions`,
           ...includedFeatures,
@@ -125,29 +143,33 @@ export function PricingPlans({home = false}: {home?: boolean}) {
           <Heading id={`plan-${id}`}>{name}</Heading>
           <p className="pricing-summary">{summary}</p>
           <div className="pricing-quote">
-            <p className="pricing-amount"><strong>{dollars(amount)}</strong>{paid && <span> / month</span>}</p>
+            <p className="pricing-amount"><strong>{dollars(intro ? plusIntroCents : amount)}</strong>{intro ? <span> first month · <s>{dollars(monthly)}</s></span> : paid && <span> / month</span>}</p>
             <p className="pricing-billing-note">{!paid ? 'Free with no subscription'
               : annual ? <>{dollars(yearly)} billed yearly <span>· Save {dollars(monthly * 12 - yearly)}</span></>
-                : id === 'plus' ? '$9 first month for new subscribers' : 'Billed monthly'}</p>
+                : intro ? `Then ${dollars(monthly)}/mo · First-time subscribers only` : 'Billed monthly'}</p>
           </div>
           {paid && <p className="pricing-includes">Everything in Free</p>}
           <ul className="pricing-features">{features.map(feature => <li key={feature}>{feature}</li>)}</ul>
           <div className="pricing-action">
             {!paid ? <a className="site-button" href={home ? '#song-remix' : '/#song-remix'}>Start a free remix</a>
               : subscriber ? <form action="/api/pay/portal" method="post"><button type="submit">Manage subscription</button></form>
-                : <a className="site-button" href={`/api/pay/checkout?plan=${id}`} data-shipsite-checkout data-product={id}
+                : <a className="site-button" href={`/api/pay/checkout?plan=${id}${annual ? '-annual' : ''}`} rel="nofollow" data-shipsite-checkout data-product={`${id}${annual ? '-annual' : ''}`} data-shipsite-cta data-shipsite-moment="page"
                       aria-disabled={availability !== 'ready' || account.status === 'loading' || pending !== null}
                       onClick={(event) => {
                         event.preventDefault();
                         if (availability === 'ready' && account.status !== 'loading' && pending === null) void subscribe(id);
                       }}>
-                  {pending === id ? 'Opening checkout…' : availability === 'unavailable' ? 'Checkout unavailable' : `Subscribe to ${name}`}
+                  {offer}
                 </a>}
             {pending === id && <p className="pricing-feedback" role="status">Connecting to Stripe…</p>}
           </div>
         </article>;
       })}
     </div>
-    <p className="pricing-feedback" role="status">{message}</p>
+    <div className="pricing-billing-terms">
+      <p>Cancel in <a href="/account/">your account</a> under Manage subscription to stop the next renewal. Paid access normally continues through the period already paid for.</p>
+      <p>To request a refund, <a href="/contact/">contact us</a> with the charge date and Stripe receipt reference. Requests are reviewed individually.</p>
+    </div>
+    <p className="pricing-feedback" role="status">{message || (availability === 'unavailable' ? 'Checkout is currently unavailable.' : '')}</p>
   </div>;
 }

@@ -13,8 +13,6 @@ export default function PricingPage({content}: NativeRouteProps) {
         </div>
         <div id="plans"><p><a href="/#listen-to-an-example">Listen to before and after</a></p>
       <PricingPlans />
-      <p>Cancel in <a href="/account/">your account</a> under Manage subscription to stop the next renewal. Paid access normally continues through the period already paid for.</p>
-      <p>To request a refund, <a href="/contact/">contact us</a> with the charge date and Stripe receipt reference. Requests are reviewed individually.</p>
       </div>
       </Container>
     </section>
