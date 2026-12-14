@@ -167,8 +167,8 @@ export function PricingPlans({home = false}: {home?: boolean}) {
       })}
     </div>
     <div className="pricing-billing-terms">
-      <p>Cancel in <a href="/account/">your account</a> under Manage subscription to stop the next renewal. Paid access normally continues through the period already paid for.</p>
-      <p>To request a refund, <a href="/contact/">contact us</a> with the charge date and Stripe receipt reference. Requests are reviewed individually.</p>
+      <p>Cancel in <a href="/account">your account</a> under Manage subscription to stop the next renewal. Paid access normally continues through the period already paid for.</p>
+      <p>To request a refund, <a href="/contact">contact us</a> with the charge date and Stripe receipt reference. Requests are reviewed individually.</p>
     </div>
     <p className="pricing-feedback" role="status">{message || (availability === 'unavailable' ? 'Checkout is currently unavailable.' : '')}</p>
   </div>;

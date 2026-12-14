@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     // Next owns the robots tag for authored routes, including previews.
     robots: isPreviewDeployment()
       ? { index: false, follow: false }
-      : { index: route?.index ?? true, follow: true },
+      : { index: route?.index ?? false, follow: true, ...(route?.index ? { "max-image-preview": "large" as const } : {}) },
   };
 }
 

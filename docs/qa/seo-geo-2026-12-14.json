@@ -1,0 +1,192 @@
+{
+  "target": "dist",
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "index": true,
+      "title": "AI Song Remixer | Free Online Remix, Nightcore & Reverb",
+      "description": [
+        "Remix MP3 or WAV online for free. Make Nightcore or Slowed + Reverb edits, compare versions live, and download a full song or clip. No signup."
+      ],
+      "h1": "AI Song Remixer",
+      "canonical": [
+        "https://ai-song-remixer.com/"
+      ],
+      "robots": [
+        "index, follow, max-image-preview:large"
+      ],
+      "og": [
+        "https://ai-song-remixer.com/images/derived/share/brand/share-card.3084a61e.1200x630.jpg"
+      ],
+      "schemaTypes": [
+        "WebApplication",
+        "WebPage",
+        "FAQPage",
+        "Organization",
+        "WebSite"
+      ],
+      "mainWords": 2755,
+      "primaryPhraseOccurrences": 45
+    },
+    {
+      "path": "/pricing",
+      "status": 200,
+      "index": true,
+      "title": "AI Song Remixer Pricing | Free, Plus & Studio Plans",
+      "description": [
+        "Compare Free, Plus and Studio. Get free MP3 downloads without signup, or upgrade for more remix versions, WAV exports, saved presets and batch export."
+      ],
+      "h1": "AI Song Remixer Pricing",
+      "canonical": [
+        "https://ai-song-remixer.com/pricing"
+      ],
+      "robots": [
+        "index, follow, max-image-preview:large"
+      ],
+      "og": [
+        "https://ai-song-remixer.com/images/derived/share/brand/share-card.3084a61e.1200x630.jpg"
+      ],
+      "schemaTypes": [
+        "WebPage",
+        "FAQPage",
+        "BreadcrumbList"
+      ],
+      "mainWords": 1024,
+      "primaryPhraseOccurrences": 1
+    },
+    {
+      "path": "/about",
+      "status": 200,
+      "index": true,
+      "title": "About AI Song Remixer | Features, Audio Processing & Limits",
+      "description": [
+        "Learn how AI Song Remixer edits MP3 and WAV locally, how Nightcore differs from Slowed + Reverb, and what free and paid remixing include."
+      ],
+      "h1": "About AI Song Remixer",
+      "canonical": [
+        "https://ai-song-remixer.com/about"
+      ],
+      "robots": [
+        "index, follow, max-image-preview:large"
+      ],
+      "og": [
+        "https://ai-song-remixer.com/images/derived/share/brand/share-card.3084a61e.1200x630.jpg"
+      ],
+      "schemaTypes": [
+        "AboutPage",
+        "BreadcrumbList"
+      ],
+      "mainWords": 562,
+      "primaryPhraseOccurrences": 6
+    },
+    {
+      "path": "/contact",
+      "status": 200,
+      "index": false,
+      "title": "Contact AI Song Remixer | Remix and Export Support",
+      "description": [
+        "Get help with file imports, remix playback, or MP3 exports. Contact AI Song Remixer about privacy, billing, or rights concerns."
+      ],
+      "h1": "Contact AI Song Remixer",
+      "canonical": [
+        "https://ai-song-remixer.com/contact"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "og": [
+        "https://ai-song-remixer.com/images/derived/share/brand/share-card.3084a61e.1200x630.jpg"
+      ],
+      "schemaTypes": [
+        "ContactPage",
+        "BreadcrumbList"
+      ],
+      "mainWords": 187,
+      "primaryPhraseOccurrences": 1
+    },
+    {
+      "path": "/privacy",
+      "status": 200,
+      "index": false,
+      "title": "AI Song Remixer Privacy Policy | Audio and Site Data",
+      "description": [
+        "See how AI Song Remixer handles local audio, Google sign-in, support requests, and website analytics."
+      ],
+      "h1": "Privacy Policy",
+      "canonical": [
+        "https://ai-song-remixer.com/privacy"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "og": [
+        "https://ai-song-remixer.com/images/derived/share/brand/share-card.3084a61e.1200x630.jpg"
+      ],
+      "schemaTypes": [
+        "WebPage",
+        "BreadcrumbList"
+      ],
+      "mainWords": 600,
+      "primaryPhraseOccurrences": 2
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "index": false,
+      "title": "AI Song Remixer Terms of Service | Audio Use and Rights",
+      "description": [
+        "Read the terms for using AI Song Remixer, editing recordings, and sharing your MP3 exports."
+      ],
+      "h1": "Terms of Service",
+      "canonical": [
+        "https://ai-song-remixer.com/terms"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "og": [
+        "https://ai-song-remixer.com/images/derived/share/brand/share-card.3084a61e.1200x630.jpg"
+      ],
+      "schemaTypes": [
+        "WebPage",
+        "BreadcrumbList"
+      ],
+      "mainWords": 398,
+      "primaryPhraseOccurrences": 2
+    },
+    {
+      "path": "/account",
+      "status": 200,
+      "index": false,
+      "title": "Account Details | AI Song Remixer",
+      "description": [
+        "View your account, plan, WAV export allowance and recent remix activity."
+      ],
+      "h1": "Account details",
+      "canonical": [
+        "https://ai-song-remixer.com/account"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "og": [
+        "https://ai-song-remixer.com/images/derived/share/brand/share-card.3084a61e.1200x630.jpg"
+      ],
+      "schemaTypes": [
+        "WebPage",
+        "BreadcrumbList"
+      ],
+      "mainWords": 13,
+      "primaryPhraseOccurrences": 0
+    }
+  ],
+  "sitemap": [
+    "https://ai-song-remixer.com/",
+    "https://ai-song-remixer.com/pricing",
+    "https://ai-song-remixer.com/about"
+  ],
+  "resourcesChecked": 32,
+  "errors": [],
+  "passed": true
+}

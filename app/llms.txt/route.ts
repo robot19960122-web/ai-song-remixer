@@ -10,7 +10,7 @@ export const dynamic = "force-static";
 // locale pages are translations of these same pages, and hreflang (not this
 // map) is how engines pick the language variant.
 function inline(text: string): string {
-  return text.replace(/\s+/g, " ").trim();
+  return text.replace(/\s+/g, " ").trim().replace(/\]\((\/[^)]+)\)/g, (_, path: string) => `](${absoluteSiteUrl(path)})`);
 }
 
 export async function GET(): Promise<Response> {
@@ -45,6 +45,11 @@ export async function GET(): Promise<Response> {
         `- [${inline(item.title)}](${absoluteSiteUrl(`/#${item.id ?? remixModes.id}`)}): ${inline(item.body)}`),
       "",
     ] : []),
+    "## Product scope and free access",
+    "",
+    ...((home?.content.sections ?? []).filter(section => ["remix-definition", "free-remixing"].includes(section.id))
+      .map(section => `${inline(section.title)}: ${inline(section.body)}`)),
+    "",
     zh ? "## 可选" : "## Optional",
     "",
     `- [${zh ? "可索引页面正文" : "Full text of indexable pages"}](${absoluteSiteUrl("/llms-full.txt")})`,

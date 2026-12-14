@@ -212,6 +212,9 @@ function completeJsonLd(
         : types.map((type) => (type === "Article" || type === "NewsArticle" || type === "BlogPosting" ? "WebPage" : type));
     }
   }
+  if (types.some(type => ["WebPage", "AboutPage", "ContactPage"].includes(type)) && (node.url === ctx.url || !node.url)) {
+    node["@id"] = `${ctx.url}#webpage`;
+  }
   if (types.includes("WebPage") && !node.author && brandAuthor) {
     node.author = brandAuthor;
   }
@@ -316,13 +319,15 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
     "@id": `${homeUrl}#organization`,
     name: config.brandName,
     url: homeUrl,
+    ...(config.contactEmail ? { email: config.contactEmail } : {}),
     ...(config.brandLogo ? { logo: absoluteSiteUrl(config.brandLogo) } : {}),
   } : null;
   const websiteSchema = isHome ? {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${homeUrl}#website`,
-    name: config.title || config.brandName,
+    name: config.brandName,
+    inLanguage: pageLanguage,
     description: config.description,
     url: homeUrl,
     publisher: { "@id": `${homeUrl}#organization` },
@@ -333,7 +338,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // is the Organization above; a real named author comes from the copy's own
   // schema, and without one the content audit says so (an advisory warning).
   const homeRoute = config.routes.find((r) => normalizeRoutePath(r.path) === "/");
-  const lastChecked = latestCheckedAt(content);
+  const lastChecked = route.lastModified || latestCheckedAt(content);
   const jsonLdCtx = {
     title: pageTitle,
     h1: content.h1,
@@ -366,7 +371,17 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
       : synchronizedSchema.value,
     origin,
   ), jsonLdCtx);
-  const pageGraph = mergeJsonLdGraph(ownSchema, [faqSchema, organizationSchema, websiteSchema, breadcrumbSchema]
+  const webPageSchema = {
+    "@type": routePageType(route) || "WebPage",
+    "@id": `${canonical}#webpage`,
+    url: canonical, name: pageTitle, description: pageDescription,
+    inLanguage: pageLanguage,
+    isPartOf: { "@id": `${homeUrl}#website` },
+    publisher: { "@id": `${homeUrl}#organization` },
+    ...(isHome ? { mainEntity: { "@id": `${homeUrl}#remixer` } } : {}),
+    ...(lastChecked ? { dateModified: lastChecked } : {}),
+  };
+  const pageGraph = mergeJsonLdGraph(ownSchema, [webPageSchema, faqSchema, organizationSchema, websiteSchema, breadcrumbSchema]
     .filter(Boolean)
     .map((schema) => rewritePlaceholderJsonLd(schema, origin)));
   return (
@@ -375,6 +390,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         {/* charset, viewport, title and description come from Next metadata
             (generateMetadata, same fallback chain as pageTitle/pageDescription);
             emitting them here too doubled every one of them (2026-10-10). */}
+        {pageGraph && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c") }} />}
         <meta name="shipsite-version" content={deployedVersionId} />
         <link rel="canonical" href={canonical} />
         {alternates.map((alt) => <link key={alt.hrefLang} rel="alternate" hrefLang={alt.hrefLang} href={alt.href} />)}

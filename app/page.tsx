@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     verification: preview ? undefined : { yandex: "7714bf053785afff" },
     robots: preview
       ? { index: false, follow: false }
-      : { index: homeRoute.index, follow: true },
+      : { index: homeRoute.index, follow: true, ...(homeRoute.index ? { "max-image-preview": "large" as const } : {}) },
   };
 }
 

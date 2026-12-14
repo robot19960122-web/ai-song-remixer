@@ -1,6 +1,6 @@
 {
-  "title": "AI Song Remixer | Free Online MP3 Remix Tool",
-  "description": "Remix MP3 or WAV in your browser. Try Slowed + Reverb or Nightcore, compare two edits live, and play, loop or export a clip as a free MP3. No signup.",
+  "title": "AI Song Remixer | Free Online Remix, Nightcore & Reverb",
+  "description": "Remix MP3 or WAV online for free. Make Nightcore or Slowed + Reverb edits, compare versions live, and download a full song or clip. No signup.",
   "h1": "AI Song Remixer",
   "heroText": "AI Song Remixer is a browser-based audio editor. Open an MP3 or WAV, change tempo and effects, compare edits, and download a free MP3 without signing in. Try Nightcore or Slowed + Reverb.",
   "ctas": [
@@ -52,6 +52,11 @@
           "body": "Reduces low-end weight and lifts the highs. This makes bright percussion and plucked notes easier to hear in a crowded mix."
         }
       ]
+    },
+    {
+      "id": "remix-definition",
+      "title": "What does a song remixer change?",
+      "body": "AI Song Remixer makes an alternate edit of one recording by changing its playback speed, tonal balance, dynamics, volume and reverb. Use it to make a faster Nightcore version, a spacious Slowed + Reverb edit, or a focused practice clip. You choose the settings and hear the changes as you listen.\n\nA mashup combines material from two or more songs. AI Song Remixer works on one source file and does not extract vocals, mix separate songs, generate music from a prompt or clone voices. Your audio stays in your browser for processing. [Learn how browser remixing works](/about) or [compare free and paid features](/pricing).  Changing a recording does not give you permission to publish it; use material you own or have permission to edit."
     },
     {
       "id": "listen-to-an-example",
@@ -205,6 +210,14 @@
     {
       "question": "What is the difference between dynamics and volume?",
       "answer": "Dynamics changes the strength of the preset’s tone and compression. Volume changes the overall remix level. You can adjust the controls independently as you listen."
+    },
+    {
+      "question": "Does AI Song Remixer generate music or separate vocals?",
+      "answer": "No. AI Song Remixer changes the tempo, tone, dynamics, volume and reverb of one existing MP3 or WAV. It does not generate new songs, clone voices, isolate stems or combine songs into a mashup."
+    },
+    {
+      "question": "Can I make Nightcore and Slowed + Reverb for free?",
+      "answer": "Yes. Both modes are free without signing in. Nightcore starts at 127% speed and raises pitch. Slowed + Reverb starts at 82% speed, preserves pitch and adds reverb. Adjust the settings, compare two versions and export the full song or selected clip as MP3."
     }
   ],
   "schema": {
@@ -215,7 +228,7 @@
         "@id": "https://ai-song-remixer.com/#remixer",
         "name": "AI Song Remixer",
         "url": "https://ai-song-remixer.com/",
-        "description": "Remix MP3 or WAV in your browser. Try Slowed + Reverb or Nightcore, compare two edits live, and play, loop or export a clip as a free MP3. No signup.",
+        "description": "Remix MP3 or WAV online for free. Make Nightcore or Slowed + Reverb edits, compare versions live, and download a full song or clip. No signup.",
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "Web browser",
         "publisher": {
@@ -224,7 +237,8 @@
         "offers": {
           "@type": "Offer",
           "price": "0",
-          "priceCurrency": "USD"
+          "priceCurrency": "USD",
+          "url": "https://ai-song-remixer.com/"
         },
         "featureList": [
           "Browser-local MP3 and WAV editing",
@@ -233,9 +247,11 @@
           "Waveform clip selection with single playback, looping and fades",
           "Free full-song and clip MP3 downloads without an account",
           "Studio batch export for selected versions as an MP3 or WAV ZIP"
-        ]
+        ],
+        "dateModified": "2026-12-14",
+        "image": "https://ai-song-remixer.com/brand/share-card.png",
+        "isAccessibleForFree": true
       }
-    ],
-    "dateModified": "2026-12-11"
+    ]
   }
 }

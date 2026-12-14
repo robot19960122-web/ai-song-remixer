@@ -8,7 +8,7 @@ export const dynamic = "force-static";
 // and the same frozen copy as llms.txt and the sitemap; nothing is written
 // here that the page does not already say.
 function inline(text: string | undefined | null): string {
-  return String(text ?? "").replace(/\s+/g, " ").trim();
+  return String(text ?? "").replace(/\s+/g, " ").trim().replace(/\]\((\/[^)]+)\)/g, (_, path: string) => `](${absoluteSiteUrl(path)})`);
 }
 
 export async function GET(): Promise<Response> {

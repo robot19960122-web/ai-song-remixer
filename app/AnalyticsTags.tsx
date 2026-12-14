@@ -33,6 +33,7 @@ export default function AnalyticsTags() {
     }
 
     const { ga4, clarity, gtm, cloudflare, plausible } = tags;
+    load("analytics-ahrefs", "https://analytics.ahrefs.com/analytics.js", undefined, { "data-key": "QiiLdkRQwTqDXlq7q0y4YQ" });
     if (ga4) {
       load("analytics-ga4", `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4)}`, () => {
         const dataLayer = (analytics.dataLayer ||= []);

@@ -1,8 +1,8 @@
 {
-  "title": "About AI Song Remixer | How Browser Remixing Works",
-  "description": "Learn how AI Song Remixer uses presets, tempo and dynamics to edit one MP3 or WAV locally in your browser.",
+  "title": "About AI Song Remixer | Features, Audio Processing & Limits",
+  "description": "Learn how AI Song Remixer edits MP3 and WAV locally, how Nightcore differs from Slowed + Reverb, and what free and paid remixing include.",
   "h1": "About AI Song Remixer",
-  "heroText": "AI Song Remixer is a browser tool for making another version of a recording you already have. It edits one MP3 or WAV on your device and exports the full result as an MP3.",
+  "heroText": "AI Song Remixer is a free online audio editor for making a different version of one song. Open a local MP3 or WAV, adjust tempo and effects, compare versions, and download a full-song or clip MP3 without creating an account.",
   "ctas": [
     {
       "label": "Remix a recording",
@@ -13,29 +13,39 @@
   "sections": [
     {
       "id": "method",
-      "title": "How browser remixing works",
-      "body": "After you choose a file, the browser decodes the audio and applies the selected preset, tempo, and dynamics. You can switch between the original and the remix before exporting."
+      "title": "How audio processing works",
+      "body": "AI Song Remixer decodes, plays, changes and exports audio in your browser. Your recording and rendered audio are not uploaded to our servers. The website loads its processing code and example audio from the site. Browser memory, device speed and the source recording affect how long an export takes.\n\nPress Play to hear changes while adjusting tempo, dynamics, volume or reverb. Compare the original with independently configured versions at the same musical position. For a shorter edit, select a waveform range, play it once or loop it, then adjust the clip fades before exporting."
+    },
+    {
+      "id": "modes",
+      "title": "Five starting points for a different version",
+      "body": "Nightcore starts at 127% speed and raises pitch, making a shorter, brighter edit. Slowed + Reverb starts at 82% speed with pitch preservation and adds reverberation for a slower, more spacious version. These are starting settings that you can adjust.\n\nPunch emphasizes low and high frequencies with stronger compression. Warm emphasizes lower frequencies and softens the high end. Clear reduces low-end weight and lifts high frequencies. These three presets shape the whole recording at your chosen tempo; they do not separate the singer from the instruments. [Compare the five modes](/#remix-modes) and [listen to the examples](/#listen-to-an-example)."
     },
     {
       "id": "scope",
-      "title": "What the tool edits",
-      "body": "The remixer changes the whole recording. It works with a single source file. It does not create new music, combine tracks, or isolate vocals and instruments."
+      "title": "Song remixing, mashups and AI generation",
+      "body": "This tool edits one existing recording. A mashup combines material from multiple songs, while stem separation extracts parts such as vocals and drums. AI Song Remixer does neither: it does not generate a new song, clone a voice, isolate stems, or create a new performance from a prompt. The product name does not mean that your audio is sent to a generative AI model.\n\nA tempo or tone change can make a useful practice version or alternate edit. It cannot fix every problem in a recording or recover detail already removed by lossy compression. WAV export avoids an additional MP3 encoding step; converting an MP3 source to WAV does not restore lost detail."
+    },
+    {
+      "id": "free-and-paid",
+      "title": "What is free and when an account helps",
+      "body": "Guest users can use all five modes, adjust effects live, compare two versions, select and loop clips, add fades, and export full-song or clip MP3s. There is no registration or login requirement for these free features.\n\nPlus adds four named versions per song, 30 WAV exports each month and 10 account-saved presets. Studio adds eight named versions, 100 monthly WAV exports, 40 saved presets, and batch MP3 or WAV ZIP export. Each WAV in a batch counts as one WAV export. [Compare current plans and billing details](/pricing)."
     },
     {
       "id": "operator",
-      "title": "Who runs the site",
-      "body": "AI Song Remixer is an independent website. Use the [contact page](/contact) to report a problem or ask how a feature works."
+      "title": "Site information, privacy and corrections",
+      "body": "AI Song Remixer is maintained under the AI Song Remixer brand at ai-song-remixer.com. Google Sign-In is optional for the free editor and identifies an account for saved settings, account activity and subscription features. [Read the privacy policy](/privacy) for account, payment and analytics data handling.\n\nUse recordings you own or have permission to edit. Exporting a remix does not grant new rights to a recording. To report inaccurate information, a playback problem or a billing issue, email [support@ai-song-remixer.com](mailto:support@ai-song-remixer.com). Include the page URL and a description, and leave out passwords and payment-card details."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "AboutPage",
-    "name": "About AI Song Remixer | How Browser Remixing Works",
-    "description": "Learn how AI Song Remixer uses presets, tempo and dynamics to edit one MP3 or WAV locally in your browser.",
+    "name": "About AI Song Remixer | Features, Audio Processing & Limits",
+    "description": "Learn how AI Song Remixer edits MP3 and WAV locally, how Nightcore differs from Slowed + Reverb, and what free and paid remixing include.",
     "url": "https://ai-song-remixer.com/about",
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"
     },
-    "dateModified": "2026-12-09"
+    "dateModified": "2026-12-14"
   }
 }

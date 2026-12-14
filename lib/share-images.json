@@ -1,8 +1,8 @@
 {
-  "/brand/logo.svg": {
-    "src": "/images/derived/share/brand/logo.403e0f23.1200x630.png",
+  "/brand/share-card.png": {
+    "src": "/images/derived/share/brand/share-card.3084a61e.1200x630.jpg",
     "width": 1200,
     "height": 630,
-    "sha": "403e0f233d23ad47b0ea4fd05780092973988b56565e49945c4328d4f4f4f40e"
+    "sha": "3084a61e3d0845eaf7d0ea3802c0f5abc2289a17d66e35057c45daba0b67a76b"
   }
 }

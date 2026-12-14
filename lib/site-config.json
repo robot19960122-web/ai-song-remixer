@@ -1,6 +1,6 @@
 {
   "title": "AI Song Remixer",
-  "description": "Remix one MP3 or WAV in your browser with live A/B comparison, waveform clip playback and looping, and free MP3 downloads without an account.",
+  "description": "Free online song remixer for MP3 and WAV. Make Nightcore or Slowed + Reverb edits, compare versions live, and download MP3 without signing in.",
   "brandName": "AI Song Remixer",
   "domain": "ai-song-remixer.com",
   "language": "en",
@@ -9,8 +9,8 @@
     {
       "path": "/",
       "contentKey": "home",
-      "title": "AI Song Remixer | Free Online MP3 Remix Tool",
-      "description": "Remix MP3 or WAV in your browser. Try Slowed + Reverb or Nightcore, compare two edits live, and play, loop or export a clip as a free MP3. No signup.",
+      "title": "AI Song Remixer | Free Online Remix, Nightcore & Reverb",
+      "description": "Remix MP3 or WAV online for free. Make Nightcore or Slowed + Reverb edits, compare versions live, and download a full song or clip. No signup.",
       "index": true,
       "canonical": "/",
       "navLabel": "AI Song Remixer",
@@ -42,13 +42,13 @@
       "copyContractRef": "copy:eae0d346b72a1a2d1916adfb3edc2189fe4575ba01a371500b7bf41317c6a3cb",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-10"
+      "lastModified": "2026-12-14"
     },
     {
       "path": "/pricing",
       "contentKey": "pricing",
-      "title": "AI Song Remixer Pricing | Free MP3 and WAV Plans",
-      "description": "Remix and export free MP3s with A/B comparison. Plus unlocks four named versions and WAV. Studio adds eight versions and batch MP3 and WAV export.",
+      "title": "AI Song Remixer Pricing | Free, Plus & Studio Plans",
+      "description": "Compare Free, Plus and Studio. Get free MP3 downloads without signup, or upgrade for more remix versions, WAV exports, saved presets and batch export.",
       "index": true,
       "canonical": "/pricing",
       "navLabel": "Pricing",
@@ -71,19 +71,19 @@
       "copyContractRef": "copy:dcf2610093ecc1c876b5e5a47ada0ff8a039c2ea72a5d486eb1424be5bfd86ad",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-10"
+      "lastModified": "2026-12-14"
     },
     {
       "path": "/about",
       "contentKey": "about",
-      "title": "About AI Song Remixer | How Browser Remixing Works",
-      "description": "Learn how AI Song Remixer uses presets, tempo and dynamics to edit one MP3 or WAV locally in your browser.",
-      "index": false,
+      "title": "About AI Song Remixer | Features, Audio Processing & Limits",
+      "description": "Learn how AI Song Remixer edits MP3 and WAV locally, how Nightcore differs from Slowed + Reverb, and what free and paid remixing include.",
+      "index": true,
       "canonical": "/about",
       "navLabel": "About",
       "role": "about",
       "routeArchetype": "article_guide",
-      "indexPolicy": "noindex",
+      "indexPolicy": "index",
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/about",
       "coverageMode": "inherited_template",
@@ -99,7 +99,7 @@
       "copyContractRef": "copy:af4ce4ac9725b109be45809e3762727f95c993146ea541d0569dde4fd57aa6b3",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-09"
+      "lastModified": "2026-12-14"
     },
     {
       "path": "/contact",
@@ -155,7 +155,7 @@
       "copyContractRef": "copy:15bfd6b9326b5e45783c349d3cc621f0eb4b91943523c38cb1b09b482438a5ef",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-10"
+      "lastModified": "2026-12-11"
     },
     {
       "path": "/terms",
@@ -183,7 +183,7 @@
       "copyContractRef": "copy:7f2bfe70fbdf88f9da47eb72780ef01386c8538ed97103ea5cd12a6121c6a2ad",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-09"
+      "lastModified": "2026-12-11"
     },
     {
       "path": "/account",
