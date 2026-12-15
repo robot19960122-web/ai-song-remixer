@@ -22,6 +22,12 @@ const wholeDollars = new Intl.NumberFormat('en-US', {style: 'currency', currency
 const exactDollars = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
 const dollars = (cents: number) => (cents % 100 === 0 ? wholeDollars : exactDollars).format(cents / 100);
 
+type CheckoutMeasurement = {
+  probe: boolean;
+  begin: (plan: string, previous?: string) => string;
+  report: (name: 'checkout_login_required' | 'checkout_error', attempt: string, plan: string) => void;
+};
+
 export function PricingPlans({home = false}: {home?: boolean}) {
   const account = useAccount();
   const [annual, setAnnual] = useState(false);
@@ -30,6 +36,7 @@ export function PricingPlans({home = false}: {home?: boolean}) {
   const [recentResults, setRecentResults] = useState<number | null>(null);
   const [message, setMessage] = useState('');
   const checkoutRequest = useRef<AbortController | null>(null);
+  const checkoutAttempts = useRef(new Map<string, string>());
   const Heading = home ? 'h3' : 'h2';
 
   useEffect(() => {
@@ -71,13 +78,27 @@ export function PricingPlans({home = false}: {home?: boolean}) {
   }, []);
 
   async function subscribe(plan: keyof typeof paidPlans) {
-    if (account.status !== 'signed-in') {
-      document.querySelector<HTMLButtonElement>('[data-shipsite-google-login]:not(:disabled)')?.click();
+    if (checkoutRequest.current) return;
+    const tier = annual ? `${plan}-annual` : plan;
+    const metricPlan = `${plan}_${annual ? 'yearly' : 'monthly'}`;
+    const measurement = (window as Window & {__shipsiteCheckout?: CheckoutMeasurement}).__shipsiteCheckout;
+    const probe = measurement?.probe === true || navigator.webdriver === true;
+    const attempt = measurement?.begin(metricPlan,checkoutAttempts.current.get(tier)) || '';
+    if (attempt) checkoutAttempts.current.set(tier,attempt);
+    function requireLogin() {
+      measurement?.report('checkout_login_required',attempt,metricPlan);
       setMessage('Sign in with Google before subscribing.');
+      if (account.status === 'signed-in' || (account.status === 'signed-out' && account.signInReady)) {
+        const query = new URLSearchParams({billing:tier});
+        if (attempt) query.set('checkout_attempt',attempt);
+        if (probe) query.set('shipsite_qa','1');
+        window.location.assign(`/api/auth/google/start?${query}`);
+      }
+    }
+    if (account.status !== 'signed-in') {
+      requireLogin();
       return;
     }
-
-    if (checkoutRequest.current) return;
     const controller = new AbortController();
     checkoutRequest.current = controller;
     setPending(plan);
@@ -86,9 +107,16 @@ export function PricingPlans({home = false}: {home?: boolean}) {
       const response = await fetch('/api/pay/checkout', {
         method: 'POST',
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', ...(probe ? {'x-shipsite-qa-visit':'browser'} : {})},
         body: JSON.stringify({choice: `${plan}_${annual ? 'year' : 'month'}`}),
       });
+      if (controller.signal.aborted) return;
+      if (response.status === 401) {
+        checkoutRequest.current = null;
+        setPending(null);
+        requireLogin();
+        return;
+      }
       const data = await response.json();
       if (!response.ok || typeof data.url !== 'string') {
         throw new Error(data.error === 'manage_existing_subscription'
@@ -98,6 +126,7 @@ export function PricingPlans({home = false}: {home?: boolean}) {
       if (!controller.signal.aborted) window.location.assign(data.url);
     } catch (error) {
       if (controller.signal.aborted) return;
+      measurement?.report('checkout_error',attempt,metricPlan);
       checkoutRequest.current = null;
       setMessage(error instanceof Error && error.name !== 'TimeoutError' ? error.message : 'Checkout could not be opened. Try again.');
       setPending(null);
@@ -153,7 +182,7 @@ export function PricingPlans({home = false}: {home?: boolean}) {
           <div className="pricing-action">
             {!paid ? <a className="site-button" href={home ? '#song-remix' : '/#song-remix'}>Start a free remix</a>
               : subscriber ? <form action="/api/pay/portal" method="post"><button type="submit">Manage subscription</button></form>
-                : <a className="site-button" href={`/api/pay/checkout?plan=${id}${annual ? '-annual' : ''}`} rel="nofollow" data-shipsite-checkout data-product={`${id}${annual ? '-annual' : ''}`} data-shipsite-cta data-shipsite-moment="page"
+                : <a className="site-button" href={`/api/pay/checkout?plan=${id}${annual ? '-annual' : ''}`} rel="nofollow" data-remix-native-checkout="" data-shipsite-checkout data-product={`${id}${annual ? '-annual' : ''}`} data-shipsite-cta data-shipsite-moment="page"
                       aria-disabled={availability !== 'ready' || account.status === 'loading' || pending !== null}
                       onClick={(event) => {
                         event.preventDefault();

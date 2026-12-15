@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import {readGoogleSession} from './google-auth.mjs';
 import {getRemixAccess, parsePreset, reserveWav, savePreset, settleWav, settleWavBatch} from './remix-entitlements.mjs';
 import {checkoutChoices as choices, paidPlans, freeVersions} from '../lib/remix-plans.mjs';
+import {checkoutMetricPlan, recordCheckoutEvent, siteRequestIsProbe, validCheckoutAttempt} from './site-events.mjs';
 
 const paidEvents = new Set(['invoice.paid','checkout.session.completed','checkout.session.async_payment_succeeded']);
 const lifecycleEvents = new Set(['customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.payment_failed']);
@@ -82,7 +83,10 @@ async function checkout(db,stripe,config,user,choice,origin) {
   if (slot?.stripe_id) {
     let old=await stripe.checkout.sessions.retrieve(slot.stripe_id);
     if (old.status === 'open') {
-      if (slot.choice===choice) return reply({url:safeStripeUrl(old.url,'checkout.stripe.com')});
+      if (slot.choice===choice) {
+        const url=safeStripeUrl(old.url,'checkout.stripe.com');
+        return url ? reply({url}) : fail(503,'checkout_unavailable');
+      }
       // Switching plans can retire an open checkout. A completed one must
       // still be reconciled before any replacement is allowed.
       try { old=await stripe.checkout.sessions.expire(slot.stripe_id); }
@@ -202,17 +206,39 @@ export async function handleBilling(request,env,url) {
   const confirmation=(purchase || manage) && request.method==='GET';
   const form=(purchase || manage) && request.method==='POST' && request.headers.get('Content-Type')?.split(';')[0]==='application/x-www-form-urlencoded';
   const browser=returning || confirmation || form;
+  const tier=url.searchParams.get('plan');
+  const probe=siteRequestIsProbe(request,env);
+  const attempt=purchase && browser && validCheckoutAttempt(url.searchParams.get('checkout_attempt'))
+    ? url.searchParams.get('checkout_attempt') : null;
+  const params=new URLSearchParams();
+  if (attempt) params.set('checkout_attempt',attempt);
+  if (probe) params.set('shipsite_qa','1');
+  // Only the browser confirmation flow is observed here. Native JSON checkout
+  // reports the outcome in the calling page, including transport failures.
+  async function observe(name) {
+    if (!attempt || !Object.hasOwn(tiers,tier) || !env.DB || request.headers.get('DNT')==='1' || request.headers.get('Sec-GPC')==='1') return;
+    try {
+      await recordCheckoutEvent(env.DB,name,path,{plan:checkoutMetricPlan(tiers[tier]),...(probe?{probe:1}:{})},attempt);
+    } catch (error) { console.error('Checkout event could not be stored',error); }
+  }
   try {
     const config=settings(env);
     const signIn=Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
     const ready=config?.enabled===true && signIn && Boolean(config.intro);
     if (request.method==='GET' && (path==='/api/pay/plan' || path==='/api/pay/config')) return reply({enabled:ready,checkout_ready:ready,plans:{free:{versions:freeVersions,wav:0,presets:0,batch:false},...Object.fromEntries(Object.entries(tiers).map(([tier,choice])=>[tier,{...choices[choice],...paidPlans[choices[choice].plan]}]))}});
     if (browser) {
-      const tier=url.searchParams.get('plan');
-      if (!config || (purchase && (!ready || !Object.hasOwn(tiers,tier))) || (form && request.headers.get('Origin')!==url.origin)) return unavailable();
+      if (form && request.headers.get('Origin')!==url.origin) return unavailable();
+      if (!config || (purchase && (!ready || !Object.hasOwn(tiers,tier)))) {
+        await observe('checkout_error');
+        return unavailable();
+      }
       const user=await readGoogleSession(request,env);
-      const destination=manage?'/api/pay/portal':purchase?`/api/pay/checkout?plan=${tier}`:'/account/';
-      if (!user) return page('Sign in with Google to continue.',signIn && !returning?`<p><a href="/api/auth/google/start?billing=${manage?'portal':tier}">Sign in with Google</a></p>`:'<p><a href="/account/">Go to your account</a></p>');
+      const suffix=params.size?'&amp;'+params.toString().replaceAll('&','&amp;'):'';
+      const destination=manage?'/api/pay/portal':purchase?`/api/pay/checkout?plan=${tier}${suffix}`:'/account/';
+      if (!user) {
+        await observe('checkout_login_required');
+        return page('Sign in with Google to continue.',signIn && !returning?`<p><a href="/api/auth/google/start?billing=${manage?'portal':tier}${suffix}">Sign in with Google</a></p>`:'<p><a href="/account/">Go to your account</a></p>');
+      }
       const stripe=new Stripe(env.STRIPE_SECRET_KEY,{timeout:10000,maxNetworkRetries:0,httpClient:Stripe.createFetchHttpClient()});
       if (returning) {
         const sessionId=url.searchParams.get('session_id');
@@ -227,9 +253,14 @@ export async function handleBilling(request,env,url) {
       if (manage && !billing?.customer_id) return page('There is no Stripe subscription to manage for this account.');
       if (confirmation) return page(manage?'Manage or cancel your subscription on Stripe.':`Continue to Stripe to review ${tier.replace('-', ' ')} pricing and payment details.`,`<form method="post" action="${destination}"><button name="continue" value="1">Continue to Stripe</button></form>`);
       if (purchase) {
+        if (probe && env.SHIPSITE_ENVIRONMENT==='production') {
+          await observe('checkout_error');
+          return unavailable();
+        }
         const response=await checkout(env.DB,stripe,config,user,tiers[tier],url.origin);
         const data=await response.json();
         if (response.ok && safeStripeUrl(data.url,'checkout.stripe.com')) return redirect(data.url);
+        await observe('checkout_error');
         if (data.error==='manage_existing_subscription') return redirect('/api/pay/portal');
         return unavailable();
       }
@@ -258,6 +289,7 @@ export async function handleBilling(request,env,url) {
     try { body=JSON.parse(await boundedBody(request,8192)); }
     catch { return fail(400,'invalid_request'); }
     if (path==='/api/pay/checkout') {
+      if (probe && env.SHIPSITE_ENVIRONMENT==='production') return fail(403,'qa_checkout_disabled');
       if (config.enabled!==true) return fail(503,'checkout_unavailable');
       if (typeof body?.choice!=='string' || !Object.hasOwn(choices,body.choice)) return fail(400,'unknown_plan');
       return await checkout(env.DB,stripe,config,user,body.choice,url.origin);
@@ -282,5 +314,8 @@ export async function handleBilling(request,env,url) {
       ? await reserveWav(env.DB,user.google_sub,body.exportId)
       : await settleWav(env.DB,user.google_sub,body.exportId,path.endsWith('/commit'));
     return ok ? reply({ok:true}) : fail(409,'wav_allowance_unavailable');
-  } catch { return browser ? unavailable() : fail(503,'billing_unavailable'); }
+  } catch {
+    if (browser && (!form || request.headers.get('Origin')===url.origin)) await observe('checkout_error');
+    return browser ? unavailable() : fail(503,'billing_unavailable');
+  }
 }
