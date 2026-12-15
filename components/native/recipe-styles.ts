@@ -115,13 +115,18 @@ details { padding-block: 10px; border-bottom: 1px solid var(--line) }
 }
 .remix-icon { display: inline-block; flex: none; width: 1.15em; height: 1.15em; fill: currentColor }
 .remix-tool :is(button, .remix-download) { display: inline-flex; align-items: center; justify-content: center; gap: 9px; font-weight: 650 }
-.remix-drop {
-  display: grid; justify-items: center; align-content: center; gap: 9px; min-height: clamp(215px, 27vw, 345px);
-  border: 1px dashed #7085ac; border-radius: 8px; background: #151d29; padding: 22px; text-align: center;
+.remix-tool .remix-drop {
+  display: grid; width: 100%; justify-items: center; align-content: center; gap: 9px;
+  min-height: clamp(215px, 27vw, 345px); border: 1px dashed #7085ac; border-radius: 8px;
+  background: #151d29; color: var(--text); padding: 22px; text-align: center; font-weight: 400;
 }
-.remix-drop h2 { font-size: clamp(28px, 3.5vw, 48px) }
-.remix-drop p { margin: 0 0 8px; color: var(--text-muted) }
-.remix-drop button { padding-inline: 24px }
+.remix-drop-title { font-size: clamp(28px, 3.5vw, 48px); font-weight: 700; line-height: 1.08; letter-spacing: -.04em }
+.remix-drop-hint { margin-bottom: 8px; color: var(--text-muted) }
+.remix-drop-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 44px; padding: 8px 24px; border: 1px solid var(--accent); border-radius: 7px;
+  background: var(--accent); color: var(--on-accent); font-weight: 650;
+}
 .remix-emblem { display: grid; place-items: center; width: 58px; height: 58px; border: 1px solid #435b85; border-radius: 10px; background: #23344f; color: var(--accent); font-size: 29px }
 .remix-foot, .remix-file, .remix-deck-head, .remix-transport { display: flex; align-items: center; justify-content: space-between; gap: 12px }
 .remix-foot { flex-wrap: wrap; padding-top: 12px }
@@ -149,6 +154,9 @@ details { padding-block: 10px; border-bottom: 1px solid var(--line) }
   display: inline-flex; align-items: center; gap: 7px; position: relative; padding: 8px 13px;
   background: var(--surface); border: 1px solid var(--line); min-height: 44px; border-radius: 6px; font-weight: 650; cursor: pointer;
 }
+.remix-presets { align-items: stretch }
+.remix-preset-description { display: block; color: var(--text-muted); font-size: .78rem; line-height: 1.3; font-weight: 400 }
+.remix-presets label:has(:disabled) { cursor: default; opacity: .58 }
 .remix-presets label:has(:checked) { border-color: var(--accent); background: var(--palette-raised); color: var(--accent) }
 .remix-presets label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px }
 .remix-tool .remix-presets input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; padding: 0 }
@@ -414,8 +422,8 @@ details { padding-block: 10px; border-bottom: 1px solid var(--line) }
   .remix-segments button[data-version] span { display: none }
   .remix-segments button[data-version] { min-width: 44px }
   .remix-presets { grid-template-columns: repeat(6, minmax(0, 1fr)) }
-  .remix-presets label { grid-column: span 2; min-height: 36px; padding-block: 5px }
-  .remix-presets label:nth-child(n+4) { grid-column: span 3; white-space: nowrap }
+  .remix-presets label { grid-column: span 2; min-height: 44px; padding-block: 5px }
+  .remix-presets label:nth-child(n+4) { grid-column: span 3 }
   .remix-presets label:nth-child(n+4) .remix-icon { display: none }
   .remix-clip summary { min-height: 39px; padding-block: 4px; font-size: .86rem }
   .remix-adjust:not([open]) summary { display: list-item }
