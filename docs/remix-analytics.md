@@ -1,5 +1,18 @@
 # Remix analytics
 
+## Anonymous visits
+
+`site_visit` records the existing entrance rule used by the measurement kit: the document starts without a referrer on the same hostname and is not a reload, subject to the site's measurement policy. This includes direct entries and external referrals. An internal link, an in-app navigation or another component mount is not another visit. `page_view` is a different event: it measures pages shown, including pages within a visit. An anonymous visitor would need a cross-visit identifier; this metric is not a visitor count, and does not create such an identifier. Lost referrers can make an internal arrival look direct, as with the existing rule.
+
+The Worker stamps the browser context before app scripts run. A visit uses one random event ID for the document's send and its retry. D1 enforces uniqueness using the existing primary key. The new fact contains no referrer, query string, session ID or order ID. It is written only to the first-party collector; GA4 and other vendor page views are not substitutes for it. Existing `page_view` records and historical totals are not rewritten or backfilled.
+
+The repository's D1 report is `shipsite_daily_visits`: sum `visits` over the relevant UTC dates with `traffic = 'real'`. Query `traffic = 'qa'` separately in the relevant D1 binding. The time basis is server receipt. Any conversion query over `shipsite_events` must exclude rows with `json_extract(props, '$.probe') IS NOT NULL` and use production data only. Never add GA4 sessions, `page_view` counts, or legacy entrance counts to this new series for the same time window.
+
+For manual live QA, start in a clean browser context at `/?shipsite_qa=1`, or send `x-shipsite-qa-visit` on document requests. Keep the marker in the same tab; if tab storage is unavailable, mark every document request before continuing. Preview and `navigator.webdriver` are also classified before tag initialization. Do not run unmarked live QA or exercise real checkout to test this report. Browser tagging here covers the site's event collector and AnalyticsTags; it is not evidence that payment-provider or server-side conversion reports are isolated.
+
+The Shipsite conversion dashboard and vendor property settings are not in this repository. With read access, verify the dashboard's visit input, production binding, probe exclusion on both denominator and numerator, UTC window and cutover date; compare a marked synthetic visit in the QA slice against an unchanged real slice. Until those checks are available, visibility in the live dashboard is unverified.
+
+
 The production editor sends these events to the existing Google Analytics 4 property. One import means one successfully decoded sample or file. The first preview, first choice and preview-to-export events fire once per import.
 
 | Metric | Calculation |
