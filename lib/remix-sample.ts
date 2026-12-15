@@ -1,5 +1,16 @@
 import {encodeWav} from './remix-wav';
 
+export const remixSample = {
+  id: 'late-train',
+  title: 'Late Train',
+  filename: 'Late Train - 122 BPM.wav',
+  examplesAnchor: 'listen-to-an-example',
+  toolAnchor: 'song-remix',
+} as const;
+
+export const loadRemixSampleEvent = 'remix:load-sample';
+export const remixPlaybackEvent = 'remix:request-playback';
+
 export function createRemixSample() {
   const sampleRate = 44100;
   const beat = 60 / 122;
@@ -58,5 +69,5 @@ export function createRemixSample() {
     left[i] = Math.tanh(left[i] * 1.15) * fade;
     right[i] = Math.tanh(right[i] * 1.15) * fade;
   }
-  return new File([encodeWav({sampleRate, channels: [left, right]})], 'Late Train - 122 BPM.wav', {type: 'audio/wav'});
+  return new File([encodeWav({sampleRate, channels: [left, right]})], remixSample.filename, {type: 'audio/wav'});
 }

@@ -159,7 +159,13 @@ async function receiveContact(request, env) {
   } catch { return reply(503); }
 }
 
-import { receiveSiteEvent, recentRemixResults } from './backend/site-events.mjs';
+import { receiveSiteEvent, recentRemixResults, siteMeasurementBootstrap, siteRequestIsProbe } from './backend/site-events.mjs';
+
+let measurementScriptHash;
+function getMeasurementScriptHash() {
+  return measurementScriptHash ??= crypto.subtle.digest('SHA-256', new TextEncoder().encode(siteMeasurementBootstrap))
+    .then(hash => `'sha256-${btoa(String.fromCharCode(...new Uint8Array(hash)))}'`);
+}
 import { handleRemixHistory } from './backend/remix-history.mjs';
 import { handleBilling, isBillingPath } from './backend/stripe-billing.mjs';
 import { handleGoogleAuth, isGoogleAuthPath } from './backend/google-auth.mjs';
@@ -209,6 +215,8 @@ export default {
       headers.set("Cache-Control", "no-store");
     }
     if (env.CF_VERSION_METADATA?.id) headers.set("X-Shipsite-Worker-Version", env.CF_VERSION_METADATA.id);
+    const injectMeasurement = request.method === 'GET' && response.status === 200 && response.body !== null
+      && (headers.get('Content-Type') ?? '').toLowerCase().includes('text/html');
     const enforceScriptSrc = String(env.CSP_SCRIPT_SRC ?? "").toLowerCase() === "enforce";
     if (enforceScriptSrc && (headers.get("Content-Type") ?? "").toLowerCase().includes("text/html")) {
       const manifest = await loadCspManifest(env, request.url);
@@ -218,13 +226,27 @@ export default {
       const hashes = manifest?.routes?.[routeKey];
       if (Array.isArray(hashes)) {
         const hosts = Array.isArray(manifest.hosts) ? manifest.hosts : [];
-        const scriptSrc = ["script-src 'self' 'wasm-unsafe-eval' blob:", ...hosts, ...hashes.map((hash) => `'${hash}'`)].join(" ");
+        const measurementHash = injectMeasurement ? [await getMeasurementScriptHash()] : [];
+        const scriptSrc = ["script-src 'self' 'wasm-unsafe-eval' blob:", ...hosts, ...hashes.map((hash) => `'${hash}'`), ...measurementHash].join(" ");
         headers.set("Content-Security-Policy", `${headers.get("Content-Security-Policy")}; ${scriptSrc}; worker-src 'self' blob:`);
       } else if (manifest) {
         console.warn(`csp-route-unmapped:${routeKey} — withholding script-src (fail-open)`);
       }
     }
     const status = permanentRedirectStatus(response.status);
+    if (injectMeasurement) {
+      const probe = siteRequestIsProbe(request, env);
+      // This HTML contains request-specific measurement context. Never reuse a
+      // production HTML response for a marked QA navigation (or vice versa).
+      headers.set('Cache-Control', 'no-store');
+      headers.delete('ETag');
+      headers.delete('Last-Modified');
+      return new HTMLRewriter().on('head', {
+        element(head) {
+          head.prepend(`<script data-probe="${probe ? '1' : '0'}">${siteMeasurementBootstrap}</script>`, { html: true });
+        },
+      }).transform(new Response(response.body, { status, statusText: response.statusText, headers }));
+    }
     return new Response(response.body, { status, statusText: status === response.status ? response.statusText : "Permanent Redirect", headers });
   },
 };
