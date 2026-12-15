@@ -1,5 +1,6 @@
 import {Closing, Container, Section} from '@/components/Layout';
 import {uiStringsFor} from '@/lib/ui-strings';
+import {remixSample} from '@/lib/remix-sample';
 import type {PageSection} from '@/lib/content';
 import {InlineCopy} from './ReadingCopy';
 import type {NativeRouteProps} from './registry';
@@ -36,7 +37,7 @@ function HomeFeatureSection({section}: {section: PageSection}) {
 export default function HomePage({content, config}: NativeRouteProps) {
   const closing = content.sections.find(section => section.id === 'remix-now');
   const modes = content.sections.find(section => section.id === 'remix-modes');
-  const examples = content.sections.find(section => section.id === 'listen-to-an-example');
+  const examples = content.sections.find(section => section.id === remixSample.examplesAnchor);
   const guide = content.sections.filter(section => section.id.endsWith('-guide'));
 
   const sections = <>
@@ -46,7 +47,7 @@ export default function HomePage({content, config}: NativeRouteProps) {
       <RemixTool strings={uiStringsFor(config.language ?? 'en')} />
       <div className="home-jump-links">
         {modes && <a href="#remix-modes">Compare remix modes <span aria-hidden="true">↓</span></a>}
-        <a href="#listen-to-an-example">Listen to before and after <span aria-hidden="true">↓</span></a>
+        {!!examples?.items?.length && <a href={`#${remixSample.examplesAnchor}`} data-sample={remixSample.id}>Listen to before and after <span aria-hidden="true">↓</span></a>}
         <a href="/privacy">Privacy Policy</a>
         <a href="#free-remixing">What’s free <span aria-hidden="true">↓</span></a>
       </div>

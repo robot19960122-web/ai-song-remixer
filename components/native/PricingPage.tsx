@@ -1,4 +1,5 @@
 import {Container, Section} from '@/components/Layout';
+import {remixSample} from '@/lib/remix-sample';
 import {InlineCopy, CopySection} from './ReadingCopy';
 import {PricingPlans} from './PricingPlans';
 import type {NativeRouteProps} from './registry';
@@ -11,9 +12,10 @@ export default function PricingPage({content}: NativeRouteProps) {
           <h1 id="pricing-title">{content.h1}</h1>
           <p className="lead">{renderCopy(content.heroText)}</p>
         </div>
-        <div id="plans"><p><a href="/#listen-to-an-example">Listen to before and after</a></p>
-      <PricingPlans />
-      </div>
+        <div id="plans">
+          <p><a href={`/#${remixSample.examplesAnchor}`} data-sample={remixSample.id}>Listen to before and after</a></p>
+          <PricingPlans />
+        </div>
       </Container>
     </section>
     {content.sections.filter(section => section.id !== 'plans').map(section => section.id === 'faq' ? (

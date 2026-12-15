@@ -1,7 +1,8 @@
 'use client';
 
 import { track } from '@/lib/shipsite-events';
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useEffectEvent, useRef, useState} from 'react';
+import {createRemixSample, loadRemixSampleEvent, remixPlaybackEvent, remixSample} from '@/lib/remix-sample';
 import {decodeSong, encodeSongMp3, renderSong, type RemixSettings} from '@/lib/remix-engine';
 import {accountNow, useAccount} from '@/components/AccountArea';
 import type {UiStrings} from '@/lib/ui-strings';
@@ -93,6 +94,21 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     };
   }, []);
   useEffect(() => { if (recording) heading.current?.focus({preventScroll: true}); }, [recording]);
+
+  function trySample() {
+    if (busy.current) return;
+    tool.current?.dispatchEvent(new Event(remixPlaybackEvent, {bubbles: true}));
+    try { void choose(createRemixSample(), 'sample'); }
+    catch { setError(t.unreadableSong); }
+  }
+
+  const loadSampleFromPreview = useEffectEvent(trySample);
+  useEffect(() => {
+    const element = tool.current;
+    const load = () => loadSampleFromPreview();
+    element?.addEventListener(loadRemixSampleEvent, load);
+    return () => element?.removeEventListener(loadRemixSampleEvent, load);
+  }, []);
 
   function release(track?: Track) {
     if (!track) return;
@@ -289,7 +305,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     }
   }
 
-  return <section ref={tool} className={`remix-tool${drag ? ' is-dragging' : ''}`} id="song-remix" data-tool="song-remix" data-tool-id="song-remix" data-capability="song-remix" data-operation="song-remix"
+  return <section ref={tool} className={`remix-tool${drag ? ' is-dragging' : ''}`} id={remixSample.toolAnchor} data-tool="song-remix" data-tool-id="song-remix" data-capability="song-remix" data-operation="song-remix"
     onDragOver={event => { event.preventDefault(); if (!busy.current) setDrag(true); }}
     onDragLeave={event => { if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDrag(false); }}
     onDrop={event => { event.preventDefault(); setDrag(false); void choose(event.dataTransfer.files[0]); }}>
@@ -306,10 +322,9 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       <div className="remix-foot">
         <p><RemixIcon name="shield-check" />{t.exportHint}</p>
         <div className="remix-foot-actions">
-          <button type="button" className="remix-quiet" disabled={!!stage || wavBusy} onClick={async () => {
-            try { const {createRemixSample} = await import('@/lib/remix-sample'); void choose(createRemixSample(), 'sample'); }
-            catch { setError(t.unreadableSong); }
-          }}><RemixIcon name="play-circle" />{t.trySample}</button>
+          <button type="button" className="remix-quiet" data-sample={remixSample.id} disabled={!!stage || wavBusy} onClick={trySample}>
+            <RemixIcon name="play-circle" />{t.trySample}
+          </button>
           {showUpgrade && <a className="remix-plan-link" href="#plans">{t.paidTools}<span aria-hidden="true">↓</span></a>}
         </div>
       </div>
