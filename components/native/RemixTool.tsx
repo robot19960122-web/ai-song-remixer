@@ -296,12 +296,13 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     <input ref={picker} hidden type="file" name="source" data-tool-input="source" aria-label={t.chooseFile} accept=".mp3,.wav,audio/mpeg,audio/wav" disabled={!!stage || wavBusy}
       onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void choose(file); }} />
     {!recording ? <div className="remix-empty">
-      <div className="remix-drop">
-        <span className="remix-emblem"><RemixIcon name="file-audio" /></span>
-        <h2>{t.addSong}</h2>
-        <p>{t.dropSong}</p>
-        <button type="button" data-primary disabled={!!stage || wavBusy} onClick={() => picker.current?.click()}><RemixIcon name="folder-open" />{t.chooseFile}</button>
-      </div>
+      <button type="button" className="remix-drop" data-primary disabled={!!stage || wavBusy}
+        aria-label={t.chooseFile} aria-describedby="remix-drop-hint" onClick={() => picker.current?.click()}>
+        <span className="remix-emblem" aria-hidden="true"><RemixIcon name="file-audio" /></span>
+        <span className="remix-drop-title">{t.addSong}</span>
+        <span id="remix-drop-hint" className="remix-drop-hint">{t.dropSong}</span>
+        <span className="remix-drop-cta" aria-hidden="true"><RemixIcon name="folder-open" />{t.chooseFile}</span>
+      </button>
       <div className="remix-foot">
         <p><RemixIcon name="shield-check" />{t.exportHint}</p>
         <div className="remix-foot-actions">
@@ -329,11 +330,21 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       <fieldset disabled={!!stage || wavBusy}>
         <legend><RemixIcon name="sliders-horizontal" />{t.preset}<small>Editing {variant.toUpperCase()}</small></legend>
         <div className="remix-presets">
-          {([['punch', 'lightning'], ['warm', 'fire'], ['clear', 'sparkle'], ['slowed-reverb', 'waveform'], ['nightcore', 'lightning']] as const).map(([preset, icon]) =>
+          {([
+            ['punch', 'lightning', 'Add impact'],
+            ['warm', 'fire', 'Soften the sound'],
+            ['clear', 'sparkle', 'Bring out detail'],
+            ['slowed-reverb', 'waveform', 'Slow down and add space'],
+            ['nightcore', 'lightning', 'Speed up and raise pitch'],
+          ] as const).map(([preset, icon, description]) =>
             <label key={preset}><input type="radio" name="preset" data-tool-input="preset" value={preset} checked={presetName(settings) === preset}
               onChange={() => updateSettings(preset in styles ? styles[preset as keyof typeof styles]
                 : {...settings, direction: preset as RemixSettings['direction'], style: 'classic', reverb: 0}, true)} />
-              <RemixIcon name={icon} />{preset === 'slowed-reverb' ? 'Slowed + Reverb' : preset === 'nightcore' ? 'Nightcore' : t[preset]}</label>)}
+              <RemixIcon name={icon} />
+              <span>{preset === 'slowed-reverb' ? 'Slowed + Reverb' : preset === 'nightcore' ? 'Nightcore' : t[preset]}
+                <small className="remix-preset-description">{description}</small>
+              </span>
+            </label>)}
         </div>
       </fieldset>
       <div className="remix-edit-panels">
