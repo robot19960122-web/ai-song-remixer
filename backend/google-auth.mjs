@@ -1,5 +1,6 @@
 const billingTier = tier => ['portal','plus','studio','plus-annual','studio-annual'].includes(tier) ? tier : 'home';
 import { getRemixAccess } from './remix-entitlements.mjs';
+import { siteRequestIsProbe, validCheckoutAttempt } from './site-events.mjs';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 // Google's OpenID discovery document publishes these endpoints and RS256.
@@ -195,16 +196,19 @@ export async function handleGoogleAuth(request, env, url) {
       code_challenge_method: 'S256',
     }).toString();
     headers.set('Location', google.href);
-    headers.append('Set-Cookie', cookie(transactionCookie, `${state}.${nonce}.${verifier}.${billingTier(url.searchParams.get('billing'))}`, 600));
+    const billing = billingTier(url.searchParams.get('billing'));
+    const attempt = url.searchParams.get('checkout_attempt');
+    const journey = billing !== 'home' && billing !== 'portal' && validCheckoutAttempt(attempt) ? attempt : '-';
+    headers.append('Set-Cookie', cookie(transactionCookie, `${state}.${nonce}.${verifier}.${billing}.${journey}.${Number(siteRequestIsProbe(request,env))}`, 600));
     return new Response(null, { status: 302, headers });
   }
 
   const transaction = request.headers.get('Cookie')?.split(/;\s*/).find((part) => part.startsWith(`${transactionCookie}=`))?.slice(transactionCookie.length + 1);
-  const match = transaction?.match(/^([\w-]{43})\.([\w-]{43})\.([\w-]{43})(?:\.(home|portal|plus|studio|plus-annual|studio-annual))?$/);
+  const match = transaction?.match(/^([\w-]{43})\.([\w-]{43})\.([\w-]{43})(?:\.(home|portal|plus|studio|plus-annual|studio-annual)(?:\.([-a-f0-9]{1,36})\.([01]))?)?$/);
   if (!match || url.searchParams.getAll('state').length !== 1 || url.searchParams.get('state') !== match[1]) {
     return fail(400, 'invalid_oauth_state');
   }
-  const [, , nonce, verifier, billing] = match;
+  const [, , nonce, verifier, billing, attempt, probe] = match;
   headers.append('Set-Cookie', cookie(transactionCookie, '', 0));
   const code = url.searchParams.get('code');
   if (url.searchParams.has('error') || url.searchParams.getAll('code').length !== 1 || !code) return fail(400, 'google_sign_in_cancelled');
@@ -241,6 +245,9 @@ export async function handleGoogleAuth(request, env, url) {
   try {
     await createSession(env, identity, headers);
   } catch { return fail(503, 'google_session_unavailable'); }
-  headers.set('Location', billing === 'portal' ? '/api/pay/portal' : billingTier(billing) === 'home' ? '/' : `/api/pay/checkout?plan=${billing}`);
+  const destination = new URL(billing === 'portal' ? '/api/pay/portal' : billingTier(billing) === 'home' ? '/' : `/api/pay/checkout?plan=${billing}`,url.origin);
+  if (destination.pathname === '/api/pay/checkout' && validCheckoutAttempt(attempt)) destination.searchParams.set('checkout_attempt',attempt);
+  if (probe === '1' || siteRequestIsProbe(request,env)) destination.searchParams.set('shipsite_qa','1');
+  headers.set('Location', destination.pathname+destination.search);
   return new Response(null, { status: 303, headers });
 }

@@ -10,7 +10,73 @@ export function siteRequestIsProbe(request, env) {
     || request.headers.has('x-shipsite-qa-visit') || url.searchParams.get('shipsite_qa') === '1';
 }
 
-// Inserted by the Worker ahead of app scripts. No third-party code or identifiers.
+// Checkout attempts are random, scoped to one journey, and not a visitor or order ID.
+const checkoutNames = new Set(['checkout_click', 'checkout_login_required', 'checkout_error']);
+export const validCheckoutAttempt = value => typeof value === 'string' && visitIdPattern.test(value);
+export const checkoutMetricPlan = choice => ({plus_month:'plus_monthly',plus_year:'plus_yearly',studio_month:'studio_monthly',studio_year:'studio_yearly'})[choice];
+
+export async function recordCheckoutEvent(db, name, path, props, attempt) {
+  if (!checkoutNames.has(name) || !validCheckoutAttempt(attempt)) return;
+  await writeSiteEvent(db, name, path, props, `checkout:${props.probe ? 'qa' : 'real'}:${name}:${attempt}`);
+}
+
+// This function is also embedded in the document bootstrap. Keep it self-contained.
+export function installCheckoutMeasurement(w, probe) {
+  const mayReport = () => w.__shipsiteMeasurementAllowed?.() === true;
+  const legacy = new WeakMap();
+  function report(name, attempt, plan) {
+    if (!attempt || !mayReport()) return;
+    const path = w.location.pathname || '/';
+    const body = JSON.stringify({name, path, event_id:attempt, props:{plan, ...(probe ? {probe:1} : {})}});
+    return (async () => {
+      for (let i = 0; i < 2 && mayReport(); i++) {
+        try {
+          const response = await w.fetch('/api/_site/events', {method:'POST', credentials:'omit', keepalive:true,
+            headers:{'Content-Type':'application/json', ...(probe ? {'x-shipsite-qa-visit':'browser'} : {})}, body});
+          void response.body?.cancel().catch(() => {});
+          if (response.status < 500) return;
+        } catch { /* A lost response may already have committed the event. */ }
+        if (i === 0) await new Promise(resolve => w.setTimeout(resolve,500));
+      }
+    })();
+  }
+  function begin(plan, previous) {
+    if (!mayReport()) return '';
+    if (previous) return previous;
+    const attempt = w.crypto?.randomUUID?.() || '';
+    void report('checkout_click',attempt,plan);
+    return attempt;
+  }
+  function linkPressed(event) {
+    if (!event.isTrusted || (event.type === 'auxclick' ? event.button !== 1 : event.button !== 0)) return;
+    const link = event.target?.closest?.('a[href]');
+    if (!link || link.hasAttribute('data-remix-native-checkout') || link.closest('[disabled],[aria-disabled=true]')) return;
+    const url = new URL(link.href,w.location.href);
+    if (url.origin !== w.location.origin || url.pathname !== '/api/pay/checkout') return;
+    const plan = ({plus:'plus_monthly',studio:'studio_monthly','plus-annual':'plus_yearly','studio-annual':'studio_yearly'})[url.searchParams.get('plan')];
+    if (typeof plan !== 'string') return;
+    const last = legacy.get(link);
+    const previous = event.detail > 1 && last?.plan === plan && event.timeStamp - last.at < 750 ? last.attempt : '';
+    const attempt = begin(plan,previous);
+    legacy.set(link,{plan,attempt,at:event.timeStamp});
+    if (attempt) url.searchParams.set('checkout_attempt',attempt);
+    if (probe) url.searchParams.set('shipsite_qa','1');
+    if (!attempt && !probe) return;
+    link.href = url.href;
+    w.setTimeout(() => {
+      const current = new URL(link.href,w.location.href);
+      if (current.origin !== url.origin || current.pathname !== url.pathname || current.searchParams.get('plan') !== url.searchParams.get('plan')) return;
+      if (attempt && current.searchParams.get('checkout_attempt') === attempt) current.searchParams.delete('checkout_attempt');
+      if (probe && current.searchParams.get('shipsite_qa') === '1') current.searchParams.delete('shipsite_qa');
+      link.href = current.href;
+    },0);
+  }
+  w.document.addEventListener('click',linkPressed,true);
+  w.document.addEventListener('auxclick',linkPressed,true);
+  return {probe,begin,report};
+}
+
+// Inserted by the Worker ahead of app scripts. No third-party code or visitor identifiers.
 export const siteMeasurementBootstrap = `(() => {
   const path = location.pathname || '/';
   const probe = document.currentScript.getAttribute('data-probe') !== '0'
@@ -20,6 +86,7 @@ export const siteMeasurementBootstrap = `(() => {
   try { if (document.referrer) referrerHost = new URL(document.referrer).hostname; } catch {}
   const navigation = window.performance?.getEntriesByType?.('navigation')?.[0];
   window.__shipsiteVisitContext = { probe, path, entrance: referrerHost !== location.hostname && navigation?.type !== 'reload' };
+  window.__shipsiteCheckout = (${installCheckoutMeasurement.toString()})(window, probe);
   if (!probe) return;
   try { window.sessionStorage.setItem('shipsite_qa', '1'); } catch {}
 
@@ -141,7 +208,7 @@ export async function receiveSiteEvent(request, env) {
     event = JSON.parse(body + decoder.decode());
   } catch { return answer(400); }
   if (!event || typeof event.name !== 'string' || !/^[a-z][a-z0-9_]{1,39}$/.test(event.name)
-    || /^(purchase|refund|checkout_started)$/.test(event.name)
+    || /^(purchase|refund|checkout_started|checkout_page_opened|payment_page_opened)$/.test(event.name)
     || typeof event.path !== 'string' || !/^\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]*$/i.test(event.path)
     || event.path.length > 180 || event.path === route
     || (event.props != null && (typeof event.props !== 'object' || Array.isArray(event.props)))) return answer(400);
@@ -154,10 +221,13 @@ export async function receiveSiteEvent(request, env) {
   }
   if (siteRequestIsProbe(request, env)) props.probe = 1;
   const isVisit = event.name === visitName;
-  if (isVisit && (typeof event.event_id !== 'string' || !visitIdPattern.test(event.event_id))) return answer(400);
+  const isCheckout = checkoutNames.has(event.name);
+  if ((isVisit || isCheckout) && !validCheckoutAttempt(event.event_id)) return answer(400);
   if (!env.DB) return answer(503);
   try {
     if (isVisit) await insertSiteEvent(env.DB, `evt_visit_${event.event_id}`, visitName, event.path, props.probe ? { probe: 1 } : {});
+    else if (isCheckout) await recordCheckoutEvent(env.DB, event.name, event.path,
+      {...(props.plan ? {plan:props.plan} : {}), ...(props.probe ? {probe:1} : {})}, event.event_id);
     else await writeSiteEvent(env.DB, event.name, event.path, props);
     return answer(204);
   } catch (error) {
