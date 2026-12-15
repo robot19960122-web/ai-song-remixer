@@ -4,9 +4,12 @@ import { useEffect } from "react";
 import { siteConfig } from "../lib/site-config";
 
 import { flushRemixMetrics } from "../lib/remix-metrics";
+import { mayReport } from "../lib/shipsite-events";
+import { reportSiteVisit } from "../backend/site-events.mjs";
 
 type Clarity = ((...args: unknown[]) => void) & { q?: IArguments[] };
 type AnalyticsWindow = Window & {
+  __shipsiteVisitContext?: { probe: boolean };
   dataLayer?: (IArguments | { "gtm.start": number; event: "gtm.js" })[];
   gtag?: (...args: unknown[]) => void;
   clarity?: Clarity;
@@ -14,10 +17,17 @@ type AnalyticsWindow = Window & {
 
 export default function AnalyticsTags() {
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production" || location.pathname === "/account") return;
-    const tags = siteConfig.analyticsTags;
-    if (!tags) return;
     const analytics = window as AnalyticsWindow;
+    const reportEntrance = () => { void reportSiteVisit(analytics, mayReport); };
+    const afterConsent = () => queueMicrotask(reportEntrance);
+    reportEntrance();
+    window.addEventListener("shipsite:analytics-consent", afterConsent);
+    const cleanup = () => window.removeEventListener("shipsite:analytics-consent", afterConsent);
+
+    // No vendor tags or queued remix replay on QA, preview, or an unclassified document.
+    if (analytics.__shipsiteVisitContext?.probe !== false || process.env.NEXT_PUBLIC_BUILD_ENV !== "production" || location.pathname === "/account") return cleanup;
+    const tags = siteConfig.analyticsTags;
+    if (!tags) return cleanup;
 
     function load(id: string, src: string, bootstrap?: () => void, attributes?: Record<string, string>) {
       if (document.getElementById(id)) return;
@@ -62,6 +72,7 @@ export default function AnalyticsTags() {
     if (plausible?.src && plausible.domain) {
       load("analytics-plausible", plausible.src, undefined, { "data-domain": plausible.domain });
     }
+    return cleanup;
   }, []);
 
   return null;

@@ -1,6 +1,81 @@
 const route = '/api/_site/events';
 const maxBytes = 4096;
 const limits = new Map();
+const visitName = 'site_visit';
+const visitIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+export function siteRequestIsProbe(request, env) {
+  const url = new URL(request.url);
+  return env.SHIPSITE_ENVIRONMENT !== 'production' || url.origin !== env.NEXT_PUBLIC_SITE_URL
+    || request.headers.has('x-shipsite-qa-visit') || url.searchParams.get('shipsite_qa') === '1';
+}
+
+// Inserted by the Worker ahead of app scripts. No third-party code or identifiers.
+export const siteMeasurementBootstrap = `(() => {
+  const path = location.pathname || '/';
+  const probe = document.currentScript.getAttribute('data-probe') !== '0'
+    || navigatorIsAutomated() || new URL(location.href).searchParams.get('shipsite_qa') === '1'
+    || rememberedProbe();
+  let referrerHost = '';
+  try { if (document.referrer) referrerHost = new URL(document.referrer).hostname; } catch {}
+  const navigation = window.performance?.getEntriesByType?.('navigation')?.[0];
+  window.__shipsiteVisitContext = { probe, path, entrance: referrerHost !== location.hostname && navigation?.type !== 'reload' };
+  if (!probe) return;
+  try { window.sessionStorage.setItem('shipsite_qa', '1'); } catch {}
+
+  // The build-owned measurement kit and older first-party helpers use this
+  // collector too. Stamp both transports before they can send their first event.
+  const collect = '/api/_site/events';
+  function collectorUrl(input) {
+    try {
+      const url = new URL(input?.url ?? input, location.href);
+      if (url.origin === location.origin && url.pathname === collect) return url;
+    } catch {}
+    return null;
+  }
+  const fetch = window.fetch;
+  window.fetch = function (input, init) {
+    if (!collectorUrl(input)) return fetch.call(window, input, init);
+    const headers = new Headers(init?.headers ?? input?.headers);
+    headers.set('x-shipsite-qa-visit', 'browser');
+    return fetch.call(window, input, { ...init, headers });
+  };
+  const beacon = window.navigator.sendBeacon;
+  if (typeof beacon === 'function') window.navigator.sendBeacon = function (input, data) {
+    const url = collectorUrl(input);
+    if (!url) return beacon.call(window.navigator, input, data);
+    url.searchParams.set('shipsite_qa', '1');
+    return beacon.call(window.navigator, url.href, data);
+  };
+  function navigatorIsAutomated() { return window.navigator.webdriver === true; }
+  function rememberedProbe() {
+    try { return window.sessionStorage.getItem('shipsite_qa') === '1'; } catch { return false; }
+  }
+})();`;
+
+// One entrance per qualifying document, not one per component mount or per
+// browser. Only this event's retries share its randomly generated id.
+export function reportSiteVisit(w, mayReport) {
+  const context = w.__shipsiteVisitContext;
+  if (!context?.entrance || context.sent || !mayReport()) return;
+  if (!/^\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]*$/i.test(context.path) || context.path.length > 180) return;
+  const eventId = w.crypto?.randomUUID?.();
+  if (!eventId) return;
+  context.sent = true;
+  const body = JSON.stringify({ name: visitName, path: context.path, event_id: eventId, props: context.probe ? { probe: 1 } : {} });
+  return (async () => {
+    for (let attempt = 0; attempt < 2 && mayReport(); attempt++) {
+      try {
+        const response = await w.fetch(route, {
+          method: 'POST', credentials: 'omit', keepalive: true, headers: { 'content-type': 'application/json' }, body,
+        });
+        void response.body?.cancel().catch(() => {});
+        if (response.status < 500) return;
+      } catch { /* A lost response may already have committed the visit. */ }
+      if (attempt === 0) await new Promise(resolve => w.setTimeout(resolve, 500));
+    }
+  })();
+}
 const publicProps = {
   source: /^(file|sample|upload|example)$/,
   tool: /^[a-z][a-z0-9_-]{0,63}$/,
@@ -36,8 +111,12 @@ export async function writeSiteEvent(db, name, path, props, orderKey) {
   const key = orderKey
     ? Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(orderKey))), byte => byte.toString(16).padStart(2, '0')).join('').slice(0, 16)
     : crypto.randomUUID().replaceAll('-', '').slice(0, 16);
+  await insertSiteEvent(db, `evt_${key}`, name, path, props);
+}
+
+async function insertSiteEvent(db, id, name, path, props) {
   await db.prepare('INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING')
-    .bind(`evt_${key}`, name, path, JSON.stringify(props), new Date().toISOString(), '').run();
+    .bind(id, name, path, JSON.stringify(props), new Date().toISOString(), '').run();
 }
 
 export async function receiveSiteEvent(request, env) {
@@ -73,9 +152,13 @@ export async function receiveSiteEvent(request, env) {
     const value = event.props?.[field];
     if (Array.isArray(rule) ? rule.includes(value) : typeof value === 'string' && rule.test(value)) props[field] = value;
   }
+  if (siteRequestIsProbe(request, env)) props.probe = 1;
+  const isVisit = event.name === visitName;
+  if (isVisit && (typeof event.event_id !== 'string' || !visitIdPattern.test(event.event_id))) return answer(400);
   if (!env.DB) return answer(503);
   try {
-    await writeSiteEvent(env.DB, event.name, event.path, props);
+    if (isVisit) await insertSiteEvent(env.DB, `evt_visit_${event.event_id}`, visitName, event.path, props.probe ? { probe: 1 } : {});
+    else await writeSiteEvent(env.DB, event.name, event.path, props);
     return answer(204);
   } catch (error) {
     console.error('Site event could not be stored', error);
