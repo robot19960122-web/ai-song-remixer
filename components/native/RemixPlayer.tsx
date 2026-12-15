@@ -3,6 +3,7 @@
 import {useEffect, useImperativeHandle, useRef, useState, type PointerEvent, type Ref} from 'react';
 import {createRemixEffects, type RemixSettings} from '@/lib/remix-effects';
 import {clipFades, type Clip, minClipLength} from '@/lib/remix-clip';
+import {remixPlaybackEvent} from '@/lib/remix-sample';
 import {type RemixDrafts, type Variant, versionLabel} from '@/lib/remix-versions';
 import type {UiStrings} from '@/lib/ui-strings';
 import {RemixIcon} from './RemixIcon';
@@ -60,10 +61,27 @@ export function RemixPlayer({ref, source, settings, version, enabled, drafts, on
   const selection = marker ?? clip;
   const waveformWidth = source.peaks.length * 3;
 
-  useEffect(() => () => {
-    const active = graph.current;
-    graph.current = null;
-    if (active) void active.context.close().catch(() => undefined);
+  useEffect(() => {
+    const element = audio.current;
+    function stop() {
+      playRequest.current++;
+      element?.pause();
+      setPlayOnce(false);
+    }
+    function yieldPlayback(event: Event) {
+      if (event.target !== element) stop();
+    }
+    document.addEventListener(remixPlaybackEvent, yieldPlayback);
+    window.addEventListener('pagehide', stop);
+    return () => {
+      document.removeEventListener(remixPlaybackEvent, yieldPlayback);
+      window.removeEventListener('pagehide', stop);
+      playRequest.current++;
+      element?.pause();
+      const active = graph.current;
+      graph.current = null;
+      if (active) void active.context.close().catch(() => undefined);
+    };
   }, []);
 
   useEffect(() => {
@@ -172,6 +190,7 @@ export function RemixPlayer({ref, source, settings, version, enabled, drafts, on
     const element = audio.current;
     if (!element || (once && !clip)) return;
     const request = ++playRequest.current;
+    element.dispatchEvent(new Event(remixPlaybackEvent, {bubbles: true}));
     setError(false);
     setPlayOnce(once);
     try {
