@@ -88,7 +88,7 @@
         },
         {
           "title": "Compare two remix versions",
-          "body": "Keep separate tempo, dynamics, volume and reverb settings in Version A and Version B. Switch between them and the original at the same point in the song."
+          "body": "[Open AI Song Remixer](#song-remix) and load one original MP3 or WAV you have permission to remix. Use Select a clip to mark one passage for both versions. Keep the default Punch preset and Tempo at 100% in A and B to preserve the original speed and pitch. Leave A as your reference and change just one setting in B, leaving everything else the same. Turn on Loop clip, start playback, and switch between Version A and Version B as the same passage repeats."
         },
         {
           "title": "Save the song or a clip",
