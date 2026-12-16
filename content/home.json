@@ -29,7 +29,7 @@
         {
           "id": "mode-nightcore",
           "title": "Nightcore",
-          "body": "Starts at 127% of the original speed and raises the pitch as it speeds up. The track gets shorter, vocals sound higher, and beats land closer together."
+          "body": "In AI Song Remixer, Nightcore plays the recording at 127% of its original speed by default. It raises the pitch rather than preserving it, so the track finishes sooner, notes sound higher, and beats land closer together. **Try it with Late Train:** [Open the browser editor](#song-remix) and choose **Try a sample** to load the original Late Train - 122 BPM.wav. If another track is open, use [the listening section](#listen-to-an-example) and choose **Load Late Train in the editor** to replace it. Select **Nightcore** and leave the preset unchanged: Tempo 127%, Dynamics 48%, Volume 100%, Reverb 0%. Don’t select a clip. Choose **Download MP3**, then open the downloaded full track to check its length and compare the pitch of the first synth pluck with the original."
         },
         {
           "id": "mode-slowed-reverb",
