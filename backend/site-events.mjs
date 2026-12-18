@@ -76,6 +76,85 @@ export function installCheckoutMeasurement(w, probe) {
   return {probe,begin,report};
 }
 
+// Embedded separately from the generated kit: paywall_shown is a rendered-card signal,
+// not a viewport signal. Keep the impression ID local to this document and card.
+export function installPaywallViewportMeasurement(w, probe) {
+  if (typeof w.IntersectionObserver !== 'function') return;
+  const doc = w.document;
+  const selector = '[data-shipsite-paywall]';
+  const cards = new Map();
+  const reported = new WeakSet();
+  const allowed = () => w.__shipsiteMeasurementAllowed?.() === true;
+  async function send(body) {
+    for (let i = 0; i < 2 && allowed(); i++) {
+      try {
+        const response = await w.fetch('/api/_site/events', {
+          method: 'POST', credentials: 'omit', keepalive: true, body,
+          headers: {'Content-Type': 'application/json', ...(probe ? {'x-shipsite-qa-visit': 'browser'} : {})},
+        });
+        void response.body?.cancel().catch(() => {});
+        if (response.status < 500) return;
+      } catch { /* A retry must keep the ID of the original impression. */ }
+      if (i === 0) await new Promise(resolve => w.setTimeout(resolve, 500));
+    }
+  }
+  function reportVisible() {
+    if (!allowed() || doc.visibilityState !== 'visible') return;
+    for (const [card, entry] of cards) {
+      if (!entry?.isIntersecting || entry.intersectionRect.width <= 0 || entry.intersectionRect.height <= 0
+          || !card.isConnected || !card.matches(selector) || card.closest('[hidden],[aria-hidden=true]') || reported.has(card)) continue;
+      const rect = card.getBoundingClientRect();
+      if (!(rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0
+          && rect.top < doc.documentElement.clientHeight && rect.left < doc.documentElement.clientWidth)) continue;
+      const style = w.getComputedStyle(card);
+      if (style.visibility !== 'visible' || (card.checkVisibility
+        ? !card.checkVisibility({checkOpacity: true, checkVisibilityCSS: true})
+        : !visibleAncestors(card))) continue;
+      const eventId = w.crypto?.randomUUID?.();
+      if (!eventId) continue;
+      reported.add(card);
+      void send(JSON.stringify({name: 'paywall_in_view', path: w.location.pathname || '/', event_id: eventId,
+        props: probe ? {probe: 1} : {}}));
+    }
+  }
+  function visibleAncestors(card) {
+    for (let node = card; node; node = node.parentElement) {
+      const style = w.getComputedStyle(node);
+      if (style.display === 'none' || Number(style.opacity || 1) === 0) return false;
+    }
+    return true;
+  }
+  const observer = new w.IntersectionObserver(entries => {
+    for (const entry of entries) if (cards.has(entry.target)) cards.set(entry.target, entry);
+    reportVisible();
+  }, {threshold: [0, 0.000001]});
+  let pending = false;
+  function refresh() {
+    if (pending) return;
+    pending = true;
+    w.requestAnimationFrame(() => {
+      pending = false;
+      for (const card of cards.keys()) if (!card.isConnected || !card.matches(selector)) {
+        observer.unobserve(card);
+        cards.delete(card);
+      }
+      for (const card of doc.querySelectorAll(selector)) if (!cards.has(card) && !reported.has(card)) {
+        cards.set(card, null);
+        observer.observe(card);
+      }
+      reportVisible();
+    });
+  }
+  new w.MutationObserver(refresh).observe(doc.documentElement, {subtree: true, childList: true, attributes: true,
+    attributeFilter: ['data-shipsite-paywall', 'hidden', 'aria-hidden', 'class', 'style', 'open', 'data-state']});
+  doc.addEventListener('visibilitychange', refresh);
+  doc.addEventListener('transitionend', refresh, true);
+  doc.addEventListener('animationend', refresh, true);
+  w.addEventListener('shipsite:analytics-consent', refresh);
+  w.addEventListener('load', refresh);
+  refresh();
+}
+
 // Inserted by the Worker ahead of app scripts. No third-party code or visitor identifiers.
 export const siteMeasurementBootstrap = `(() => {
   const path = location.pathname || '/';
@@ -87,6 +166,7 @@ export const siteMeasurementBootstrap = `(() => {
   const navigation = window.performance?.getEntriesByType?.('navigation')?.[0];
   window.__shipsiteVisitContext = { probe, path, entrance: referrerHost !== location.hostname && navigation?.type !== 'reload' };
   window.__shipsiteCheckout = (${installCheckoutMeasurement.toString()})(window, probe);
+  (${installPaywallViewportMeasurement.toString()})(window, probe);
   if (!probe) return;
   try { window.sessionStorage.setItem('shipsite_qa', '1'); } catch {}
 
@@ -180,12 +260,15 @@ function answer(status, headers) {
   return new Response(null, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 }
 
+async function keyedEventId(key) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+  return 'evt_' + Array.from(new Uint8Array(digest).slice(0, 8), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 // All event writes use the same schema; only trusted callers may pass an order key.
 export async function writeSiteEvent(db, name, path, props, orderKey) {
-  const key = orderKey
-    ? Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(orderKey))), byte => byte.toString(16).padStart(2, '0')).join('').slice(0, 16)
-    : crypto.randomUUID().replaceAll('-', '').slice(0, 16);
-  await insertSiteEvent(db, `evt_${key}`, name, path, props);
+  const id = orderKey ? await keyedEventId(orderKey) : `evt_${crypto.randomUUID().replaceAll('-', '').slice(0, 16)}`;
+  await insertSiteEvent(db, id, name, path, props);
 }
 
 async function insertSiteEvent(db, id, name, path, props) {
@@ -228,11 +311,17 @@ export async function receiveSiteEvent(request, env) {
   }
   if (siteRequestIsProbe(request, env)) props.probe = 1;
   const isVisit = event.name === visitName;
+  const isViewport = event.name === 'paywall_in_view';
   const isCheckout = checkoutNames.has(event.name);
-  if ((isVisit || isCheckout) && !validCheckoutAttempt(event.event_id)) return answer(400);
+  if ((isVisit || isViewport || isCheckout) && !validCheckoutAttempt(event.event_id)) return answer(400);
   if (!env.DB) return answer(503);
+  // These names used to be accepted as custom events. Keep the response compatible,
+  // but do not write public rows using server-only evidence names.
+  if (event.name === 'paid_use_success' || event.name === 'billing_evidence_gap') return answer(204);
   try {
     if (isVisit) await insertSiteEvent(env.DB, `evt_visit_${event.event_id}`, visitName, event.path, props.probe ? { probe: 1 } : {});
+    else if (isViewport) await insertSiteEvent(env.DB, `evt_viewport_${props.probe ? 'qa' : 'real'}_${event.event_id}`,
+      event.name, event.path, props.probe ? { probe: 1 } : {});
     else if (isCheckout) await recordCheckoutEvent(env.DB, event.name, event.path,
       {...(props.plan ? {plan:props.plan} : {}), ...(props.probe ? {probe:1} : {})}, event.event_id);
     else await writeSiteEvent(env.DB, event.name, event.path, props);
@@ -241,6 +330,78 @@ export async function receiveSiteEvent(request, env) {
     console.error('Site event could not be stored', error);
     return answer(503);
   }
+}
+
+const funnelSteps = ['site_visit', 'task_start', 'task_complete', 'paywall_in_view', 'checkout_click',
+  'checkout_page_opened', 'payment_success', 'paid_use_success'];
+const checkoutDiagnostics = ['checkout_login_required', 'checkout_created', 'checkout_error'];
+
+function checkTraffic(traffic) {
+  if (traffic !== 'real' && traffic !== 'qa') throw new RangeError('Invalid funnel traffic slice');
+}
+
+// Trusted report reader, not a public route. Whole UTC days, inclusive start and exclusive end.
+// zeroIfCovered must describe this exact slice/window, based on independent coverage checks;
+// the presence of a visit (or even a different billing fact) is not such a check.
+export async function readShipsiteFunnel(db, {fromDay, toDay, traffic, zeroIfCovered = []}) {
+  checkTraffic(traffic);
+  const isDay = day => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)
+    && Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0, 10) === day;
+  if (!isDay(fromDay) || !isDay(toDay) || fromDay >= toDay) throw new RangeError('Invalid funnel UTC window');
+  const from = `${fromDay}T00:00:00.000Z`, to = `${toDay}T00:00:00.000Z`;
+  const {results} = await db.prepare(`
+    SELECT 'site_visit' AS step, SUM(visits) AS count, 0 AS gap FROM shipsite_daily_visits
+    WHERE day_utc >= ? AND day_utc < ? AND traffic = ?
+    UNION ALL
+    SELECT name, COUNT(*), 0 FROM shipsite_events
+    WHERE occurred_at >= ? AND occurred_at < ?
+      AND CASE WHEN json_extract(props, '$.probe') IS NULL THEN 'real' ELSE 'qa' END = ?
+      AND (name IN ('task_start','task_complete','checkout_click','checkout_login_required','checkout_error')
+        OR (name = 'paywall_in_view' AND id GLOB 'evt_viewport_*'))
+    GROUP BY name
+    UNION ALL
+    SELECT event, CASE WHEN event = 'checkout_created' THEN COUNT(*) ELSE COUNT(DISTINCT purchase_ref) END, 0
+    FROM shipsite_billing_funnel_evidence
+    WHERE occurred_at >= ? AND occurred_at < ? AND traffic = ?
+      AND (event = 'checkout_created' OR (event IN ('payment_success','paid_use_success') AND purchase_ref IS NOT NULL))
+    GROUP BY event
+    UNION ALL
+    SELECT unavailable_step, COUNT(*), 1 FROM shipsite_billing_funnel_evidence
+    WHERE occurred_at >= ? AND occurred_at < ? AND traffic = ? AND event = 'billing_evidence_gap'
+    GROUP BY unavailable_step
+  `).bind(fromDay, toDay, traffic, from, to, traffic, from, to, traffic, from, to, traffic).all();
+  const counts = new Map(results.filter(row => !row.gap).map(row => [row.step, Number(row.count ?? 0)]));
+  const gaps = results.filter(row => row.gap && row.step).map(row => row.step).sort();
+  const covered = new Set(zeroIfCovered);
+  const mapStep = step => {
+    if (step === 'checkout_page_opened') return {step, status: 'unobservable', count: null};
+    const observed = counts.get(step) ?? 0;
+    if (gaps.includes(step)) return {step, status: 'missing', count: null, observedCount: observed};
+    if (observed > 0 || covered.has(step)) return {step, status: 'observed', count: observed};
+    return {step, status: 'missing', count: null};
+  };
+  return {fromDay, toDay, traffic, steps: funnelSteps.map(mapStep), diagnostics: checkoutDiagnostics.map(mapStep), gaps};
+}
+
+// Same attempt after login/redirect, then the same purchased entitlement after payment.
+// Returns only positive evidence; aggregate visits/tool events have no journey identifier.
+export async function readCheckoutFunnelAttempt(db, {attempt, traffic}) {
+  checkTraffic(traffic);
+  if (!validCheckoutAttempt(attempt)) throw new RangeError('Invalid funnel attempt');
+  const ids = await Promise.all([...checkoutNames].map(name => keyedEventId(`checkout:${traffic}:${name}:${attempt}`)));
+  const {results} = await db.prepare(`
+    WITH linked AS (
+      SELECT event, purchase_ref FROM shipsite_billing_funnel_evidence
+      WHERE traffic = ? AND checkout_attempt = ? AND event IN ('checkout_created','payment_success')
+    )
+    SELECT name AS event FROM shipsite_events WHERE id IN (?, ?, ?)
+    UNION SELECT event FROM linked
+    UNION SELECT billed.event FROM shipsite_billing_funnel_evidence billed
+      JOIN linked ON linked.event = 'payment_success' AND linked.purchase_ref = billed.purchase_ref
+      WHERE billed.traffic = ? AND billed.event = 'paid_use_success'
+    ORDER BY event
+  `).bind(traffic, attempt, ...ids, traffic).all();
+  return results.map(row => row.event);
 }
 
 // Count successful first previews of visitor files, not demo plays or QA probes.
