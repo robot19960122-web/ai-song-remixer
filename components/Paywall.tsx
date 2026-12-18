@@ -29,12 +29,13 @@
 // gives them). The button links /api/pay/checkout only, rel="nofollow" (a crawler that follows it opens a real
 // checkout). There is no slot for counts, reviews or deadlines.
 //
-// Funnel and experiment marks (selling funnel contract): each card carries data-shipsite-paywall with
-// data-shipsite-moment, data-shipsite-offer and, when given, data-shipsite-variant; its button carries
+// Cards use a viewport observer rather than the generated layout-only paywall scanner.
+// They retain offer, moment and experiment marks; each checkout control carries
 // data-shipsite-cta with the same tags, data-shipsite-checkout and data-product. With `experiment` the card also carries
 // data-experiment and data-variant (lib/experiments.ts applyExperimentAttributes shows the assigned one).
 
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { observePaidCards } from "../lib/remix-metrics";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
 
 export type PaywallMoment = "wait" | "limit" | "result" | "export" | "return";
@@ -165,8 +166,20 @@ function useMomentSlot(moment: PaywallMoment, experiment: PaywallExperiment | un
 
 // ---- Marks ----
 
+function usePaywallView(moment: PaywallMoment, offer: PaywallOffer | null) {
+  const id = offer?.id;
+  const tier = offer?.tierId;
+  return useCallback((card: HTMLElement | null) => {
+    if (!card || !id || !/^[a-z][a-z0-9_-]{0,63}$/.test(id)) return;
+    const plan = tier === 'plus' || tier === 'studio' ? `${tier}_monthly`
+      : tier === 'plus-annual' || tier === 'studio-annual' ? `${tier.slice(0, -7)}_yearly`
+      : tier === 'single' ? 'single' : undefined;
+    return observePaidCards([card], () => ({offer_id: id, plan, where: 'tool', moment: moment === 'export' ? 'export' : 'tool'}), `paywall:${moment}`);
+  }, [id, moment, tier]);
+}
+
 function cardMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Record<string, string> {
-  const out: Record<string, string> = { "data-shipsite-paywall": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id };
+  const out: Record<string, string> = { "data-remix-paywall": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id };
   if (marks.variant && TAG.test(marks.variant)) out["data-shipsite-variant"] = marks.variant;
   if (marks.experiment) { out["data-experiment"] = marks.experiment.id; out["data-variant"] = marks.experiment.variant; }
   return out;
@@ -245,10 +258,11 @@ export function OfferCard({ moment = "result", offer: source, title, bullets, wo
   const offer = checkoutOffer(source);
   const mine = useMomentSlot(moment, marks.experiment, !!offer && !!title?.trim());
   const titleId = useTitleId();
+  const observe = usePaywallView(moment, offer);
   if (!mine || !offer) return null;
   const shown = bullets.map((line) => line.trim()).filter(Boolean).slice(0, 3);
   return (
-    <section aria-labelledby={titleId} {...cardMarks(moment, offer, marks)} style={look.card}>
+    <section ref={observe} aria-labelledby={titleId} {...cardMarks(moment, offer, marks)} style={look.card}>
       <Title level={headingLevel} id={titleId}>{title}</Title>
       {shown.length ? <ul style={look.list}>{shown.map((line) => <li key={line}>{line}</li>)}</ul> : null}
       <Checkout moment={moment} offer={offer} marks={marks} />
@@ -301,6 +315,7 @@ export function WaitCompare({ offer: source, title, freeSeconds, paidSeconds, fr
   const mine = useMomentSlot("wait", marks.experiment, !!offer && !!title?.trim() && waitIsComparable(freeSeconds, paidSeconds));
   const titleId = useTitleId();
   const [hidden, setHidden] = useState(false);
+  const observe = usePaywallView('wait', offer);
   if (hidden || !mine || !offer) return null;
   const free = freeSeconds as number;
   const paid = paidSeconds as number;
@@ -309,7 +324,7 @@ export function WaitCompare({ offer: source, title, freeSeconds, paidSeconds, fr
     // The light line: the pain and the comparison in one row, a text link to the same checkout, never over the tool.
     const hide = () => setHidden(true);
     return (
-      <p id={titleId} {...cardMarks("wait", offer, marks)} style={look.line}>
+      <p ref={observe} id={titleId} {...cardMarks("wait", offer, marks)} style={look.line}>
         <span>{title} · {freeLabel} {say(free)} · {paidLabel} {say(paid)}</span>
         <a href={offer.href} rel="nofollow" {...ctaMarks("wait", offer, marks)} style={look.link}>{offer.button}</a>
         {offer.terms ? <span>{offer.terms}</span> : null}
@@ -318,7 +333,7 @@ export function WaitCompare({ offer: source, title, freeSeconds, paidSeconds, fr
     );
   }
   return (
-    <section aria-labelledby={titleId} {...cardMarks("wait", offer, marks)} style={look.card}>
+    <section ref={observe} aria-labelledby={titleId} {...cardMarks("wait", offer, marks)} style={look.card}>
       <Title level={headingLevel} id={titleId}>{title}</Title>
       <dl style={look.facts}>
         <div style={look.fact}>
@@ -380,10 +395,11 @@ export function LimitCard({ offer: source, title, limit, freeLabel, paidLabel, u
   const mine = useMomentSlot("limit", marks.experiment, !!offer && !!title?.trim()
     && allowanceIsComparable(limit) && (limit.paid !== null || !!unlimitedLabel?.trim()));
   const titleId = useTitleId();
+  const observe = usePaywallView('limit', offer);
   if (!mine || !offer) return null;
   const say = formatValue ?? ((value: number) => formatAllowance(value, limit.unit, lang));
   return (
-    <div id={id} role="group" aria-labelledby={titleId} {...cardMarks("limit", offer, marks)} style={look.card}>
+    <div ref={observe} id={id} role="group" aria-labelledby={titleId} {...cardMarks("limit", offer, marks)} style={look.card}>
       <p id={titleId} role="alert" style={look.title}>{title}</p>
       <dl style={look.facts}>
         <div style={look.fact}>
