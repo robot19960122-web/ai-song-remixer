@@ -2,6 +2,7 @@
 
 import {useRemixCheckout} from '@/lib/use-remix-checkout';
 import {track} from '@/lib/shipsite-events';
+import {observePaidCards} from '@/lib/remix-metrics';
 import {useEffect, useRef, useState} from 'react';
 import {useAccount} from '@/components/AccountArea';
 import {checkoutChoices, freeVersions, paidPlans, plusIntroCents, singleExport} from '@/lib/remix-plans.mjs';
@@ -27,12 +28,20 @@ const dollars = (cents: number) => (cents % 100 === 0 ? wholeDollars : exactDoll
 export function PricingPlans({home = false}: {home?: boolean}) {
   const account = useAccount();
   const [annual, setAnnual] = useState(false);
-  const {availability,pending,message,subscribe,checkoutAttempts}=useRemixCheckout(home);
+  const {availability,pending,message,subscribe}=useRemixCheckout(home);
   const resumed=useRef(false);
   const grid=useRef<HTMLDivElement>(null);
   const Heading = home ? 'h3' : 'h2';
 
+  useEffect(() => observePaidCards(grid.current?.querySelectorAll('[data-tier]:not([data-tier="free"])') ?? [], card => {
+    const tier = card.getAttribute('data-tier');
+    if (tier !== 'plus' && tier !== 'studio' && tier !== 'single') return null;
+    const plan = tier === 'single' ? tier : `${tier}_${annual ? 'yearly' : 'monthly'}`;
+    return {plan, offer_id: plan, where: 'pricing', moment: 'pricing'};
+  }, 'pricing'), [annual]);
+
   useEffect(()=>{
+    if (typeof IntersectionObserver !== 'function') return;
     const seen=new Set<Element>();
     const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting&&!seen.has(entry.target)){
       seen.add(entry.target);track('plan_view',{plan:['plus','studio'].includes((entry.target as HTMLElement).dataset.tier??'')?`${(entry.target as HTMLElement).dataset.tier}_${annual?'yearly':'monthly'}`:((entry.target as HTMLElement).dataset.tier??'single')});
@@ -45,10 +54,10 @@ export function PricingPlans({home = false}: {home?: boolean}) {
     const url=new URL(location.href);const tier=url.searchParams.get('resume_checkout');
     if(!tier || !['single','plus','studio','plus-annual','studio-annual'].includes(tier))return;
     resumed.current=true;
-    const attempt=url.searchParams.get('checkout_attempt');if(attempt)checkoutAttempts.current.set(tier,attempt);
+    const attempt=url.searchParams.get('checkout_attempt');
     const yearly=tier.endsWith('-annual');setAnnual(yearly);
-    url.searchParams.delete('resume_checkout');url.searchParams.delete('checkout_attempt');history.replaceState(null,'',url.pathname+url.search+url.hash);
-    void subscribe(tier.replace('-annual','') as 'plus'|'studio'|'single',yearly);
+    url.searchParams.delete('resume_checkout');url.searchParams.delete('checkout_attempt');history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+    void subscribe(tier.replace('-annual','') as 'plus'|'studio'|'single',yearly,{resume:attempt});
   },[account.status,availability,home]);
 
   return <div className="pricing-plans" ref={grid}>
@@ -101,7 +110,7 @@ export function PricingPlans({home = false}: {home?: boolean}) {
                       aria-disabled={availability !== 'ready' || account.status === 'loading' || pending !== null}
                       onClick={(event) => {
                         event.preventDefault();
-                        if (availability === 'ready' && account.status !== 'loading' && pending === null) void subscribe(id,annual);
+                        if (availability === 'ready' && account.status !== 'loading' && pending === null) void subscribe(id,annual,{trusted:event.nativeEvent.isTrusted});
                       }}>
                   {offer}
                 </a>}
@@ -116,7 +125,7 @@ export function PricingPlans({home = false}: {home?: boolean}) {
       <p className="pricing-amount"><strong>$4.99</strong> once</p>
       <ul><li>One full-song or selected-clip WAV export</li><li>All free editing features included</li><li>Credit stays in your account until used</li><li>No automatic renewal; no saved presets or batch export</li></ul>
       <a className="site-button" href="/api/pay/checkout?plan=single" data-remix-native-checkout="" aria-disabled={availability!=='ready'||account.status==='loading'||pending!==null}
-        onClick={event=>{event.preventDefault();if(availability==='ready'&&account.status!=='loading'&&pending===null)void subscribe('single');}}>Buy one WAV export — $4.99</a>
+        onClick={event=>{event.preventDefault();if(availability==='ready'&&account.status!=='loading'&&pending===null)void subscribe('single',false,{trusted:event.nativeEvent.isTrusted});}}>Buy one WAV export — $4.99</a>
     </article>
     <div className="pricing-billing-terms">
       <p>Cancel in <a href="/account">your account</a> under Manage subscription to stop the next renewal. Paid access normally continues through the period already paid for.</p>

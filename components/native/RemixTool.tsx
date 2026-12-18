@@ -30,6 +30,7 @@ const styles = {
 type ImportMetrics = {
   source: 'file' | 'sample'; start: number; preview?: number; chosen?: boolean; previewExported?: boolean;
   selected?: boolean; looped?: boolean; compared?: boolean;
+  freshRun?: boolean; resultReported?: boolean;
 };
 type Scope = 'full' | 'clip';
 
@@ -195,7 +196,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       savingFile.current.catch(()=>setDraftNotice('This edit could not be stored locally. Keep this page open to preserve it.'));
       setRestoredPosition(0);
       setRecording({file, buffer, track: makeTrack(file, buffer, urls.current)});
-      metrics.current = {source, start};
+      metrics.current = {source, start, freshRun: true};
       trackRemix('remix_import', {remix_source: source});
     } catch {
       if (id === operation.current) {
@@ -244,11 +245,17 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     setDrafts(current => ({...current, [variant]: {settings, name: name || undefined}}));
   }
 
+  function reportResult(attempt: ImportMetrics) {
+    if (!attempt.freshRun || attempt.resultReported) return;
+    attempt.resultReported = true;
+    track('task_complete', {tool: 'remix', source: attempt.source});
+  }
+
   function previewStarted() {
     const attempt = metrics.current;
     if (!attempt || attempt.preview !== undefined) return;
     attempt.preview = performance.now();
-    track('task_complete', {tool: 'remix', source: attempt.source});
+    reportResult(attempt);
     trackRemix('remix_first_preview', {remix_source: attempt.source, remix_variant: variant, value: elapsedMs(attempt.start)});
   }
 
@@ -282,6 +289,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       if (!attempt || !parameters) return;
       trackRemix(success ? 'remix_export_success' : 'remix_export_failed', parameters);
       if (!success) { track('task_error', {tool: 'remix', stage: 'export'}); return; }
+      reportResult(attempt);
       if (!attempt.chosen) {
         attempt.chosen = true;
         trackRemix('remix_version_chosen', {...parameters, value: elapsedMs(attempt.start)});

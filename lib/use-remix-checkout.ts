@@ -5,9 +5,11 @@ import {flushRemixDraft} from '@/lib/remix-session';
 import {paidPlans} from '@/lib/remix-plans.mjs';
 type CheckoutMeasurement = {
   probe: boolean;
-  begin: (plan: string, previous?: string) => string;
+  begin: (plan: string) => string;
   report: (name: 'checkout_login_required' | 'checkout_error', attempt: string, plan: string) => void;
 };
+type CheckoutIntent = {trusted: boolean} | {resume: string | null};
+const checkoutAttemptPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 export function useRemixCheckout(home=false){
   const account=useAccount();
@@ -15,7 +17,6 @@ export function useRemixCheckout(home=false){
   const [pending, setPending] = useState<keyof typeof paidPlans | 'single' | null>(null);
   const [message, setMessage] = useState('');
   const checkoutRequest = useRef<AbortController | null>(null);
-  const checkoutAttempts = useRef(new Map<string, string>());
   useEffect(() => {
     const controller = new AbortController();
     fetch('/api/pay/config', {cache: 'no-store', signal: controller.signal})
@@ -43,19 +44,26 @@ export function useRemixCheckout(home=false){
     };
   }, [home]);
 
-  async function subscribe(plan: keyof typeof paidPlans | 'single', selectedAnnual=false) {
+  async function subscribe(plan: keyof typeof paidPlans | 'single', selectedAnnual: boolean, intent: CheckoutIntent) {
     if (checkoutRequest.current) return;
     const controller = new AbortController();
     checkoutRequest.current = controller;
     setPending(plan);
-    try {await flushRemixDraft();} catch {checkoutRequest.current=null;setPending(null);setMessage('Your edit could not be saved locally. Keep the editor open or clear its draft before continuing.');return;}
-    if(controller.signal.aborted)return;
     const tier = plan==='single'?'single':selectedAnnual ? `${plan}-annual` : plan;
     const metricPlan = plan==='single'?'single':`${plan}_${selectedAnnual ? 'yearly' : 'monthly'}`;
     const measurement = (window as Window & {__shipsiteCheckout?: CheckoutMeasurement}).__shipsiteCheckout;
     const probe = measurement?.probe === true || navigator.webdriver === true;
-    const attempt = measurement?.begin(metricPlan,checkoutAttempts.current.get(tier)) || '';
-    if (attempt) checkoutAttempts.current.set(tier,attempt);
+    // Only a new press starts a measured attempt. A return without a valid
+    // token can still continue checkout, but cannot create a click.
+    const attempt = 'resume' in intent
+      ? (intent.resume && checkoutAttemptPattern.test(intent.resume) ? intent.resume : '')
+      : (intent.trusted ? measurement?.begin(metricPlan) || '' : '');
+    try {await flushRemixDraft();} catch {
+      if (controller.signal.aborted) return;
+      measurement?.report('checkout_error',attempt,metricPlan);
+      checkoutRequest.current=null;setPending(null);setMessage('Your edit could not be saved locally. Keep the editor open or clear its draft before continuing.');return;
+    }
+    if(controller.signal.aborted)return;
     function requireLogin() {
       measurement?.report('checkout_login_required',attempt,metricPlan);
       setMessage('Sign in with Google to continue your purchase.');
@@ -101,5 +109,5 @@ export function useRemixCheckout(home=false){
     }
   }
 
- return {availability,ready:availability==='ready'&&account.status!=='loading',pending,message,subscribe,checkoutAttempts};
+ return {availability,ready:availability==='ready'&&account.status!=='loading',pending,message,subscribe};
 }
