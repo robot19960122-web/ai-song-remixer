@@ -121,20 +121,20 @@
       "body": "Start with your own file or use the practice loop.",
       "steps": [
         {
-          "title": "Open an MP3 or WAV",
-          "body": "Choose a file or drop it into the tool. The free controls in AI Song Remixer are ready as soon as your browser reads the audio."
+          "title": "1. Add your song",
+          "body": "Open your own MP3 or WAV, or try the sample. Your recording is processed on your device."
         },
         {
-          "title": "Press Play and shape the sound",
-          "body": "Try Slowed + Reverb for a spacious mix or Nightcore for a faster, higher-pitched track. Fine-tune each version and use A/B to compare."
+          "title": "2. Shape the sound",
+          "body": "Try Nightcore, Slowed + Reverb, Punch, Warm or Clear. Adjust tempo, dynamics, volume and reverb live."
         },
         {
-          "title": "Preview and refine a clip",
-          "body": "Open Select a clip and drag across the waveform or adjust the start and end sliders. Use Play clip once to hear the cut and fades, or turn on Loop clip for repeated listening while making changes."
+          "title": "3. Compare and refine",
+          "body": "Switch versions at the same passage. Select a clip, loop it and add fades."
         },
         {
-          "title": "Download your remix",
-          "body": "Choose Full song or Selected clip and download the MP3 for free. If you need WAV, Plus and Studio include WAV exports and saved settings."
+          "title": "4. Export your version",
+          "body": "Download MP3 free. Choose a single WAV export or a plan for more versions and reusable presets."
         }
       ]
     },
@@ -201,7 +201,7 @@
     },
     {
       "question": "What comes with a paid plan?",
-      "answer": "Plus includes four named versions per song, 30 monthly WAV exports and 10 saved presets. Studio includes eight named versions, batch MP3 and WAV export, 100 monthly WAV exports and 40 saved presets. See [pricing](/pricing) for billing options."
+      "answer": "Plus includes six named versions per song, 50 monthly WAV exports and 20 saved presets. Studio includes eight named versions, batch MP3 and WAV export, 150 monthly WAV exports and 50 saved presets. See [pricing](/pricing) for billing options."
     },
     {
       "question": "Do I need to click Prepare remix before listening?",
@@ -248,7 +248,7 @@
           "Free full-song and clip MP3 downloads without an account",
           "Studio batch export for selected versions as an MP3 or WAV ZIP"
         ],
-        "dateModified": "2026-12-14",
+        "dateModified": "2026-12-18",
         "image": "https://ai-song-remixer.com/brand/share-card.png",
         "isAccessibleForFree": true
       }

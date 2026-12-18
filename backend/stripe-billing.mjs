@@ -1,8 +1,9 @@
+import {fulfillSingle} from './single-export.mjs';
 import Stripe from 'stripe';
 import {readGoogleSession} from './google-auth.mjs';
 import {getRemixAccess, parsePreset, reserveWav, savePreset, settleWav, settleWavBatch} from './remix-entitlements.mjs';
 import {checkoutChoices as choices, paidPlans, freeVersions} from '../lib/remix-plans.mjs';
-import {checkoutMetricPlan, recordCheckoutEvent, siteRequestIsProbe, validCheckoutAttempt} from './site-events.mjs';
+import {checkoutMetricPlan, recordCheckoutEvent, siteRequestIsProbe, validCheckoutAttempt,writeSiteEvent} from './site-events.mjs';
 
 const paidEvents = new Set(['invoice.paid','checkout.session.completed','checkout.session.async_payment_succeeded']);
 const lifecycleEvents = new Set(['customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.payment_failed']);
@@ -24,6 +25,7 @@ function settings(env) {
   const prefix = live ? /^(sk|rk)_live_/ : /^(sk|rk)_test_/;
   if (config.livemode !== live || !prefix.test(env.STRIPE_SECRET_KEY) || !/^acct_\w+$/.test(config.account)
       || Object.keys(choices).some(choice => !/^price_\w+$/.test(config.prices?.[choice] ?? ''))) return null;
+  config.singlePrice=config.prices.single;
   return config;
 }
 
@@ -61,7 +63,7 @@ async function checkout(db,stripe,config,user,choice,origin) {
   if (!priceSpec) return fail(400,'unknown_plan');
   const billing=await stripeCustomer(db,stripe,user);
   if (!billing || billing.risk_hold) return fail(409,'billing_review');
-  if (billing.subscription_id) {
+  if (choice!=='single' && billing.subscription_id) {
     const current=await stripe.subscriptions.retrieve(billing.subscription_id);
     if (!['canceled','incomplete_expired'].includes(current.status)) return fail(409,'manage_existing_subscription');
   }
@@ -93,6 +95,9 @@ async function checkout(db,stripe,config,user,choice,origin) {
       catch { old=await stripe.checkout.sessions.retrieve(slot.stripe_id); }
       if (old.status==='open') return fail(503,'checkout_unavailable');
     }
+    if(old.mode==='payment' && old.status==='complete' && old.payment_status==='paid') {
+      return fail(409,'single_export_already_paid');
+    }
     if (old.status !== 'expired') {
       const subscribed=id(old.subscription);
       if (!subscribed || !['canceled','incomplete_expired'].includes((await stripe.subscriptions.retrieve(subscribed)).status)) {
@@ -110,11 +115,12 @@ async function checkout(db,stripe,config,user,choice,origin) {
   if (!slot || slot.choice !== choice || slot.created_at + 3600 < nowSeconds()) return fail(409,'checkout_in_progress');
   const price=await stripe.prices.retrieve(config.prices[choice]);
   if (!price.active || price.livemode!==config.livemode || price.unit_amount!==priceSpec.amount || price.currency!=='usd'
-      || price.recurring?.interval!==priceSpec.interval || price.recurring?.interval_count!==1) return fail(503,'price_unavailable');
+      || (choice==='single' ? !!price.recurring : price.recurring?.interval!==priceSpec.interval || price.recurring?.interval_count!==1)) return fail(503,'price_unavailable');
   const discount=choice==='plus_month' && !billing.ever_paid ? config.intro : undefined;
   if (choice==='plus_month' && !billing.ever_paid && !discount) return fail(503,'price_unavailable');
   const session=await stripe.checkout.sessions.create({
-    mode:'subscription',
+    mode:choice==='single'?'payment':'subscription',
+    adaptive_pricing:{enabled:false},
     integration_identifier:'ai-song-remixer-lwdrkzsx',
     customer:billing.customer_id,
     line_items:[{price:price.id,quantity:1}],
@@ -123,6 +129,7 @@ async function checkout(db,stripe,config,user,choice,origin) {
     success_url:origin+'/api/pay/return?session_id={CHECKOUT_SESSION_ID}',
     cancel_url:origin+'/pricing?checkout=cancelled',
   },{idempotencyKey:'remixer-checkout-'+slot.attempt});
+  await writeSiteEvent(db,'checkout_created','/pricing',{plan:checkoutMetricPlan(choice),...(!config.livemode?{probe:1}:{})},'checkout-created:'+session.id);
   const url=safeStripeUrl(session.url,'checkout.stripe.com');
   if (!url) return fail(503,'checkout_unavailable');
   await db.prepare('UPDATE remix_checkout SET stripe_id = ? WHERE attempt = ?').bind(session.id,slot.attempt).run();
@@ -154,7 +161,7 @@ async function syncSubscription(db,stripe,config,subscriptionId,invoiceId) {
   if (billing.subscription_id && billing.subscription_id!==subscriptionId
       && (billing.subscription_created>subscription.created || (billing.eligible && billing.paid_until>nowSeconds()))) return;
   const item=subscription.items?.data?.length===1 ? subscription.items.data[0] : null;
-  const choice=Object.keys(choices).find(key=>config.prices[key]===item?.price?.id);
+  const choice=Object.keys(choices).find(key=>config.prices[key]===item?.price?.id) ?? config.legacyPrices?.[item?.price?.id];
   if (!choice) throw new Error('Subscription price mismatch');
   const active=subscription.status==='active' || subscription.status==='past_due';
   const paid=active ? await paidPeriod(stripe,invoiceId ?? id(subscription.latest_invoice),subscriptionId,customer,item.price.id) : 0;
@@ -163,6 +170,7 @@ async function syncSubscription(db,stripe,config,subscriptionId,invoiceId) {
   const update=await db.prepare(`UPDATE remix_billing_accounts SET subscription_id=?,subscription_created=?,plan=?,cycle_anchor=?,
     paid_until=?,ever_paid=MAX(ever_paid,?),eligible=?,revision=revision+1 WHERE customer_id=? AND revision=?`)
     .bind(subscriptionId,subscription.created,choices[choice].plan,subscription.start_date,Math.max(previous,paid),Number(paid>0),eligible,customer,billing.revision).run();
+  if(paid>0)await writeSiteEvent(db,'payment_success','/pricing',{plan:choices[choice].plan,...(!config.livemode?{probe:1}:{})},'paid:'+ (invoiceId ?? id(subscription.latest_invoice)));
   if (update.meta.changes!==1) throw new Error('Concurrent subscription observation');
 }
 
@@ -179,6 +187,7 @@ async function webhook(request,env,stripe,config) {
   if (riskEvents.has(type)) {
     const charge=object.object==='charge' ? object : object.charge ? await stripe.charges.retrieve(id(object.charge)) : null;
     const customer=id(charge?.customer);
+    if(charge?.payment_intent)await db.prepare('UPDATE remix_export_credits SET revoked=1 WHERE payment_intent=?').bind(id(charge.payment_intent)).run();
     if (customer) await db.prepare('UPDATE remix_billing_accounts SET risk_hold=1, revision=revision+1 WHERE customer_id=?').bind(customer).run();
   } else if (type==='checkout.session.expired' || type==='checkout.session.async_payment_failed') {
     await db.prepare('DELETE FROM remix_checkout WHERE stripe_id=?').bind(object.id).run();
@@ -188,15 +197,21 @@ async function webhook(request,env,stripe,config) {
     if (object.object==='invoice') { subscription=invoiceSubscription(object); if(type==='invoice.paid') invoice=object.id; }
     if (object.object==='subscription') subscription=object.id;
     if (object.object==='checkout.session' && object.payment_status==='paid') subscription=id(object.subscription);
+    if(object.object==='checkout.session' && object.mode==='payment' && object.payment_status==='paid') {
+      if(await fulfillSingle(db,stripe,config,object.id)) {
+        await writeSiteEvent(db,'payment_success','/pricing',{plan:'single',...(!config.livemode?{probe:1}:{})},'paid:'+object.id);
+        await db.prepare('DELETE FROM remix_checkout WHERE stripe_id=?').bind(object.id).run();
+      } else throw Error('Unverified single payment');
+    }
     if (subscription) await syncSubscription(db,stripe,config,subscription,invoice);
   }
   await db.prepare('INSERT OR IGNORE INTO remix_stripe_events (event_id,processed_at) VALUES (?,?)').bind(event.id,nowSeconds()).run();
   return reply({received:true});
 }
 
-const tiers = Object.freeze({plus:'plus_month',studio:'studio_month','plus-annual':'plus_year','studio-annual':'studio_year'});
+const tiers = Object.freeze({single:'single',plus:'plus_month',studio:'studio_month','plus-annual':'plus_year','studio-annual':'studio_year'});
 const redirect = location => new Response(null,{status:303,headers:{Location:location,'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
-const page = (message,action='') => new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Billing | AI Song Remixer</title><main><h1>Subscription billing</h1><p>${message}</p>${action}<p><a href="/pricing/">Back to pricing</a> · <a href="/account/">Account</a></p></main></html>`,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','Strict-Transport-Security':'max-age=31536000','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com"}});
+const page = (message,action='') => new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Billing | AI Song Remixer</title><main><h1>Subscription billing</h1><p>${message}</p>${action}<p><a href="/pricing">Back to pricing</a> · <a href="/account">Account</a></p></main></html>`,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','Strict-Transport-Security':'max-age=31536000','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com"}});
 const unavailable = () => page('Billing could not be opened. Return to pricing or check your account.');
 
 export async function handleBilling(request,env,url) {
@@ -234,10 +249,10 @@ export async function handleBilling(request,env,url) {
       }
       const user=await readGoogleSession(request,env);
       const suffix=params.size?'&amp;'+params.toString().replaceAll('&','&amp;'):'';
-      const destination=manage?'/api/pay/portal':purchase?`/api/pay/checkout?plan=${tier}${suffix}`:'/account/';
+      const destination=manage?'/api/pay/portal':purchase?`/api/pay/checkout?plan=${tier}${suffix}`:'/account';
       if (!user) {
         await observe('checkout_login_required');
-        return page('Sign in with Google to continue.',signIn && !returning?`<p><a href="/api/auth/google/start?billing=${manage?'portal':tier}${suffix}">Sign in with Google</a></p>`:'<p><a href="/account/">Go to your account</a></p>');
+        return page('Sign in with Google to continue.',signIn && !returning?`<p><a href="/api/auth/google/start?billing=${manage?'portal':tier}${suffix}">Sign in with Google</a></p>`:'<p><a href="/account">Go to your account</a></p>');
       }
       const stripe=new Stripe(env.STRIPE_SECRET_KEY,{timeout:10000,maxNetworkRetries:0,httpClient:Stripe.createFetchHttpClient()});
       if (returning) {
@@ -247,7 +262,7 @@ export async function handleBilling(request,env,url) {
           const session=await stripe.checkout.sessions.retrieve(sessionId);
           if (session.livemode===config.livemode && session.mode==='subscription' && id(session.customer)===billing.customer_id && session.status==='complete' && session.payment_status==='paid' && id(session.subscription)) await syncSubscription(env.DB,stripe,config,id(session.subscription));
         }
-        return redirect('/pricing/?checkout=returned');
+        return redirect('/pricing?checkout=returned');
       }
       const billing=manage?await account(env.DB,user.google_sub):null;
       if (manage && !billing?.customer_id) return page('There is no Stripe subscription to manage for this account.');
@@ -264,7 +279,7 @@ export async function handleBilling(request,env,url) {
         if (data.error==='manage_existing_subscription') return redirect('/api/pay/portal');
         return unavailable();
       }
-      const portal=await stripe.billingPortal.sessions.create({customer:billing.customer_id,return_url:url.origin+'/account/'});
+      const portal=await stripe.billingPortal.sessions.create({customer:billing.customer_id,return_url:url.origin+'/account'});
       const location=safeStripeUrl(portal.url,'billing.stripe.com');
       return location?redirect(location):unavailable();
     }

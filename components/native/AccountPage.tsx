@@ -7,7 +7,7 @@ import {paidPlans} from '@/lib/remix-plans.mjs';
 import {RemixIcon} from './RemixIcon';
 
 type Activity = {id: string; kind: 'remix' | 'wav'; state: keyof typeof activityLabels; at: number};
-type Access = {wavRemaining: number; presets: unknown[]; resetAt: number | null};
+type Access = {singleCredits:number; subscriptionWavRemaining:number; wavRemaining: number; presets: unknown[]; resetAt: number | null};
 const activityLabels = {
   prepared: 'Succeeded', failed: 'Failed', exported: 'Exported',
   released: 'Not completed', expired: 'Expired', pending: 'In progress',
@@ -66,12 +66,13 @@ export default function AccountPage() {
               <h2 id="account-plan">{paid ? paid.name : 'Free'} plan</h2>
               {paid ? <>
                 <dl>
-                  <div><dt>WAV exports left</dt><dd>{usage ? `${usage.wavRemaining} / ${paid.wav}` : '—'}</dd></div>
+                  <div><dt>WAV exports left</dt><dd>{usage ? `${usage.subscriptionWavRemaining} / ${paid.wav}` : '—'}</dd></div>
                   <div><dt>Saved presets</dt><dd>{usage ? `${usage.presets.length} / ${paid.presets}` : '—'}</dd></div>
                   {usage?.resetAt && <div><dt>Allowance resets</dt><dd>{dateTime.format(usage.resetAt * 1000)} UTC</dd></div>}
                 </dl>
                 {usage === null && <p role="status">Usage could not load.</p>}
               </> : <p>Remix MP3 or WAV files, compare versions and download full MP3s for free.</p>}
+              <p>Available WAV exports{usage ? `: ${usage.wavRemaining}` : ' loading…'}. One-time credits{usage ? `: ${usage.singleCredits}` : ''} remain available until used.</p>
               <div className="account-actions">
                 <a className="site-button" href="/pricing">{paid ? 'Compare plans' : 'View paid plans'}</a>
                 {account.subscription && <form action="/api/pay/portal" method="post"><button type="submit">Manage subscription</button></form>}

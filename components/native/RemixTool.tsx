@@ -1,5 +1,6 @@
 'use client';
 
+import {loadRemixSession, saveRemixFile, saveRemixSession, clearRemixSession} from '@/lib/remix-session';
 import { track } from '@/lib/shipsite-events';
 import {useEffect, useEffectEvent, useRef, useState} from 'react';
 import {createRemixSample, loadRemixSampleEvent, remixPlaybackEvent, remixSample} from '@/lib/remix-sample';
@@ -84,6 +85,48 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
   const [stage, setStage] = useState<{label: string; percent: number}>();
   const [error, setError] = useState('');
   const [exported, setExported] = useState(false);
+  const [restoredPosition, setRestoredPosition] = useState(0);
+  const [draftNotice, setDraftNotice] = useState('');
+  const [draftReady, setDraftReady] = useState(false);
+  const savingFile = useRef<Promise<void>>(Promise.resolve());
+  const snapshot = useRef<() => void>(() => {});
+  useEffect(() => {
+    let cancelled=false;
+    const revision=operation.current;
+    void loadRemixSession().then(async saved => {
+      if(!saved || cancelled || operation.current!==revision)return;
+      const buffer=await decodeSong(await saved.file.arrayBuffer());
+      if(cancelled || operation.current!==revision)return;
+      const state=saved.state;
+      setDrafts(state.drafts);setVariant(state.editing);setVersion(state.monitor);
+      setClip(state.clip);setScope(state.scope);setLoop(state.loop);setSelecting(state.selecting);setAdjustOpen(state.adjustOpen);
+      setRestoredPosition(state.position);
+      metrics.current={source:state.source,start:performance.now(),...(state.previewed?{preview:performance.now()}: {})};
+      setRecording({file:saved.file,buffer,track:makeTrack(saved.file,buffer,urls.current)});
+      setDraftNotice('Your previous edit was restored on this device.');
+      track('draft_restored',{tool:'remix'});
+    }).catch(()=>setDraftNotice('Local draft storage is unavailable. Keep this page open to preserve your edit.'))
+      .finally(()=>{if(!cancelled)setDraftReady(true);});
+    return ()=>{cancelled=true;};
+  },[]);
+  snapshot.current=()=>{
+    if(!recording || !draftReady)return;
+    const state={drafts,editing,monitor,clip,scope,loop,selecting,adjustOpen,position:transport.current?.position()??restoredPosition,
+      source:metrics.current?.source??'file',previewed:!!metrics.current?.preview,savedAt:Date.now()};
+    const generation=operation.current;
+    void savingFile.current.then(()=>{if(operation.current===generation)return saveRemixSession(state);}).catch(()=>setDraftNotice('Could not save this draft locally. Keep this page open to preserve your edit.'));
+  };
+  useEffect(()=>{
+    const timer=setTimeout(()=>snapshot.current(),500);
+    return ()=>clearTimeout(timer);
+  },[drafts,editing,monitor,clip,scope,loop,selecting,adjustOpen,recording,draftReady]);
+  useEffect(()=>{
+    const save=()=>snapshot.current();
+    const link=(event:MouseEvent)=>{if((event.target as Element)?.closest('a[href]'))save();};
+    window.addEventListener('pagehide',save);document.addEventListener('click',link,true);
+    const timer=setInterval(save,5000);
+    return ()=>{save();clearInterval(timer);window.removeEventListener('pagehide',save);document.removeEventListener('click',link,true);};
+  },[]);
 
   useEffect(() => {
     const allocated = urls.current;
@@ -139,6 +182,9 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       setLoop(false);
       setSelecting(false);
       release(recording?.track);
+      savingFile.current=savingFile.current.catch(()=>{}).then(()=>saveRemixFile(file));
+      savingFile.current.catch(()=>setDraftNotice('This edit could not be stored locally. Keep this page open to preserve it.'));
+      setRestoredPosition(0);
       setRecording({file, buffer, track: makeTrack(file, buffer, urls.current)});
       metrics.current = {source, start};
       trackRemix('remix_import', {remix_source: source});
@@ -336,7 +382,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
         <button type="button" className="remix-quiet" disabled={!!stage || wavBusy} onClick={() => picker.current?.click()}><RemixIcon name="arrows-clockwise" />{t.changeFile}</button>
       </div>
       <div data-tool-output data-state={stage ? 'working' : exported ? 'success' : 'ready'}>
-        <RemixPlayer ref={transport} key={recording.track.url} source={recording.track} settings={settings} version={version} enabled={enabled} drafts={plan ? drafts : {}} onVersionChange={listen}
+        <RemixPlayer initialPosition={restoredPosition} ref={transport} key={recording.track.url} source={recording.track} settings={settings} version={version} enabled={enabled} drafts={plan ? drafts : {}} onVersionChange={listen}
           onPreview={previewStarted} clip={clip} loop={loop} selecting={selecting} onRange={selectRange} strings={t} />
       </div>
       {plan && <RemixVersions key={`${recording.track.url}:${variant}`} drafts={drafts} variant={variant} enabled={enabled} limit={versionLimit}
@@ -399,7 +445,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
             <RemixIcon name="download-simple" />{t.downloadMp3}
           </button>
           <p className="remix-free-note">{t.freeExportNote}</p>
-          {exported && <p className="remix-export-status" role="status">{t.downloadStarted}</p>}
+          {exported && <p className="remix-export-status" role="status">{t.downloadStarted} <a href="#single-export" onClick={()=>track('upgrade_click',{feature:'wav'})}>Need a WAV? Export once for $4.99.</a></p>}
         </div>
         {showUpgrade && <aside className="remix-upgrade" aria-label={t.paidTools}>
           <span className="remix-upgrade-icon"><RemixIcon name="waveform" /></span>
@@ -422,6 +468,11 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
             if (parameters) trackRemix(success ? 'remix_batch_export_success' : 'remix_batch_export_failed', parameters);
           };
         }} />}
+      {showUpgrade && <div className="remix-locked-tools" aria-label="Optional export upgrades">
+        {([['wav','Download WAV · $4.99 once'],['presets','Save these settings · Plus'],['versions','Up to 6 versions · Plus'],['batch','Batch ZIP export · Studio']] as const).map(([feature,label])=><a key={feature} href={feature==='wav'?'#single-export':'#plans'} onClick={()=>{
+          track('paid_feature_attempt',{feature});track('upgrade_click',{feature});
+        }}><span aria-hidden="true">↗</span>{label}</a>)}
+      </div>}
       <RemixPaidTools render={getMix} filename={exportName} disabled={!!stage || wavBusy}
         onExport={() => {
           busy.current = true;
@@ -436,6 +487,11 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
         settings={{...settings, dynamics: settings.strength}}
         onPreset={value => updateSettings({...value, strength: value.dynamics}, true)} />
     </>}
+    {draftNotice && <p role="status" className="remix-live-hint">{draftNotice}</p>}
+    {recording && <button type="button" className="remix-quiet" disabled={!!stage || wavBusy} onClick={()=>{
+      operation.current++; release(recording.track);setRecording(undefined);setDrafts(initialDrafts());setClip(undefined);setLoop(false);setDraftNotice('Local draft cleared.');
+      savingFile.current=savingFile.current.catch(()=>{}).then(()=>clearRemixSession());
+    }}>Clear song and local draft</button>}
     {stage && <div className="remix-progress"><p role="status">{stage.label}</p><progress aria-label={stage.label} max={100} value={stage.percent} /></div>}
     {error && <p className="remix-error" role="alert">{error}</p>}
   </section>;

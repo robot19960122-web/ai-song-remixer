@@ -16,7 +16,7 @@ const checkoutPath = '/api/pay/checkout?plan=plus&checkout_attempt='+attempt;
 function fixture(t) {
   const sql = new DatabaseSync(':memory:');
   t.after(() => sql.close());
-  for (const file of ['0002_google_auth.sql','0004_billing.sql','0006_preset_volume.sql','0007_preset_styles.sql']) {
+  for (const file of ['0002_google_auth.sql','0004_billing.sql','0006_preset_volume.sql','0007_preset_styles.sql','0010_single_exports.sql']) {
     sql.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
   }
   sql.exec(`CREATE TABLE shipsite_events (id TEXT PRIMARY KEY, name TEXT, path TEXT, props TEXT, occurred_at TEXT, sid TEXT);
@@ -40,7 +40,7 @@ function fixture(t) {
     .run(hash.toString('base64url'),'user',Math.floor(Date.now()/1000)+3600);
   const env = {DB:db, SHIPSITE_ENVIRONMENT:'preview', NEXT_PUBLIC_SITE_URL:origin,
     GOOGLE_CLIENT_ID:'local', GOOGLE_CLIENT_SECRET:'local', STRIPE_SECRET_KEY:'sk_test_fixture', STRIPE_WEBHOOK_SECRET:secret,
-    BILLING_CONFIG:JSON.stringify({enabled:true,livemode:false,account:'acct_fixture',intro:'coupon_fixture',prices:{plus_month:'price_plus',plus_year:'price_plus_y',studio_month:'price_studio',studio_year:'price_studio_y'}})};
+    BILLING_CONFIG:JSON.stringify({enabled:true,livemode:false,account:'acct_fixture',intro:'coupon_fixture',prices:{single:'price_single',plus_month:'price_plus',plus_year:'price_plus_y',studio_month:'price_studio',studio_year:'price_studio_y'}})};
   const events = () => sql.prepare('SELECT name, props, sid FROM shipsite_events ORDER BY rowid').all().map(row => ({...row,props:JSON.parse(row.props)}));
   const billing = (path, init = {}) => {
     const url = new URL(path, origin);
@@ -120,7 +120,7 @@ test('session creation failure is counted once; a Stripe URL and redirect are no
   assert.equal(result.status,303);
   assert.match(result.headers.get('location'),/^https:\/\/checkout\.stripe\.com\//);
   assert.equal(sessionCalls,3);
-  assert.deepEqual(events().map(row => row.name),['checkout_error']);
+  assert.deepEqual(events().map(row => row.name),['checkout_error','checkout_created']);
 });
 
 test('a repeated signed fixture callback records one receipt and does not reapply the entitlement update', async t => {
@@ -145,5 +145,24 @@ test('a repeated signed fixture callback records one receipt and does not reappl
   assert.equal(sql.prepare('SELECT count(*) AS n FROM remix_stripe_events').get().n,1);
   assert.equal(sql.prepare('SELECT revision FROM remix_billing_accounts').get().revision,1);
   assert.equal((await getRemixAccess(env.DB,'user')).plan,'plus');
-  assert.deepEqual(events(),[]);
+  assert.equal(events().filter(e=>e.name==='payment_success').length,1);
+});
+
+test('signed single-payment receipt grants one credit exactly once and rejects a mismatched price', async t=>{
+ const {env,sql,events,billing}=fixture(t);
+ let amount=499;
+ t.mock.method(globalThis,'fetch',async input=>{
+  assert.equal(new URL(input.url??input).pathname,'/v1/checkout/sessions/cs_test_single');
+  return Response.json({id:'cs_test_single',mode:'payment',status:'complete',payment_status:'paid',livemode:false,currency:'usd',amount_subtotal:amount,
+   customer:'cus_fixture',payment_intent:'pi_single',line_items:{data:[{quantity:1,price:{id:'price_single'}}]}});
+ });
+ const payload=JSON.stringify({id:'evt_single',type:'checkout.session.completed',livemode:false,account:'acct_fixture',data:{object:{id:'cs_test_single',object:'checkout.session',mode:'payment',payment_status:'paid'}}});
+ const stripe=new Stripe(env.STRIPE_SECRET_KEY);
+ const signature=stripe.webhooks.generateTestHeaderString({payload,secret});
+ const deliver=()=>billing('/api/pay/webhook',{method:'POST',headers:{'Stripe-Signature':signature},body:payload});
+ amount=1;assert.equal((await deliver()).status,503);assert.equal((await getRemixAccess(env.DB,'user')).wavRemaining,0);
+ amount=499;assert.equal((await deliver()).status,200);assert.equal((await deliver()).status,200);
+ assert.equal((await getRemixAccess(env.DB,'user')).wavRemaining,1);
+ assert.equal(sql.prepare('SELECT count(*) n FROM remix_export_credits').get().n,1);
+ assert.equal(events().filter(e=>e.name==='payment_success').length,1);
 });

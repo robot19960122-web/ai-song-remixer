@@ -13,7 +13,7 @@ export function siteRequestIsProbe(request, env) {
 // Checkout attempts are random, scoped to one journey, and not a visitor or order ID.
 const checkoutNames = new Set(['checkout_click', 'checkout_login_required', 'checkout_error']);
 export const validCheckoutAttempt = value => typeof value === 'string' && visitIdPattern.test(value);
-export const checkoutMetricPlan = choice => ({plus_month:'plus_monthly',plus_year:'plus_yearly',studio_month:'studio_monthly',studio_year:'studio_yearly'})[choice];
+export const checkoutMetricPlan = choice => ({plus_month:'plus_monthly',plus_year:'plus_yearly',studio_month:'studio_monthly',studio_year:'studio_yearly',single:'single'})[choice];
 
 export async function recordCheckoutEvent(db, name, path, props, attempt) {
   if (!checkoutNames.has(name) || !validCheckoutAttempt(attempt)) return;
@@ -144,10 +144,17 @@ export function reportSiteVisit(w, mayReport) {
   })();
 }
 const publicProps = {
+  remix_source: /^(file|sample)$/,
+  remix_variant: /^(original|[a-h])$/,
+  remix_preset: /^(punch|warm|clear|nightcore|slowed-reverb)$/,
+  export_format: /^(mp3|wav)$/,
+  export_scope: /^(full|clip)$/,
+  feature: /^(wav|presets|versions|batch|pricing)$/,
+
   source: /^(file|sample|upload|example)$/,
   tool: /^[a-z][a-z0-9_-]{0,63}$/,
   format: /^(mp3|wav)$/,
-  plan: /^(free|plus|studio|plus_monthly|plus_yearly|studio_monthly|studio_yearly)$/,
+  plan: /^(free|plus|studio|plus_monthly|plus_yearly|studio_monthly|studio_yearly|single)$/,
   stage: /^(decode|preview|export)$/,
   variant: /^(a|b|original|remix)$/i,
   where: /^(tool|pricing|download|home|header|footer)$/,
@@ -208,7 +215,7 @@ export async function receiveSiteEvent(request, env) {
     event = JSON.parse(body + decoder.decode());
   } catch { return answer(400); }
   if (!event || typeof event.name !== 'string' || !/^[a-z][a-z0-9_]{1,39}$/.test(event.name)
-    || /^(purchase|refund|checkout_started|checkout_page_opened|payment_page_opened)$/.test(event.name)
+    || /^(purchase|refund|checkout_started|checkout_page_opened|payment_page_opened|checkout_created|payment_success|login_start|login_success|login_error)$/.test(event.name)
     || typeof event.path !== 'string' || !/^\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]*$/i.test(event.path)
     || event.path.length > 180 || event.path === route
     || (event.props != null && (typeof event.props !== 'object' || Array.isArray(event.props)))) return answer(400);

@@ -1,3 +1,4 @@
+import {singleRemaining,reserveSingle,settleSingle} from './single-export.mjs';
 import {freeVersions, paidPlans} from '../lib/remix-plans.mjs';
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
@@ -28,18 +29,19 @@ async function paidState(db, sub, now) {
 export async function getRemixAccess(db, sub) {
   const now = nowSeconds();
   const state = await paidState(db, sub, now);
-  if (!state) return {plan:'free', wavRemaining:0, presets:[], resetAt:null, versionLimit:freeVersions, batchExport:false};
+  const credits=await singleRemaining(db,sub);
+  if (!state) return {plan:'free', wavRemaining:credits,singleCredits:credits,subscriptionWavRemaining:0, presets:[], resetAt:null, versionLimit:freeVersions, batchExport:false};
   const [usage, presets] = await db.batch([
     db.prepare("SELECT count(*) AS used FROM remix_wav_exports WHERE google_sub = ? AND window_start = ? AND (state = 'committed' OR (state = 'reserved' AND expires_at > ?))").bind(sub,state.window.start,now),
     db.prepare('SELECT name, direction, tempo, dynamics, volume, style, reverb FROM remix_presets WHERE google_sub = ? ORDER BY name').bind(sub),
   ]);
-  return {plan:state.plan, wavRemaining:Math.max(0,state.limits.wav-usage.results[0].used), presets:presets.results, resetAt:state.window.resets, versionLimit:state.limits.versions, batchExport:state.limits.batch};
+  return {plan:state.plan, wavRemaining:Math.max(0,state.limits.wav-usage.results[0].used)+credits,singleCredits:credits,subscriptionWavRemaining:Math.max(0,state.limits.wav-usage.results[0].used), presets:presets.results, resetAt:state.window.resets, versionLimit:state.limits.versions, batchExport:state.limits.batch};
 }
 
 export async function reserveWav(db, sub, id) {
   const now = nowSeconds();
   const state = await paidState(db,sub,now);
-  if (!state) return false;
+  if (!state) return await reserveSingle(db,sub,id);
   await db.prepare(`INSERT OR IGNORE INTO remix_wav_exports (export_id, google_sub, window_start, expires_at, state)
     SELECT ?, google_sub, ?, ?, 'reserved' FROM remix_billing_accounts
     WHERE google_sub = ? AND revision = ? AND ${active}
@@ -49,11 +51,13 @@ export async function reserveWav(db, sub, id) {
   const row = await db.prepare(`SELECT e.export_id FROM remix_wav_exports e JOIN remix_billing_accounts b USING (google_sub)
     WHERE e.export_id = ? AND e.google_sub = ? AND e.window_start = ? AND e.state = 'reserved' AND e.expires_at > ? AND ${active}`)
     .bind(id,sub,state.window.start,now,now).first();
-  return Boolean(row);
+  return Boolean(row) || await reserveSingle(db,sub,id);
 }
 
 export async function settleWav(db,sub,id,commit) {
   const now = nowSeconds();
+  const credit = await db.prepare('SELECT credit_session FROM remix_wav_exports WHERE export_id=? AND google_sub=?').bind(id,sub).first();
+  if(credit?.credit_session)return settleSingle(db,sub,id,commit);
   if (commit) {
     await db.prepare(`UPDATE remix_wav_exports SET state = 'committed' WHERE export_id = ? AND google_sub = ?
       AND state = 'reserved' AND expires_at > ?

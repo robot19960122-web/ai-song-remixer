@@ -47,3 +47,17 @@
   --radius-panel: var(--radius);
   --radius-control: var(--radius-control);
 }
+
+/* Editorial cards: readable mode rows, four concise workflow steps. */
+.home-mode-grid {display:grid!important;grid-template-columns:1fr!important;grid-auto-rows:auto!important;}
+.home-mode-grid>article {grid-column:auto!important;grid-row:auto!important;min-height:0!important;height:auto!important;}
+.remix-four-steps {display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+.remix-four-steps>li {min-width:0;grid-column:auto!important;grid-row:auto!important;}
+@media(max-width:900px){.remix-four-steps{grid-template-columns:repeat(2,minmax(0,1fr))!important;}}
+@media(max-width:540px){.remix-four-steps{grid-template-columns:1fr!important;}}
+.remix-locked-tools {display:flex;flex-wrap:wrap;gap:12px;padding:20px 0;border-top:1px solid var(--border,#39475a);}
+.remix-locked-tools a{display:inline-flex;align-items:center;gap:8px;border:1px solid currentColor;border-radius:10px;padding:12px 16px;}
+
+.remix-four-steps{width:100%;max-width:none!important;}
+.home-mode-grid details{margin-top:12px;}
+.single-export-card{margin-top:24px;}

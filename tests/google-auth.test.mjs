@@ -16,7 +16,7 @@ test('Google sign-in verifies FedCM and OAuth, checks PKCE, and restores checkou
   });
   const db=new DatabaseSync(':memory:');
   for (const file of ['0002_google_auth.sql','0003_google_fedcm.sql']) db.exec(readFileSync(new URL('../migrations/'+file, import.meta.url),'utf8'));
-  const env={GOOGLE_CLIENT_SECRET:'test-secret',GOOGLE_CLIENT_ID:'fixture.apps.googleusercontent.com',DB:{
+  const env={SHIPSITE_ENVIRONMENT:'production',NEXT_PUBLIC_SITE_URL:'https://ai-song-remixer.com',GOOGLE_CLIENT_SECRET:'test-secret',GOOGLE_CLIENT_ID:'fixture.apps.googleusercontent.com',DB:{
     prepare(sql){ return {bind(...params){ return {
       first:async()=>db.prepare(sql).get(...params),
       run:async()=>db.prepare(sql).run(...params),
@@ -84,7 +84,7 @@ test('Google sign-in verifies FedCM and OAuth, checks PKCE, and restores checkou
   };
   const redirected=await callback();
   assert.equal(redirected.status,303);
-  assert.equal(redirected.headers.get('Location'),'/api/pay/checkout?plan=plus');
+  assert.equal(redirected.headers.get('Location'),'/pricing?resume_checkout=plus');
   const oauthSession=redirected.headers.getSetCookie().find(line=>line.startsWith('__Host-site_session=')).split(';')[0];
   assert.equal((await (await send('/api/auth/me',{cookie:oauthSession})).json()).signedIn,true);
   db.close();

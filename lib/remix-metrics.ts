@@ -1,3 +1,4 @@
+import {track} from './shipsite-events';
 import type {Variant} from './remix-versions';
 
 type Event =
@@ -16,18 +17,9 @@ type Parameters = {
   value?: number;
 };
 
-type Gtag = (...args: unknown[]) => void;
-const pending: [Event, Parameters][] = [];
-
-export function flushRemixMetrics(gtag: Gtag) {
-  for (const [event, parameters] of pending.splice(0)) gtag('event', event, parameters);
-}
-
+// Use one privacy-aware collector for first-party and vendor reporting.
 export function trackRemix(event: Event, parameters: Parameters) {
-  if (process.env.NEXT_PUBLIC_BUILD_ENV !== 'production') return;
-  const gtag = (window as Window & {gtag?: Gtag}).gtag;
-  if (gtag) gtag('event', event, parameters);
-  else if (pending.length < 32) pending.push([event, parameters]);
+  if (process.env.NEXT_PUBLIC_BUILD_ENV === 'production') track(event, parameters);
 }
 
 export function elapsedMs(start: number) {

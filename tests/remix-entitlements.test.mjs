@@ -6,7 +6,7 @@ import {getRemixAccess, parsePreset, quotaWindow, reserveWav, savePreset, settle
 
 test('WAV limits, reservation lifecycle, and saved presets use server-side allowances', async () => {
   const sqlite = new DatabaseSync(':memory:');
-  for (const file of ['0002_google_auth.sql','0004_billing.sql','0006_preset_volume.sql','0007_preset_styles.sql']) {
+  for (const file of ['0002_google_auth.sql','0004_billing.sql','0006_preset_volume.sql','0007_preset_styles.sql','0010_single_exports.sql']) {
     sqlite.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
   }
   const db = {
@@ -30,9 +30,9 @@ test('WAV limits, reservation lifecycle, and saved presets use server-side allow
   insert.run('studio','cus_studio','studio',now-60,now+3600);
 
   assert.equal((await getRemixAccess(db,'guest')).plan,'free');
-  assert.equal((await getRemixAccess(db,'studio')).wavRemaining,100);
+  assert.equal((await getRemixAccess(db,'studio')).wavRemaining,150);
   assert.equal((await getRemixAccess(db,'guest')).versionLimit,2);
-  assert.equal((await getRemixAccess(db,'owner')).versionLimit,4);
+  assert.equal((await getRemixAccess(db,'owner')).versionLimit,6);
   assert.equal((await getRemixAccess(db,'studio')).versionLimit,8);
   assert.equal((await getRemixAccess(db,'owner')).batchExport,false);
   assert.equal((await getRemixAccess(db,'studio')).batchExport,true);
@@ -43,29 +43,29 @@ test('WAV limits, reservation lifecycle, and saved presets use server-side allow
   assert.equal(await settleWavBatch(db,'studio','batch',2,'reserve'),true);
   assert.equal(await settleWavBatch(db,'studio','batch',2,'reserve'),true);
   assert.equal(await settleWavBatch(db,'owner','batch',2,'commit'),false);
-  assert.equal((await getRemixAccess(db,'studio')).wavRemaining,98);
+  assert.equal((await getRemixAccess(db,'studio')).wavRemaining,148);
   assert.equal(await settleWavBatch(db,'studio','batch',2,'commit'),true);
   assert.equal(await settleWavBatch(db,'studio','batch',2,'commit'),true);
   assert.equal(await settleWavBatch(db,'studio','batch',2,'release'),true);
-  assert.equal((await getRemixAccess(db,'studio')).wavRemaining,98);
+  assert.equal((await getRemixAccess(db,'studio')).wavRemaining,148);
   assert.equal(await settleWavBatch(db,'studio','release',3,'reserve'),true);
   assert.equal(await settleWavBatch(db,'studio','release',3,'release'),true);
   assert.equal(await settleWavBatch(db,'studio','release',3,'commit'),false);
-  assert.equal((await getRemixAccess(db,'studio')).wavRemaining,98);
+  assert.equal((await getRemixAccess(db,'studio')).wavRemaining,148);
   assert.equal(await settleWavBatch(db,'studio','expired',2,'reserve'),true);
   sqlite.prepare("UPDATE remix_wav_exports SET expires_at = ? WHERE export_id = 'expired:2:0'").run(now-1);
   assert.equal(await settleWavBatch(db,'studio','expired',2,'commit'),false);
   assert.equal(sqlite.prepare("SELECT count(*) AS count FROM remix_wav_exports WHERE export_id GLOB 'expired:*' AND state='committed'").get().count,0);
   assert.equal(await settleWavBatch(db,'studio','expired',2,'release'),true);
 
-  const studioSlots = await Promise.all(Array.from({length:97}, (_,index)=>reserveWav(db,'studio','studio'+index)));
-  assert.equal(studioSlots.filter(Boolean).length,97);
+  const studioSlots = await Promise.all(Array.from({length:147}, (_,index)=>reserveWav(db,'studio','studio'+index)));
+  assert.equal(studioSlots.filter(Boolean).length,147);
   assert.equal(await settleWavBatch(db,'studio','over-quota',2,'reserve'),false);
   assert.equal((await getRemixAccess(db,'studio')).wavRemaining,1);
 
   assert.equal(await reserveWav(db,'guest','g0'),false);
-  const reservations=await Promise.all(Array.from({length:35},(_, index)=>reserveWav(db,'owner','id'+index)));
-  assert.equal(reservations.filter(Boolean).length,30);
+  const reservations=await Promise.all(Array.from({length:55},(_, index)=>reserveWav(db,'owner','id'+index)));
+  assert.equal(reservations.filter(Boolean).length,50);
   assert.equal(await settleWav(db,'guest','id0',true),false);
   assert.equal(await settleWav(db,'owner','id0',false),true);
   assert.equal(await reserveWav(db,'owner','new'),true);
@@ -82,7 +82,7 @@ test('WAV limits, reservation lifecycle, and saved presets use server-side allow
   assert.equal(parsePreset({...preset,tempo:500}),null);
   assert.equal(await savePreset(db,'guest',preset),false);
   assert.equal(await savePreset(db,'owner',preset),true);
-  for (let i=0;i<9;i++) assert.equal(await savePreset(db,'owner',{...preset,name:'preset'+i}),true);
+  for (let i=0;i<19;i++) assert.equal(await savePreset(db,'owner',{...preset,name:'preset'+i}),true);
   assert.equal(await savePreset(db,'owner',{...preset,name:'extra'}),false);
   assert.equal(await savePreset(db,'owner',{...preset,tempo:103,volume:75}),true);
   assert.equal((await getRemixAccess(db,'owner')).presets.find(p=>p.name==='Gentle').volume,75);

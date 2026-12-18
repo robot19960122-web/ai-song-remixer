@@ -25,11 +25,15 @@ function HomeFeatureSection({section}: {section: PageSection}) {
   }
 
   return <Section id={section.id} title={section.title} lead={<InlineCopy text={section.body} />} className="home-editorial">
-    {steps ? <ol className="home-feature-grid home-steps">{steps.map(step => <li key={step.title}><h3>{step.title}</h3><p>{renderCopy(step.body)}</p></li>)}</ol>
+    {steps ? <ol className="home-feature-grid home-steps remix-four-steps">{steps.map(step => <li key={step.title}><h3>{step.title}</h3><p>{renderCopy(step.body)}</p></li>)}</ol>
       : section.items && <div className={section.id === 'remix-modes' ? 'home-feature-grid home-mode-grid' : 'home-feature-grid'}>
         {section.items.map((item, index) => <article key={item.id ?? item.title} id={item.id}>
         <span className="home-feature-icon"><RemixIcon name={icons[section.id]?.[index] ?? 'waveform'} /></span>
-        <h3>{item.title}</h3><p>{renderCopy(item.body)}</p>
+        <h3>{item.title}</h3>
+        {section.id==='remix-modes' && item.body.includes(' **Try it with Late Train:**') ? <>
+          <p>{renderCopy(item.body.split(' **Try it with Late Train:**')[0])}</p>
+          <details><summary>Try this mode with Late Train</summary><p>{renderCopy(item.body.split(' **Try it with Late Train:**')[1])}</p></details>
+        </> : <p>{renderCopy(item.body)}</p>}
       </article>)}</div>}
   </Section>;
 }

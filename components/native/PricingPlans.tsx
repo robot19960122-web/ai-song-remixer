@@ -1,8 +1,9 @@
 'use client';
 
+import {track} from '@/lib/shipsite-events';
 import {useEffect, useRef, useState} from 'react';
 import {useAccount} from '@/components/AccountArea';
-import {checkoutChoices, freeVersions, paidPlans, plusIntroCents} from '@/lib/remix-plans.mjs';
+import {checkoutChoices, freeVersions, paidPlans, plusIntroCents, singleExport} from '@/lib/remix-plans.mjs';
 import {RemixIcon} from './RemixIcon';
 
 const tiers = [
@@ -32,11 +33,13 @@ export function PricingPlans({home = false}: {home?: boolean}) {
   const account = useAccount();
   const [annual, setAnnual] = useState(false);
   const [availability, setAvailability] = useState<'loading' | 'ready' | 'unavailable'>('loading');
-  const [pending, setPending] = useState<keyof typeof paidPlans | null>(null);
+  const [pending, setPending] = useState<keyof typeof paidPlans | 'single' | null>(null);
   const [recentResults, setRecentResults] = useState<number | null>(null);
   const [message, setMessage] = useState('');
   const checkoutRequest = useRef<AbortController | null>(null);
+  const resumed=useRef(false);
   const checkoutAttempts = useRef(new Map<string, string>());
+  const grid=useRef<HTMLDivElement>(null);
   const Heading = home ? 'h3' : 'h2';
 
   useEffect(() => {
@@ -77,10 +80,28 @@ export function PricingPlans({home = false}: {home?: boolean}) {
     return () => controller.abort();
   }, []);
 
-  async function subscribe(plan: keyof typeof paidPlans) {
+  useEffect(()=>{
+    const seen=new Set<Element>();
+    const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting&&!seen.has(entry.target)){
+      seen.add(entry.target);track('plan_view',{plan:['plus','studio'].includes((entry.target as HTMLElement).dataset.tier??'')?`${(entry.target as HTMLElement).dataset.tier}_${annual?'yearly':'monthly'}`:((entry.target as HTMLElement).dataset.tier??'single')});
+    }}},{threshold:.35});
+    grid.current?.querySelectorAll('[data-tier]').forEach(el=>observer.observe(el));
+    return ()=>observer.disconnect();
+  },[annual]);
+  useEffect(()=>{
+    if(resumed.current || home || account.status!=='signed-in' || availability!=='ready')return;
+    const url=new URL(location.href);const tier=url.searchParams.get('resume_checkout');
+    if(!tier || !['single','plus','studio','plus-annual','studio-annual'].includes(tier))return;
+    resumed.current=true;
+    const attempt=url.searchParams.get('checkout_attempt');if(attempt)checkoutAttempts.current.set(tier,attempt);
+    const yearly=tier.endsWith('-annual');setAnnual(yearly);
+    url.searchParams.delete('resume_checkout');url.searchParams.delete('checkout_attempt');history.replaceState(null,'',url.pathname+url.search+url.hash);
+    void subscribe(tier.replace('-annual','') as 'plus'|'studio'|'single',yearly);
+  },[account.status,availability,home]);
+  async function subscribe(plan: keyof typeof paidPlans | 'single', selectedAnnual=annual) {
     if (checkoutRequest.current) return;
-    const tier = annual ? `${plan}-annual` : plan;
-    const metricPlan = `${plan}_${annual ? 'yearly' : 'monthly'}`;
+    const tier = plan==='single'?'single':selectedAnnual ? `${plan}-annual` : plan;
+    const metricPlan = plan==='single'?'single':`${plan}_${selectedAnnual ? 'yearly' : 'monthly'}`;
     const measurement = (window as Window & {__shipsiteCheckout?: CheckoutMeasurement}).__shipsiteCheckout;
     const probe = measurement?.probe === true || navigator.webdriver === true;
     const attempt = measurement?.begin(metricPlan,checkoutAttempts.current.get(tier)) || '';
@@ -108,7 +129,7 @@ export function PricingPlans({home = false}: {home?: boolean}) {
         method: 'POST',
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
         headers: {'Content-Type': 'application/json', ...(probe ? {'x-shipsite-qa-visit':'browser'} : {})},
-        body: JSON.stringify({choice: `${plan}_${annual ? 'year' : 'month'}`}),
+        body: JSON.stringify({choice: plan==='single'?'single':`${plan}_${selectedAnnual ? 'year' : 'month'}`, checkout_attempt:attempt}),
       });
       if (controller.signal.aborted) return;
       if (response.status === 401) {
@@ -133,7 +154,7 @@ export function PricingPlans({home = false}: {home?: boolean}) {
     }
   }
 
-  return <div className="pricing-plans">
+  return <div className="pricing-plans" ref={grid}>
     <div className="pricing-controls">
       <div className="billing-toggle" role="group" aria-label="Billing period">
         <button type="button" aria-pressed={!annual} disabled={pending !== null} onClick={() => setAnnual(false)}>Monthly</button>
@@ -195,6 +216,14 @@ export function PricingPlans({home = false}: {home?: boolean}) {
         </article>;
       })}
     </div>
+    <article id="single-export" className="pricing-card single-export-card" data-tier="single" aria-labelledby="single-title">
+      <Heading id="single-title">Single WAV export</Heading>
+      <p>One finished edit, no subscription.</p>
+      <p className="pricing-amount"><strong>$4.99</strong> once</p>
+      <ul><li>One full-song or selected-clip WAV export</li><li>All free editing features included</li><li>Credit stays in your account until used</li><li>No automatic renewal; no saved presets or batch export</li></ul>
+      <a className="site-button" href="/api/pay/checkout?plan=single" data-remix-native-checkout="" aria-disabled={availability!=='ready'||account.status==='loading'||pending!==null}
+        onClick={event=>{event.preventDefault();if(availability==='ready'&&account.status!=='loading'&&pending===null)void subscribe('single');}}>Buy one WAV export — $4.99</a>
+    </article>
     <div className="pricing-billing-terms">
       <p>Cancel in <a href="/account">your account</a> under Manage subscription to stop the next renewal. Paid access normally continues through the period already paid for.</p>
       <p>To request a refund, <a href="/contact">contact us</a> with the charge date and Stripe receipt reference. Requests are reviewed individually.</p>

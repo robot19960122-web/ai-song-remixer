@@ -10,7 +10,7 @@ import {RemixIcon} from './RemixIcon';
 
 export type Track = {url: string; duration: number; peaks: number[]};
 export type Version = 'original' | Variant;
-export type RemixTransport = {playClip: () => void; repeatClip: () => void};
+export type RemixTransport = {playClip: () => void; repeatClip: () => void; position: () => number};
 
 export function formatDuration(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
@@ -39,8 +39,8 @@ function updatePlayer(graph: ReturnType<typeof connectPlayer>, version: Version,
   }
 }
 
-export function RemixPlayer({ref, source, settings, version, enabled, drafts, onVersionChange, onPreview, clip, loop, selecting, onRange, strings: t}: {
-  ref: Ref<RemixTransport>; source: Track; settings: RemixSettings; version: Version; enabled: Variant[]; drafts: RemixDrafts; onVersionChange: (value: Version) => void;
+export function RemixPlayer({initialPosition = 0, ref, source, settings, version, enabled, drafts, onVersionChange, onPreview, clip, loop, selecting, onRange, strings: t}: {
+  initialPosition?:number; ref: Ref<RemixTransport>; source: Track; settings: RemixSettings; version: Version; enabled: Variant[]; drafts: RemixDrafts; onVersionChange: (value: Version) => void;
   onPreview: () => void; clip?: Clip; loop: boolean; selecting: boolean;
   onRange: (start: number, end: number) => void; strings: UiStrings;
 }) {
@@ -236,6 +236,7 @@ export function RemixPlayer({ref, source, settings, version, enabled, drafts, on
   }
 
   useImperativeHandle(ref, () => ({
+    position: () => audio.current?.currentTime ?? 0,
     playClip: () => { void startPlayback(true); },
     repeatClip: () => setPlayOnce(false),
   }));
@@ -274,7 +275,7 @@ export function RemixPlayer({ref, source, settings, version, enabled, drafts, on
         width={(selection.end - selection.start) / source.duration * waveformWidth} height="64" />}
       {source.peaks.map((peak, index) => <rect key={index} className={index / source.peaks.length < progress ? 'played' : undefined} x={index * 3} width="2" y={32 - peak} height={peak * 2} />)}
     </svg>
-    <audio ref={audio} src={source.url} preload="metadata" onPlay={() => setPlaying(true)}
+    <audio onLoadedMetadata={()=>{if(audio.current && initialPosition>0)audio.current.currentTime=Math.min(initialPosition,source.duration);}} ref={audio} src={source.url} preload="metadata" onPlay={() => setPlaying(true)}
       onPlaying={() => {
         audible.current = true;
         if (version !== 'original') onPreview();

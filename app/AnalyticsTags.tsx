@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import { siteConfig } from "../lib/site-config";
 
-import { flushRemixMetrics } from "../lib/remix-metrics";
 import { mayReport } from "../lib/shipsite-events";
 import { reportSiteVisit } from "../backend/site-events.mjs";
 
@@ -47,10 +46,17 @@ export default function AnalyticsTags() {
     if (ga4) {
       load("analytics-ga4", `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4)}`, () => {
         const dataLayer = (analytics.dataLayer ||= []);
-        analytics.gtag = function () { dataLayer.push(arguments); };
+        analytics.gtag = function () {
+          // Tool input provenance is not the traffic-acquisition source.
+          if(arguments[0]==='event' && /^(remix_|task_)/.test(String(arguments[1])) && arguments[2] && typeof arguments[2]==='object') {
+            const data={...arguments[2]};
+            if(data.source==='file'||data.source==='sample'||data.source==='upload'||data.source==='example') {data.remix_source=data.source;delete data.source;}
+            arguments[2]=data;
+          }
+          dataLayer.push(arguments);
+        };
         analytics.gtag("js", new Date());
         analytics.gtag("config", ga4);
-        flushRemixMetrics(analytics.gtag);
       });
     }
     if (clarity) {

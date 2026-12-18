@@ -7,7 +7,7 @@ import {encodeWav} from '@/lib/remix-wav';
 
 type Settings = Omit<RemixSettings, 'strength'> & {dynamics: number};
 type Preset = Settings & {name: string};
-type Access = {plan:string; wavRemaining:number; presets:Preset[]; resetAt:number|null};
+type Access = {plan:string; wavRemaining:number; singleCredits:number; presets:Preset[]; resetAt:number|null};
 
 async function post(path: string, body: unknown) {
   return fetch('/api/pay/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -105,11 +105,11 @@ export function RemixPaidTools({render,filename,settings,onPreset,disabled,onExp
     finally { setBusy(false); }
   }
 
-  if (!email || !access || access.plan==='free') return null;
+  if (!email || !access || (access.plan==='free' && !access.wavRemaining)) return null;
   return <section className="remix-paid" aria-label="Paid remix tools">
-    <p>{access.wavRemaining} WAV exports remaining{access.resetAt ? ` · Resets ${new Intl.DateTimeFormat('en',{dateStyle:'medium',timeZone:'UTC'}).format(access.resetAt*1000)} UTC` : ''}</p>
+    <p>{access.wavRemaining} WAV exports available{access.singleCredits>0 ? ` · ${access.singleCredits} one-time` : ''}{access.resetAt ? ` · Resets ${new Intl.DateTimeFormat('en',{dateStyle:'medium',timeZone:'UTC'}).format(access.resetAt*1000)} UTC` : ''}</p>
     <button type="button" disabled={disabled || busy || (!access.wavRemaining && !exportState.current)} onClick={()=>{void exportWav();}}>Download WAV</button>
-    <details><summary>Saved presets</summary>
+    {access.plan!=='free' && <details><summary>Saved presets</summary>
       <form onSubmit={event=>{event.preventDefault();void changePreset();}}>
         <label>Preset name <input value={name} maxLength={40} required onChange={event=>setName(event.target.value)} /></label>
         <button type="submit" disabled={disabled || busy}>Save current settings</button>
@@ -118,7 +118,7 @@ export function RemixPaidTools({render,filename,settings,onPreset,disabled,onExp
         <button type="button" disabled={disabled || busy} onClick={()=>onPreset(preset)}>{preset.name}</button>
         <button type="button" disabled={busy} aria-label={`Remove ${preset.name}`} onClick={()=>{void changePreset(preset.name);}}>Remove</button>
       </div>)}
-    </details>
+    </details>}
     <p role="status">{status}</p>
   </section>;
 }

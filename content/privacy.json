@@ -39,6 +39,11 @@
       "id": "your-files",
       "title": "What happens to your audio file",
       "body": "The remixer reads MP3 or WAV files, applies audio effects, and generates MP3 or WAV downloads in your browser. Your recording and exported audio are not uploaded to our server or sent to Google. Google Sign-In does not access your files. Do not include recordings in support messages."
+    },
+    {
+      "id": "local-draft",
+      "title": "Local editing drafts",
+      "body": "To keep your work when visiting another page or returning from sign-in, the editor stores the current recording and settings in IndexedDB on your device, with a tab reference in session storage. Audio is not uploaded for draft storage. Draft restoration is available for seven days after the last local save. Use Clear song and local draft or clear browser site data to remove it. Other people using your browser may be able to access locally stored drafts. Account-saved presets store settings, not the recording."
     }
   ],
   "schema": {
@@ -50,6 +55,6 @@
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"
     },
-    "dateModified": "2026-12-11"
+    "dateModified": "2026-12-18"
   }
 }

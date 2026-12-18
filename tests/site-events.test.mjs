@@ -31,6 +31,8 @@ function browser({ href = origin + '/', workerProbe = false, referrer = '', navi
     performance: { getEntriesByType: () => [{ type: navigation }] }
   };
   const document = { referrer, currentScript: { getAttribute: () => workerProbe ? '1' : '0' } };
+  window.document={...document,addEventListener(){}};
+  window.location=location;
   runInNewContext(siteMeasurementBootstrap, { window, document, location, URL, Headers });
   return { window, beacons };
 }

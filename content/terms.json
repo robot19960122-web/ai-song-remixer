@@ -49,6 +49,11 @@
       "id": "contact",
       "title": "Questions about these terms",
       "body": "Use the [contact page](/contact) for questions or rights complaints."
+    },
+    {
+      "id": "single-export",
+      "title": "One-time WAV export",
+      "body": "A Single WAV export purchase adds one WAV export credit to your signed-in account. It does not create or renew a subscription. A confirmed WAV export uses one credit; failed preparation does not consume it. Unused one-time credits remain available until used, subject to refunds, chargebacks or account restrictions. Contact support@ai-song-remixer.com with a receipt reference for a refund request; requests are reviewed individually."
     }
   ],
   "schema": {
@@ -60,6 +65,6 @@
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"
     },
-    "dateModified": "2026-12-11"
+    "dateModified": "2026-12-18"
   }
 }

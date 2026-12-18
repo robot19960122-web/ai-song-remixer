@@ -1,6 +1,6 @@
-const billingTier = tier => ['portal','plus','studio','plus-annual','studio-annual'].includes(tier) ? tier : 'home';
+const billingTier = tier => ['single','portal','plus','studio','plus-annual','studio-annual'].includes(tier) ? tier : 'home';
 import { getRemixAccess } from './remix-entitlements.mjs';
-import { siteRequestIsProbe, validCheckoutAttempt } from './site-events.mjs';
+import { siteRequestIsProbe, validCheckoutAttempt, writeSiteEvent } from './site-events.mjs';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 // Google's OpenID discovery document publishes these endpoints and RS256.
@@ -123,7 +123,8 @@ export function isGoogleAuthPath(path) {
 export async function handleGoogleAuth(request, env, url) {
   const headers = headersForAuth();
   const reply = (data, status = 200) => Response.json(data, { status, headers });
-  const fail = (status, error, reason) => reply({ error, ...(reason ? {reason} : {}) }, status);
+  const measure=async(name,reason)=>{if(request.headers.get('DNT')==='1'||request.headers.get('Sec-GPC')==='1')return;try{if(env.DB)await writeSiteEvent(env.DB,name,'/',{...(reason?{reason}:{}),...((siteRequestIsProbe(request,env)||/\.1(?:;|$)/.test(request.headers.get('Cookie')||''))?{probe:1}:{})});}catch{}};
+  const fail = async (status, error, reason) => {await measure('login_error',error);return reply({ error, ...(reason ? {reason} : {}) }, status);};
   const path = url.pathname;
   const isPost = [challengePath, credentialPath, logoutPath].includes(path);
   const method = isPost ? 'POST' : 'GET';
@@ -181,6 +182,7 @@ export async function handleGoogleAuth(request, env, url) {
   if (!env.GOOGLE_CLIENT_SECRET) return fail(503, 'google_redirect_not_configured');
   const redirectUri = new URL(callbackPath, url.origin).href;
   if (url.pathname === startPath) {
+    await measure('login_start');
     const state = randomToken();
     const nonce = randomToken();
     const verifier = randomToken();
@@ -204,7 +206,7 @@ export async function handleGoogleAuth(request, env, url) {
   }
 
   const transaction = request.headers.get('Cookie')?.split(/;\s*/).find((part) => part.startsWith(`${transactionCookie}=`))?.slice(transactionCookie.length + 1);
-  const match = transaction?.match(/^([\w-]{43})\.([\w-]{43})\.([\w-]{43})(?:\.(home|portal|plus|studio|plus-annual|studio-annual)(?:\.([-a-f0-9]{1,36})\.([01]))?)?$/);
+  const match = transaction?.match(/^([\w-]{43})\.([\w-]{43})\.([\w-]{43})(?:\.(home|portal|single|plus|studio|plus-annual|studio-annual)(?:\.([-a-f0-9]{1,36})\.([01]))?)?$/);
   if (!match || url.searchParams.getAll('state').length !== 1 || url.searchParams.get('state') !== match[1]) {
     return fail(400, 'invalid_oauth_state');
   }
@@ -244,9 +246,10 @@ export async function handleGoogleAuth(request, env, url) {
   }
   try {
     await createSession(env, identity, headers);
+    await measure('login_success');
   } catch { return fail(503, 'google_session_unavailable'); }
-  const destination = new URL(billing === 'portal' ? '/api/pay/portal' : billingTier(billing) === 'home' ? '/' : `/api/pay/checkout?plan=${billing}`,url.origin);
-  if (destination.pathname === '/api/pay/checkout' && validCheckoutAttempt(attempt)) destination.searchParams.set('checkout_attempt',attempt);
+  const destination = new URL(billing === 'portal' ? '/api/pay/portal' : billingTier(billing) === 'home' ? '/' : `/pricing?resume_checkout=${billing}`,url.origin);
+  if (destination.searchParams.has('resume_checkout') && validCheckoutAttempt(attempt)) destination.searchParams.set('checkout_attempt',attempt);
   if (probe === '1' || siteRequestIsProbe(request,env)) destination.searchParams.set('shipsite_qa','1');
   headers.set('Location', destination.pathname+destination.search);
   return new Response(null, { status: 303, headers });

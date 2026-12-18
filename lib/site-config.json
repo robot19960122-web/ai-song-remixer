@@ -42,13 +42,13 @@
       "copyContractRef": "copy:eae0d346b72a1a2d1916adfb3edc2189fe4575ba01a371500b7bf41317c6a3cb",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-14"
+      "lastModified": "2026-12-18"
     },
     {
       "path": "/pricing",
       "contentKey": "pricing",
       "title": "AI Song Remixer Pricing | Free, Plus & Studio Plans",
-      "description": "Compare Free, Plus and Studio. Get free MP3 downloads without signup, or upgrade for more remix versions, WAV exports, saved presets and batch export.",
+      "description": "Compare free MP3 editing, a $4.99 single WAV export, Plus from $5 for the first month, and Studio for batch exports. No subscription needed for one WAV.",
       "index": true,
       "canonical": "/pricing",
       "navLabel": "Pricing",
@@ -71,7 +71,7 @@
       "copyContractRef": "copy:dcf2610093ecc1c876b5e5a47ada0ff8a039c2ea72a5d486eb1424be5bfd86ad",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-14"
+      "lastModified": "2026-12-18"
     },
     {
       "path": "/about",
@@ -99,7 +99,7 @@
       "copyContractRef": "copy:af4ce4ac9725b109be45809e3762727f95c993146ea541d0569dde4fd57aa6b3",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-14"
+      "lastModified": "2026-12-18"
     },
     {
       "path": "/contact",
@@ -155,7 +155,7 @@
       "copyContractRef": "copy:15bfd6b9326b5e45783c349d3cc621f0eb4b91943523c38cb1b09b482438a5ef",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-11"
+      "lastModified": "2026-12-18"
     },
     {
       "path": "/terms",
@@ -183,7 +183,7 @@
       "copyContractRef": "copy:7f2bfe70fbdf88f9da47eb72780ef01386c8538ed97103ea5cd12a6121c6a2ad",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-11"
+      "lastModified": "2026-12-18"
     },
     {
       "path": "/account",
