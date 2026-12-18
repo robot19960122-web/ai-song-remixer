@@ -54,25 +54,28 @@ export async function reserveWav(db, sub, id) {
   return Boolean(row) || await reserveSingle(db,sub,id);
 }
 
-export async function settleWav(db,sub,id,commit) {
+export async function settleWav(db,sub,id,commit,onCommitted) {
   const now = nowSeconds();
   const credit = await db.prepare('SELECT credit_session FROM remix_wav_exports WHERE export_id=? AND google_sub=?').bind(id,sub).first();
-  if(credit?.credit_session)return settleSingle(db,sub,id,commit);
+  if(credit?.credit_session)return settleSingle(db,sub,id,commit,onCommitted);
+  let changed=false;
   if (commit) {
-    await db.prepare(`UPDATE remix_wav_exports SET state = 'committed' WHERE export_id = ? AND google_sub = ?
+    const result=await db.prepare(`UPDATE remix_wav_exports SET state = 'committed' WHERE export_id = ? AND google_sub = ?
       AND state = 'reserved' AND expires_at > ?
       AND EXISTS (SELECT 1 FROM remix_billing_accounts b WHERE b.google_sub = remix_wav_exports.google_sub AND ${active})`)
       .bind(id,sub,now,now).run();
+    changed=result.meta.changes===1;
   } else {
     await db.prepare("UPDATE remix_wav_exports SET state = 'released' WHERE export_id = ? AND google_sub = ? AND state = 'reserved'").bind(id,sub).run();
   }
   const row = await db.prepare('SELECT state FROM remix_wav_exports WHERE export_id = ? AND google_sub = ?').bind(id,sub).first();
+  if (changed && row?.state==='committed') await onCommitted?.();
   return row?.state === (commit ? 'committed' : 'released');
 }
 
 // Batch IDs use a separate namespace from single-download IDs. Each ZIP's
 // WAV files reserve and commit their quota together, or none are committed.
-export async function settleWavBatch(db, sub, id, count, action) {
+export async function settleWavBatch(db, sub, id, count, action, onCommitted) {
   if (!Number.isInteger(count) || count < 2 || count > paidPlans.studio.versions) return false;
   const ids = JSON.stringify(Array.from({length:count}, (_, index) => `${id}:${count}:${index}`));
   const wanted = 'SELECT value FROM json_each(?)';
@@ -100,7 +103,7 @@ export async function settleWavBatch(db, sub, id, count, action) {
           AND (state = 'committed' OR (state = 'reserved' AND expires_at > ?))) + ? <= ?`)
       .bind(ids,state.window.start,now+300,sub,state.revision,now,sub,state.window.start,now,count,state.limits.wav).run();
   } else if (action === 'commit') {
-    await db.prepare(`WITH wanted(id) AS (${wanted}), allowed AS MATERIALIZED (
+    const result=await db.prepare(`WITH wanted(id) AS (${wanted}), allowed AS MATERIALIZED (
         SELECT count(*) AS total FROM remix_wav_exports
         WHERE google_sub = ? AND window_start = ? AND state = 'reserved' AND expires_at > ?
           AND export_id IN (SELECT id FROM wanted)
@@ -110,6 +113,7 @@ export async function settleWavBatch(db, sub, id, count, action) {
         AND export_id IN (SELECT id FROM wanted) AND (SELECT total FROM allowed) = ?
         AND EXISTS (SELECT 1 FROM remix_billing_accounts WHERE google_sub = ? AND revision = ? AND ${active})`)
       .bind(ids,sub,state.window.start,now,sub,state.window.start,now,count,sub,state.revision,now).run();
+    if (result.meta.changes===count) await onCommitted?.();
   } else return false;
 
   const result = await db.prepare(`SELECT

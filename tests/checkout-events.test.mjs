@@ -16,11 +16,10 @@ const checkoutPath = '/api/pay/checkout?plan=plus&checkout_attempt='+attempt;
 function fixture(t) {
   const sql = new DatabaseSync(':memory:');
   t.after(() => sql.close());
-  for (const file of ['0002_google_auth.sql','0004_billing.sql','0006_preset_volume.sql','0007_preset_styles.sql','0010_single_exports.sql']) {
+  for (const file of ['0002_google_auth.sql','0004_billing.sql','0006_preset_volume.sql','0007_preset_styles.sql','0008_site_events.sql','0009_site_event_dedup.sql','0010_single_exports.sql','0011_funnel_evidence.sql']) {
     sql.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
   }
-  sql.exec(`CREATE TABLE shipsite_events (id TEXT PRIMARY KEY, name TEXT, path TEXT, props TEXT, occurred_at TEXT, sid TEXT);
-    INSERT INTO google_users VALUES ('user','user@example.test','User','2026-01-01');
+  sql.exec(`INSERT INTO google_users VALUES ('user','user@example.test','User','2026-01-01');
     INSERT INTO remix_billing_accounts (google_sub,customer_id) VALUES ('user','cus_fixture');`);
   const db = {
     prepare(statement) {
@@ -121,19 +120,30 @@ test('session creation failure is counted once; a Stripe URL and redirect are no
   assert.match(result.headers.get('location'),/^https:\/\/checkout\.stripe\.com\//);
   assert.equal(sessionCalls,3);
   assert.deepEqual(events().map(row => row.name),['checkout_error','checkout_created']);
+  assert.equal(events()[1].props.attempt,attempt);
 });
 
 test('a repeated signed fixture callback records one receipt and does not reapply the entitlement update', async t => {
   const {env,sql,events,billing} = fixture(t);
   const now = Math.floor(Date.now()/1000);
   const payload = JSON.stringify({id:'evt_fixture',type:'invoice.paid',livemode:false,account:'acct_fixture',data:{object:{id:'in_fixture',object:'invoice',subscription:'sub_fixture'}}});
+  const checkoutSession={id:'cs_test_fixture',livemode:false,customer:'cus_fixture',subscription:'sub_fixture'};
+  sql.prepare('INSERT INTO remix_funnel_checkout_links VALUES (?,?,?)').run('slot',attempt,checkoutSession.id);
   const signer = new Stripe(env.STRIPE_SECRET_KEY);
   const signature = signer.webhooks.generateTestHeaderString({payload,secret});
   t.mock.method(globalThis,'fetch',async input => {
     switch (new URL(input.url ?? input).pathname) {
       case '/v1/subscriptions/sub_fixture': return Response.json({livemode:false,customer:'cus_fixture',created:now-60,start_date:now-60,status:'active',items:{data:[{price:{id:'price_plus'}}]}});
-      case '/v1/invoices/in_fixture': return Response.json({status:'paid',amount_paid:100,currency:'usd',customer:'cus_fixture',subscription:'sub_fixture'});
-      case '/v1/invoices/in_fixture/lines': return Response.json({has_more:false,data:[{price:'price_plus',amount:100,period:{end:now+3600}}]});
+      case '/v1/invoices/in_fixture':
+      case '/v1/invoices/in_renewal': {
+        const invoiceId=new URL(input.url ?? input).pathname.split('/').pop();
+        return Response.json({id:invoiceId,livemode:false,status:'paid',amount_paid:100,currency:'usd',customer:'cus_fixture',subscription:'sub_fixture',
+          billing_reason:invoiceId==='in_fixture'?'subscription_create':'subscription_cycle',
+          payments:{data:[{status:'paid',amount_paid:100,payment:{type:'payment_intent',payment_intent:'pi_fixture'}}]}});
+      }
+      case '/v1/invoices/in_fixture/lines':
+      case '/v1/invoices/in_renewal/lines': return Response.json({has_more:false,data:[{price:'price_plus',amount:100,period:{end:now+3600}}]});
+      case '/v1/checkout/sessions': return Response.json({has_more:false,data:[checkoutSession]});
       default: throw new Error('Unexpected Stripe request');
     }
   });
@@ -146,11 +156,23 @@ test('a repeated signed fixture callback records one receipt and does not reappl
   assert.equal(sql.prepare('SELECT revision FROM remix_billing_accounts').get().revision,1);
   assert.equal((await getRemixAccess(env.DB,'user')).plan,'plus');
   assert.equal(events().filter(e=>e.name==='payment_success').length,1);
+  const signed=body=>billing('/api/pay/webhook',{method:'POST',headers:{'Stripe-Signature':signer.webhooks.generateTestHeaderString({payload:body,secret})},body});
+  const later=payload.replace('evt_fixture','evt_renewal').replace('in_fixture','in_renewal');
+  assert.equal((await signed(later)).status,200);
+  assert.equal((await signed(payload.replace('evt_fixture','evt_duplicate_order'))).status,200);
+  const rows=sql.prepare("SELECT checkout_attempt,traffic FROM shipsite_billing_funnel_evidence WHERE event='payment_success'").all();
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].checkout_attempt,attempt);
+  assert.equal(rows[0].traffic,'qa');
 });
 
 test('signed single-payment receipt grants one credit exactly once and rejects a mismatched price', async t=>{
  const {env,sql,events,billing}=fixture(t);
  let amount=499;
+ const pending=JSON.stringify({id:'evt_pending',type:'checkout.session.completed',livemode:false,account:'acct_fixture',data:{object:{id:'cs_test_single',object:'checkout.session',mode:'payment',payment_status:'unpaid'}}});
+ const pendingSignature=new Stripe(env.STRIPE_SECRET_KEY).webhooks.generateTestHeaderString({payload:pending,secret});
+ assert.equal((await billing('/api/pay/webhook',{method:'POST',headers:{'Stripe-Signature':pendingSignature},body:pending})).status,200);
+ assert.equal(events().length,0);
  t.mock.method(globalThis,'fetch',async input=>{
   assert.equal(new URL(input.url??input).pathname,'/v1/checkout/sessions/cs_test_single');
   return Response.json({id:'cs_test_single',mode:'payment',status:'complete',payment_status:'paid',livemode:false,currency:'usd',amount_subtotal:amount,
@@ -200,4 +222,39 @@ test('an open checkout with outdated copy is replaced once and the refreshed che
  const submit=()=>billing('/api/pay/checkout',{method:'POST',headers:{cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({choice:'single'})});
  for(let i=0;i<2;i++){const response=await submit();assert.equal(response.status,200);assert.equal((await response.json()).url,'https://checkout.stripe.com/c/pay/cs_fresh');}
  assert.equal(created,1);assert.equal(expired,1);
+});
+
+test('preview without a test price makes no checkout request or live fallback',async t=>{
+  const {env,cookie,billing,events}=fixture(t);
+  const config=JSON.parse(env.BILLING_CONFIG);
+  delete config.prices.plus_month;
+  env.BILLING_CONFIG=JSON.stringify(config);
+  const fetch=t.mock.method(globalThis,'fetch',async()=>{ throw Error('Unexpected network request'); });
+  const response=await billing(checkoutPath,{method:'POST',headers:{cookie,Origin:origin,'Content-Type':'application/x-www-form-urlencoded'},body:'continue=1'});
+  assert.match(await response.text(),/Billing could not be opened/);
+  assert.equal(fetch.mock.callCount(),0);
+  assert.deepEqual(events().map(row=>row.name),['checkout_error']);
+});
+
+test('paid-use report requires a successful server operation and records evidence gaps separately',async t=>{
+  const {env,sql,billing,cookie}=fixture(t);
+  const post=(path,body)=>billing(path,{method:'POST',headers:{cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const preset={name:'Warm',direction:'warm',tempo:100,dynamics:25};
+  const evidence=()=>sql.prepare('SELECT event,feature,unavailable_step FROM shipsite_billing_funnel_evidence ORDER BY occurred_at').all();
+  assert.equal((await post('/api/pay/preset',preset)).status,409);
+  assert.equal((await post('/api/pay/wav/commit',{exportId:attempt})).status,409);
+  assert.equal((await receiveSiteEvent(eventRequest('paid_use_success'),env)).status,204);
+  assert.equal(evidence().length,0);
+  const now=Math.floor(Date.now()/1000);
+  sql.prepare("UPDATE remix_billing_accounts SET subscription_id='sub_fixture',plan='plus',cycle_anchor=?,paid_until=?,eligible=1").run(now-60,now+3600);
+  sql.exec(`CREATE TRIGGER reject_paid_use BEFORE INSERT ON shipsite_events WHEN NEW.name='paid_use_success' BEGIN SELECT RAISE(ABORT,'simulated storage outage'); END`);
+  assert.equal((await post('/api/pay/preset',preset)).status,200);
+  assert.equal(evidence()[0].event,'billing_evidence_gap');
+  assert.equal(evidence()[0].unavailable_step,'paid_use_success');
+  sql.exec('DROP TRIGGER reject_paid_use');
+  assert.equal((await post('/api/pay/preset',preset)).status,200);
+  assert.equal((await post('/api/pay/preset',preset)).status,200);
+  const uses=evidence().filter(row=>row.event==='paid_use_success');
+  assert.equal(uses.length,1);
+  assert.equal(uses[0].feature,'preset_saved');
 });
