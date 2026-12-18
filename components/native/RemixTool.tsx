@@ -1,6 +1,6 @@
 'use client';
 
-import {loadRemixSession, saveRemixFile, saveRemixSession, clearRemixSession} from '@/lib/remix-session';
+import {loadRemixSession, saveRemixFile, saveRemixSession, clearRemixSession, registerRemixFlush} from '@/lib/remix-session';
 import { track } from '@/lib/shipsite-events';
 import {useEffect, useEffectEvent, useRef, useState} from 'react';
 import {createRemixSample, loadRemixSampleEvent, remixPlaybackEvent, remixSample} from '@/lib/remix-sample';
@@ -89,7 +89,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
   const [draftNotice, setDraftNotice] = useState('');
   const [draftReady, setDraftReady] = useState(false);
   const savingFile = useRef<Promise<void>>(Promise.resolve());
-  const snapshot = useRef<() => void>(() => {});
+  const snapshot = useRef<() => Promise<void>>(async() => {});
   useEffect(() => {
     let cancelled=false;
     const revision=operation.current;
@@ -110,22 +110,30 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     return ()=>{cancelled=true;};
   },[]);
   snapshot.current=()=>{
-    if(!recording || !draftReady)return;
+    if(!recording || !draftReady)return Promise.resolve();
     const state={drafts,editing,monitor,clip,scope,loop,selecting,adjustOpen,position:transport.current?.position()??restoredPosition,
       source:metrics.current?.source??'file',previewed:!!metrics.current?.preview,savedAt:Date.now()};
     const generation=operation.current;
-    void savingFile.current.then(()=>{if(operation.current===generation)return saveRemixSession(state);}).catch(()=>setDraftNotice('Could not save this draft locally. Keep this page open to preserve your edit.'));
+    return savingFile.current.then(()=>{if(operation.current===generation)return saveRemixSession(state);}).catch(error=>{setDraftNotice('Could not save this draft locally. Keep this page open to preserve your edit.');throw error;});
   };
   useEffect(()=>{
-    const timer=setTimeout(()=>snapshot.current(),500);
+    const timer=setTimeout(()=>{void snapshot.current().catch(()=>{});},500);
     return ()=>clearTimeout(timer);
   },[drafts,editing,monitor,clip,scope,loop,selecting,adjustOpen,recording,draftReady]);
   useEffect(()=>{
-    const save=()=>snapshot.current();
-    const link=(event:MouseEvent)=>{if((event.target as Element)?.closest('a[href]'))save();};
+    const save=()=>{void snapshot.current().catch(()=>{});};
+    const unregister=registerRemixFlush(()=>snapshot.current());
+    const link=(event:MouseEvent)=>{
+      const a=(event.target as Element)?.closest<HTMLAnchorElement>('a[href]');
+      if(!a)return;
+      const url=new URL(a.href,location.href);
+      if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||a.target==='_blank'||a.hasAttribute('data-remix-native-checkout')||url.origin!==location.origin||a.getAttribute('href')?.startsWith('#'))return;
+      event.preventDefault();event.stopPropagation();
+      void snapshot.current().then(()=>location.assign(a.href)).catch(()=>{});
+    };
     window.addEventListener('pagehide',save);document.addEventListener('click',link,true);
     const timer=setInterval(save,5000);
-    return ()=>{save();clearInterval(timer);window.removeEventListener('pagehide',save);document.removeEventListener('click',link,true);};
+    return ()=>{save();unregister();clearInterval(timer);window.removeEventListener('pagehide',save);document.removeEventListener('click',link,true);};
   },[]);
 
   useEffect(() => {

@@ -1,5 +1,6 @@
 'use client';
 
+import {flushRemixDraft} from '@/lib/remix-session';
 import {track} from '@/lib/shipsite-events';
 import {useEffect, useRef, useState} from 'react';
 import {useAccount} from '@/components/AccountArea';
@@ -100,6 +101,11 @@ export function PricingPlans({home = false}: {home?: boolean}) {
   },[account.status,availability,home]);
   async function subscribe(plan: keyof typeof paidPlans | 'single', selectedAnnual=annual) {
     if (checkoutRequest.current) return;
+    const controller = new AbortController();
+    checkoutRequest.current = controller;
+    setPending(plan);
+    try {await flushRemixDraft();} catch {checkoutRequest.current=null;setPending(null);setMessage('Your edit could not be saved locally. Keep the editor open or clear its draft before continuing.');return;}
+    if(controller.signal.aborted)return;
     const tier = plan==='single'?'single':selectedAnnual ? `${plan}-annual` : plan;
     const metricPlan = plan==='single'?'single':`${plan}_${selectedAnnual ? 'yearly' : 'monthly'}`;
     const measurement = (window as Window & {__shipsiteCheckout?: CheckoutMeasurement}).__shipsiteCheckout;
@@ -114,15 +120,12 @@ export function PricingPlans({home = false}: {home?: boolean}) {
         if (attempt) query.set('checkout_attempt',attempt);
         if (probe) query.set('shipsite_qa','1');
         window.location.assign(`/api/auth/google/start?${query}`);
-      }
+      } else {checkoutRequest.current=null;setPending(null);setMessage('Sign-in is temporarily unavailable. Reload and try again.');}
     }
     if (account.status !== 'signed-in') {
       requireLogin();
       return;
     }
-    const controller = new AbortController();
-    checkoutRequest.current = controller;
-    setPending(plan);
     setMessage('');
     try {
       const response = await fetch('/api/pay/checkout', {
