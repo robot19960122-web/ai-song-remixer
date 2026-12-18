@@ -2,15 +2,15 @@
 
 import {minClipLength, type Clip} from '@/lib/remix-clip';
 
-export function RemixClipControls({clip, duration, loop, onRange, onFade, onPlay, onLoop, onClear, onToggle}: {
-  clip?: Clip; duration: number; loop: boolean;
+export function RemixClipControls({open, clip, duration, loop, onRange, onFade, onPlay, onLoop, onClear, onToggle}: {
+  open?:boolean; clip?: Clip; duration: number; loop: boolean;
   onRange: (start: number, end: number) => void;
   onFade: (edge: 'fadeIn' | 'fadeOut', seconds: number) => void;
   onPlay: () => void; onLoop: () => void; onClear: () => void; onToggle: (open: boolean) => void;
 }) {
   const {start = 0, end = duration, fadeIn = 0, fadeOut = 0} = clip ?? {};
   const minimum = minClipLength(duration);
-  return <details className="remix-clip" onToggle={event => onToggle(event.currentTarget.open)}>
+  return <details open={open} className="remix-clip" onToggle={event => onToggle(event.currentTarget.open)}>
     <summary>Select a clip {clip && <span>{start.toFixed(2)}–{end.toFixed(2)} s</span>}</summary>
     <p>Drag across the waveform or adjust the start and end below. Play the clip once or loop it to fine-tune the cut and fades.</p>
     <div className="remix-clip-fields">

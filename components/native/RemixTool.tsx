@@ -432,7 +432,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
               </label>)}
           </div>
         </details>
-        <RemixClipControls key={recording.track.url} clip={clip} duration={recording.track.duration} loop={loop} onRange={selectRange}
+        <RemixClipControls open={selecting} key={recording.track.url} clip={clip} duration={recording.track.duration} loop={loop} onRange={selectRange}
           onFade={(edge, seconds) => setClip(current => current && {...current, [edge]: seconds})}
           onPlay={() => {
             setLoop(false);
