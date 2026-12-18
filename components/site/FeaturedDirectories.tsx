@@ -2,7 +2,7 @@
 import React, {useState} from 'react';
 import './featured-directories.css';
 
-const directories = [{name:'TheSaaSDir', href:'https://thesaasdir.com/product/ai-song-remixer?ref=badge', image:'/badges/thesaasdir.svg', width:182, height:46}, {name:'TheMicroSaaSDir', href:'https://themicrosaasdir.com/product/ai-song-remixer?ref=badge', image:'/badges/themicrosaasdir.svg', width:182, height:46}];
+const directories = [{name:'TheSaaSDir', href:'https://thesaasdir.com/product/ai-song-remixer?ref=badge', image:'/badges/thesaasdir.svg', width:182, height:46}, {name:'TheMicroSaaSDir', href:'https://themicrosaasdir.com/product/ai-song-remixer?ref=badge', image:'/badges/themicrosaasdir.svg', width:182, height:46}, {name:'Twelve Tools', href:'https://twelve.tools', image:'/badges/twelve-tools.svg', width:148, height:40}];
 export function FeaturedDirectories() {
  const [paused,setPaused] = useState(false);
  const group = (duplicate: boolean) => <div className="featured-directory-group" aria-hidden={duplicate || undefined}>{directories.map(item=><a key={item.href} href={item.href} target="_blank" rel="noopener" tabIndex={duplicate ? -1 : undefined}><img src={item.image} alt={`Featured on ${item.name}`} width={item.width} height={item.height} loading="lazy"/></a>)}</div>;
