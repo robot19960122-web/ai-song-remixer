@@ -7,6 +7,7 @@ import {createRemixSample, loadRemixSampleEvent, remixPlaybackEvent, remixSample
 import {decodeSong, encodeSongMp3, renderSong, type RemixSettings} from '@/lib/remix-engine';
 import {accountNow, useAccount} from '@/components/AccountArea';
 import type {UiStrings} from '@/lib/ui-strings';
+import {RemixPurchaseOptions} from './RemixPurchaseOptions';
 import {RemixPaidTools} from './RemixPaidTools';
 import {RemixIcon} from './RemixIcon';
 import {formatDuration, RemixPlayer, type RemixTransport, type Track, type Version} from './RemixPlayer';
@@ -453,13 +454,8 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
             <RemixIcon name="download-simple" />{t.downloadMp3}
           </button>
           <p className="remix-free-note">{t.freeExportNote}</p>
-          {exported && <p className="remix-export-status" role="status">{t.downloadStarted} <a href="#single-export" onClick={()=>track('upgrade_click',{feature:'wav'})}>Need a WAV? Export once for $4.99.</a></p>}
+          {exported && <p className="remix-export-status" role="status">{t.downloadStarted}</p>}
         </div>
-        {showUpgrade && <aside className="remix-upgrade" aria-label={t.paidTools}>
-          <span className="remix-upgrade-icon"><RemixIcon name="waveform" /></span>
-          <div><strong>{t.paidTools}</strong><p>{t.paidToolsNote}</p></div>
-          <a className="remix-plan-link" href="#plans">{t.comparePaidPlans}<span aria-hidden="true">↓</span></a>
-        </aside>}
       </div>
       {plan?.batch && <RemixBatchExport key={`${recording.track.url}:${account.status === 'signed-in' ? account.user.email : ''}`}
         enabled={enabled} drafts={drafts} buffer={recording.buffer} filename={sourceName} clip={exportClip} disabled={!!stage || wavBusy}
@@ -476,11 +472,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
             if (parameters) trackRemix(success ? 'remix_batch_export_success' : 'remix_batch_export_failed', parameters);
           };
         }} />}
-      {showUpgrade && <div className="remix-locked-tools" aria-label="Optional export upgrades">
-        {([['wav','Download WAV · $4.99 once'],['presets','Save these settings · Plus'],['versions','Up to 6 versions · Plus'],['batch','Batch ZIP export · Studio']] as const).map(([feature,label])=><a key={feature} href={feature==='wav'?'#single-export':'#plans'} onClick={()=>{
-          track('paid_feature_attempt',{feature});track('upgrade_click',{feature});
-        }}><span aria-hidden="true">↗</span>{label}</a>)}
-      </div>}
+      {showUpgrade && <RemixPurchaseOptions disabled={!!stage || wavBusy} />}
       <RemixPaidTools render={getMix} filename={exportName} disabled={!!stage || wavBusy}
         onExport={() => {
           busy.current = true;

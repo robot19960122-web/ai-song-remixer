@@ -1,4 +1,5 @@
 import { absoluteSiteUrl, siteConfig } from "../../lib/site-config";
+import {checkoutChoices,checkoutSummary} from "../../lib/remix-plans.mjs";
 import { loadPageContent } from "../../lib/content-loader";
 
 export const dynamic = "force-static";
@@ -45,6 +46,10 @@ export async function GET(): Promise<Response> {
         `- [${inline(item.title)}](${absoluteSiteUrl(`/#${item.id ?? remixModes.id}`)}): ${inline(item.body)}`),
       "",
     ] : []),
+    "## Plans and billing",
+    "",
+    ...Object.keys(checkoutChoices).map(choice => `- ${choice}: ${checkoutSummary(choice,choice==='plus_month')}`),
+    "",
     "## Product scope and free access",
     "",
     ...((home?.content.sections ?? []).filter(section => ["remix-definition", "free-remixing"].includes(section.id))

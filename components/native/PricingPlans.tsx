@@ -1,6 +1,6 @@
 'use client';
 
-import {flushRemixDraft} from '@/lib/remix-session';
+import {useRemixCheckout} from '@/lib/use-remix-checkout';
 import {track} from '@/lib/shipsite-events';
 import {useEffect, useRef, useState} from 'react';
 import {useAccount} from '@/components/AccountArea';
@@ -24,62 +24,13 @@ const wholeDollars = new Intl.NumberFormat('en-US', {style: 'currency', currency
 const exactDollars = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
 const dollars = (cents: number) => (cents % 100 === 0 ? wholeDollars : exactDollars).format(cents / 100);
 
-type CheckoutMeasurement = {
-  probe: boolean;
-  begin: (plan: string, previous?: string) => string;
-  report: (name: 'checkout_login_required' | 'checkout_error', attempt: string, plan: string) => void;
-};
-
 export function PricingPlans({home = false}: {home?: boolean}) {
   const account = useAccount();
   const [annual, setAnnual] = useState(false);
-  const [availability, setAvailability] = useState<'loading' | 'ready' | 'unavailable'>('loading');
-  const [pending, setPending] = useState<keyof typeof paidPlans | 'single' | null>(null);
-  const [recentResults, setRecentResults] = useState<number | null>(null);
-  const [message, setMessage] = useState('');
-  const checkoutRequest = useRef<AbortController | null>(null);
+  const {availability,pending,message,subscribe,checkoutAttempts}=useRemixCheckout(home);
   const resumed=useRef(false);
-  const checkoutAttempts = useRef(new Map<string, string>());
   const grid=useRef<HTMLDivElement>(null);
   const Heading = home ? 'h3' : 'h2';
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/pay/config', {cache: 'no-store', signal: controller.signal})
-      .then(response => response.ok ? response.json() : null)
-      .then(data => setAvailability(data?.enabled === true ? 'ready' : 'unavailable'))
-      .catch(() => { if (!controller.signal.aborted) setAvailability('unavailable'); });
-    if (!home && new URLSearchParams(window.location.search).get('checkout') === 'returned') {
-      setMessage('If you completed payment, your plan will update after Stripe confirms it.');
-    }
-    if (!home && new URLSearchParams(window.location.search).get('checkout') === 'cancelled') {
-      setMessage('Checkout closed. You can choose a plan and try again.');
-    }
-    function restore(event: PageTransitionEvent) {
-      if (!event.persisted) return;
-      checkoutRequest.current?.abort();
-      checkoutRequest.current = null;
-      setPending(null);
-      setMessage('');
-    }
-    window.addEventListener('pageshow', restore);
-    return () => {
-      controller.abort();
-      checkoutRequest.current?.abort();
-      window.removeEventListener('pageshow', restore);
-    };
-  }, [home]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/remix/recent-results', {signal: controller.signal})
-      .then(response => response.ok ? response.json() : null)
-      .then(data => {
-        if (!controller.signal.aborted && Number.isSafeInteger(data?.count) && data.count >= 0) setRecentResults(data.count);
-      })
-      .catch(() => { /* Unavailable counts are not displayed as proof. */ });
-    return () => controller.abort();
-  }, []);
 
   useEffect(()=>{
     const seen=new Set<Element>();
@@ -99,63 +50,6 @@ export function PricingPlans({home = false}: {home?: boolean}) {
     url.searchParams.delete('resume_checkout');url.searchParams.delete('checkout_attempt');history.replaceState(null,'',url.pathname+url.search+url.hash);
     void subscribe(tier.replace('-annual','') as 'plus'|'studio'|'single',yearly);
   },[account.status,availability,home]);
-  async function subscribe(plan: keyof typeof paidPlans | 'single', selectedAnnual=annual) {
-    if (checkoutRequest.current) return;
-    const controller = new AbortController();
-    checkoutRequest.current = controller;
-    setPending(plan);
-    try {await flushRemixDraft();} catch {checkoutRequest.current=null;setPending(null);setMessage('Your edit could not be saved locally. Keep the editor open or clear its draft before continuing.');return;}
-    if(controller.signal.aborted)return;
-    const tier = plan==='single'?'single':selectedAnnual ? `${plan}-annual` : plan;
-    const metricPlan = plan==='single'?'single':`${plan}_${selectedAnnual ? 'yearly' : 'monthly'}`;
-    const measurement = (window as Window & {__shipsiteCheckout?: CheckoutMeasurement}).__shipsiteCheckout;
-    const probe = measurement?.probe === true || navigator.webdriver === true;
-    const attempt = measurement?.begin(metricPlan,checkoutAttempts.current.get(tier)) || '';
-    if (attempt) checkoutAttempts.current.set(tier,attempt);
-    function requireLogin() {
-      measurement?.report('checkout_login_required',attempt,metricPlan);
-      setMessage('Sign in with Google before subscribing.');
-      if (account.status === 'signed-in' || (account.status === 'signed-out' && account.signInReady)) {
-        const query = new URLSearchParams({billing:tier});
-        if (attempt) query.set('checkout_attempt',attempt);
-        if (probe) query.set('shipsite_qa','1');
-        window.location.assign(`/api/auth/google/start?${query}`);
-      } else {checkoutRequest.current=null;setPending(null);setMessage('Sign-in is temporarily unavailable. Reload and try again.');}
-    }
-    if (account.status !== 'signed-in') {
-      requireLogin();
-      return;
-    }
-    setMessage('');
-    try {
-      const response = await fetch('/api/pay/checkout', {
-        method: 'POST',
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
-        headers: {'Content-Type': 'application/json', ...(probe ? {'x-shipsite-qa-visit':'browser'} : {})},
-        body: JSON.stringify({choice: plan==='single'?'single':`${plan}_${selectedAnnual ? 'year' : 'month'}`, checkout_attempt:attempt}),
-      });
-      if (controller.signal.aborted) return;
-      if (response.status === 401) {
-        checkoutRequest.current = null;
-        setPending(null);
-        requireLogin();
-        return;
-      }
-      const data = await response.json();
-      if (!response.ok || typeof data.url !== 'string') {
-        throw new Error(data.error === 'manage_existing_subscription'
-          ? 'Manage your current subscription from the account menu.'
-          : 'Checkout could not be opened. If you already have a checkout open, finish it or try again later.');
-      }
-      if (!controller.signal.aborted) window.location.assign(data.url);
-    } catch (error) {
-      if (controller.signal.aborted) return;
-      measurement?.report('checkout_error',attempt,metricPlan);
-      checkoutRequest.current = null;
-      setMessage(error instanceof Error && error.name !== 'TimeoutError' ? error.message : 'Checkout could not be opened. Try again.');
-      setPending(null);
-    }
-  }
 
   return <div className="pricing-plans" ref={grid}>
     <div className="pricing-controls">
@@ -165,9 +59,6 @@ export function PricingPlans({home = false}: {home?: boolean}) {
       </div>
       <span>Prices in USD</span>
     </div>
-    {recentResults !== null && <p className="recent-remix-results">{recentResults === 0
-      ? 'No remix previews from uploaded files were recorded in the last 7 days.'
-      : `${recentResults.toLocaleString('en-US')} ${recentResults === 1 ? 'remix preview' : 'remix previews'} from uploaded files in the last 7 days.`}</p>}
     <div className="pricing-grid">
       {tiers.map(tier => {
         const {id, name, icon, summary} = tier;
@@ -210,7 +101,7 @@ export function PricingPlans({home = false}: {home?: boolean}) {
                       aria-disabled={availability !== 'ready' || account.status === 'loading' || pending !== null}
                       onClick={(event) => {
                         event.preventDefault();
-                        if (availability === 'ready' && account.status !== 'loading' && pending === null) void subscribe(id);
+                        if (availability === 'ready' && account.status !== 'loading' && pending === null) void subscribe(id,annual);
                       }}>
                   {offer}
                 </a>}

@@ -2,7 +2,7 @@ import {fulfillSingle} from './single-export.mjs';
 import Stripe from 'stripe';
 import {readGoogleSession} from './google-auth.mjs';
 import {getRemixAccess, parsePreset, reserveWav, savePreset, settleWav, settleWavBatch} from './remix-entitlements.mjs';
-import {checkoutChoices as choices, paidPlans, freeVersions} from '../lib/remix-plans.mjs';
+import {checkoutChoices as choices, paidPlans, freeVersions, checkoutSummary} from '../lib/remix-plans.mjs';
 import {checkoutMetricPlan, recordCheckoutEvent, siteRequestIsProbe, validCheckoutAttempt,writeSiteEvent} from './site-events.mjs';
 
 const paidEvents = new Set(['invoice.paid','checkout.session.completed','checkout.session.async_payment_succeeded']);
@@ -85,11 +85,11 @@ async function checkout(db,stripe,config,user,choice,origin) {
   if (slot?.stripe_id) {
     let old=await stripe.checkout.sessions.retrieve(slot.stripe_id);
     if (old.status === 'open') {
-      if (slot.choice===choice) {
+      if (slot.choice===choice && old.custom_text?.submit?.message===checkoutSummary(choice,choice==='plus_month' && !billing.ever_paid)) {
         const url=safeStripeUrl(old.url,'checkout.stripe.com');
         return url ? reply({url}) : fail(503,'checkout_unavailable');
       }
-      // Switching plans can retire an open checkout. A completed one must
+      // Switching plans or refreshing outdated offer copy can retire an open checkout. A completed one must
       // still be reconciled before any replacement is allowed.
       try { old=await stripe.checkout.sessions.expire(slot.stripe_id); }
       catch { old=await stripe.checkout.sessions.retrieve(slot.stripe_id); }
@@ -122,6 +122,7 @@ async function checkout(db,stripe,config,user,choice,origin) {
     mode:choice==='single'?'payment':'subscription',
     adaptive_pricing:{enabled:false},
     integration_identifier:'ai-song-remixer-lwdrkzsx',
+    custom_text:{submit:{message:checkoutSummary(choice,Boolean(discount))}},
     customer:billing.customer_id,
     line_items:[{price:price.id,quantity:1}],
     ...(discount?{discounts:[{coupon:discount}]}:{}),

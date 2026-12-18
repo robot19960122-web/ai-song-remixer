@@ -166,3 +166,38 @@ test('signed single-payment receipt grants one credit exactly once and rejects a
  assert.equal(sql.prepare('SELECT count(*) n FROM remix_export_credits').get().n,1);
  assert.equal(events().filter(e=>e.name==='payment_success').length,1);
 });
+
+test('a single-export checkout uses one-time mode and displays its actual entitlement summary',async t=>{
+ const {cookie,billing}=fixture(t);let created=0;
+ t.mock.method(globalThis,'fetch',async(input,init)=>{
+  const path=new URL(input.url??input).pathname;
+  if(path==='/v1/prices/price_single')return Response.json({id:'price_single',active:true,livemode:false,unit_amount:499,currency:'usd',recurring:null});
+  assert.equal(path,'/v1/checkout/sessions');const body=new URLSearchParams(String(init.body));
+  assert.equal(body.get('mode'),'payment');assert.equal(body.get('line_items[0][price]'),'price_single');
+  assert.match(body.get('custom_text[submit][message]'),/1 full-song or clip WAV export/);
+  assert.match(body.get('custom_text[submit][message]'),/No renewal/);assert.equal(body.has('discounts[0][coupon]'),false);created++;
+  return Response.json({id:'cs_test_single_checkout',url:'https://checkout.stripe.com/c/pay/cs_test_single_checkout'});
+ });
+ const response=await billing('/api/pay/checkout',{method:'POST',headers:{cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({choice:'single'})});
+ assert.equal(response.status,200);assert.match((await response.json()).url,/checkout.stripe.com/);assert.equal(created,1);
+});
+
+test('an open checkout with outdated copy is replaced once and the refreshed checkout is reusable',async t=>{
+ const {cookie,billing,sql}=fixture(t);
+ sql.prepare('INSERT INTO remix_checkout (google_sub,attempt,choice,created_at,stripe_id) VALUES (?,?,?,?,?)').run('user',attempt,'single',Math.floor(Date.now()/1000),'cs_old');
+ let created=0,expired=0,current;
+ t.mock.method(globalThis,'fetch',async(input,init)=>{
+  const path=new URL(input.url??input).pathname;
+  if(path==='/v1/checkout/sessions/cs_old')return Response.json({id:'cs_old',status:'open',url:'https://checkout.stripe.com/c/pay/cs_old',custom_text:null});
+  if(path==='/v1/checkout/sessions/cs_old/expire'){expired++;return Response.json({id:'cs_old',status:'expired'});}
+  if(path==='/v1/checkout/sessions/cs_fresh')return Response.json(current);
+  if(path==='/v1/prices/price_single')return Response.json({id:'price_single',active:true,livemode:false,unit_amount:499,currency:'usd',recurring:null});
+  assert.equal(path,'/v1/checkout/sessions');created++;
+  const body=new URLSearchParams(String(init.body));
+  current={id:'cs_fresh',status:'open',url:'https://checkout.stripe.com/c/pay/cs_fresh',custom_text:{submit:{message:body.get('custom_text[submit][message]')}}};
+  return Response.json(current);
+ });
+ const submit=()=>billing('/api/pay/checkout',{method:'POST',headers:{cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({choice:'single'})});
+ for(let i=0;i<2;i++){const response=await submit();assert.equal(response.status,200);assert.equal((await response.json()).url,'https://checkout.stripe.com/c/pay/cs_fresh');}
+ assert.equal(created,1);assert.equal(expired,1);
+});

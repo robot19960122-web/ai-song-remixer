@@ -61,3 +61,7 @@
 .remix-four-steps{width:100%;max-width:none!important;}
 .home-mode-grid details{margin-top:12px;}
 .single-export-card{margin-top:24px;}
+.remix-export-actions{display:block!important;}
+.remix-locked-tools button{flex:1 1 240px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px 20px;text-align:left;white-space:normal;}
+.remix-locked-tools button span{font-size:.85em;font-weight:400;}
+.remix-purchase-options .pricing-feedback:empty{display:none;}
