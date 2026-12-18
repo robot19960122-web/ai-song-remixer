@@ -7,10 +7,11 @@ export async function reserveSingle(db,sub,id){const time=now();await db.prepare
  WHERE c.google_sub=? AND c.revoked=0 AND b.risk_hold=0 AND NOT EXISTS(SELECT 1 FROM remix_wav_exports e WHERE e.credit_session=c.session_id
  AND (e.state='committed' OR(e.state='reserved' AND e.expires_at>?))) ORDER BY c.created_at,c.session_id LIMIT 1`).bind(id,time+300,sub,time).run();
  return !!await db.prepare(`SELECT export_id FROM remix_wav_exports WHERE export_id=? AND google_sub=? AND credit_session IS NOT NULL AND state='reserved' AND expires_at>?`).bind(id,sub,time).first();}
-export async function settleSingle(db,sub,id,commit){if(commit)await db.prepare(`UPDATE remix_wav_exports SET state='committed' WHERE export_id=? AND google_sub=? AND state='reserved' AND expires_at>?
- AND EXISTS(SELECT 1 FROM remix_export_credits c JOIN remix_billing_accounts b USING(google_sub) WHERE c.session_id=remix_wav_exports.credit_session AND c.google_sub=? AND c.revoked=0 AND b.risk_hold=0)`).bind(id,sub,now(),sub).run();
+export async function settleSingle(db,sub,id,commit,onCommitted){let changed=false;if(commit){const result=await db.prepare(`UPDATE remix_wav_exports SET state='committed' WHERE export_id=? AND google_sub=? AND state='reserved' AND expires_at>?
+ AND EXISTS(SELECT 1 FROM remix_export_credits c JOIN remix_billing_accounts b USING(google_sub) WHERE c.session_id=remix_wav_exports.credit_session AND c.google_sub=? AND c.revoked=0 AND b.risk_hold=0)`).bind(id,sub,now(),sub).run();changed=result.meta.changes===1;}
  else await db.prepare("UPDATE remix_wav_exports SET state='released' WHERE export_id=? AND google_sub=? AND state='reserved' AND credit_session IS NOT NULL").bind(id,sub).run();
- return (await db.prepare('SELECT state FROM remix_wav_exports WHERE export_id=? AND google_sub=? AND credit_session IS NOT NULL').bind(id,sub).first())?.state===(commit?'committed':'released');}
+ const settled=(await db.prepare('SELECT state FROM remix_wav_exports WHERE export_id=? AND google_sub=? AND credit_session IS NOT NULL').bind(id,sub).first())?.state===(commit?'committed':'released');
+ if(changed&&settled)await onCommitted?.();return settled;}
 export async function fulfillSingle(db,stripe,config,sessionId){const session=await stripe.checkout.sessions.retrieve(sessionId,{expand:['line_items']});
  if(session.mode!=='payment'||session.status!=='complete'||session.payment_status!=='paid'||session.livemode!==config.livemode||session.currency!=='usd'||session.amount_subtotal!==499||session.line_items?.has_more || session.line_items?.data?.length!==1||session.line_items.data[0].price?.id!==config.singlePrice||session.line_items.data[0].quantity!==1)return false;
  const customer=typeof session.customer==='string'?session.customer:session.customer?.id;
