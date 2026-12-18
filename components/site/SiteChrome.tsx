@@ -1,4 +1,5 @@
 'use client';
+import {FeaturedDirectories} from './FeaturedDirectories';
 import { usePathname } from 'next/navigation';
 import { AccountArea } from '@/components/AccountArea';
 import { Container } from '@/components/Layout';
@@ -40,6 +41,7 @@ export function SiteFooter({config}: {config: SiteConfig}) {
         <small>© {new Date().getUTCFullYear()} {config.brandName}. All rights reserved.</small>
         {config.footerNote && <small>{config.footerNote}</small>}
       </div>
+      <FeaturedDirectories/>
     </Container>
   </footer>;
 }
