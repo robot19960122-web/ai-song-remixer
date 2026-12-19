@@ -4,21 +4,27 @@ import {track} from '@/lib/shipsite-events';
 import {paidPlans,checkoutChoices,plusIntroCents,singleExport} from '@/lib/remix-plans.mjs';
 const money=(cents:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:cents%100===0?0:2}).format(cents/100);
 const offers=[
-  {plan:'single',feature:'wav',title:'Single WAV export',benefit:'Keep one full song or clip as WAV.',detail:`${money(singleExport.amount)} once · No subscription`},
-  {plan:'plus',feature:'workspace',title:`Plus · ${paidPlans.plus.versions} versions & saved presets`,benefit:`Compare ${paidPlans.plus.versions} edits, reuse your settings and export ${paidPlans.plus.wav} WAVs/month.`,detail:`${money(plusIntroCents)} first month, then ${money(checkoutChoices.plus_month.amount)}/month`},
-  {plan:'studio',feature:'batch',title:'Studio · Batch ZIP export',benefit:`Export versions together as ZIP, with ${paidPlans.studio.wav} WAVs/month.`,detail:`${money(checkoutChoices.studio_month.amount)}/month · ${paidPlans.studio.versions} versions`},
+ {plan:'single',feature:'wav',title:'Single WAV export',price:money(singleExport.amount),period:'one-time payment',note:'No subscription or automatic renewal',cta:'Get one WAV export',features:['All free MP3 editing features','1 full-song or selected-clip WAV export','Credit stays available until used']},
+ {plan:'plus',feature:'workspace',title:'Plus',price:money(plusIntroCents),period:'first month',note:`Then ${money(checkoutChoices.plus_month.amount)}/month · First-time subscribers`,cta:'Get Plus',features:['All free MP3 editing features',`${paidPlans.plus.versions} independently editable, named versions`,`${paidPlans.plus.wav} WAV exports per month`,`${paidPlans.plus.presets} saved presets to reuse your settings`]},
+ {plan:'studio',feature:'batch',title:'Studio',price:money(checkoutChoices.studio_month.amount),period:'per month',note:'Monthly subscription · Cancel anytime',cta:'Get Studio',features:['All free MP3 editing features',`${paidPlans.studio.versions} independently editable, named versions`,`${paidPlans.studio.wav} WAV exports per month`,`${paidPlans.studio.presets} saved presets`,'Batch MP3 and WAV export as ZIP']},
 ] as const;
 export function RemixPurchaseOptions({disabled=false}:{disabled?:boolean}){
  const {availability,ready,pending,message,subscribe}=useRemixCheckout();
- return <div className="remix-purchase-options">
-   <p>MP3 stays free. Upgrade for WAV exports and a reusable creative workspace. Paid exports use the same audio processing; WAV does not restore detail lost from MP3.</p>
-   <div className="remix-locked-tools" aria-label="Optional remix upgrades">
-    {offers.map(offer=><button type="button" key={offer.plan} data-purchase-plan={offer.plan}
-      disabled={disabled||!ready||pending!==null} aria-busy={pending===offer.plan}
+ return <section className="remix-purchase-options" aria-labelledby="remix-upgrades-heading">
+  <div className="remix-upgrades-heading"><div><h3 id="remix-upgrades-heading">Choose your next step</h3><p>MP3 editing and downloads stay free. Upgrade when you need WAV or a reusable workspace.</p></div><a href="/pricing">Compare all plans</a></div>
+  <div className="remix-offer-grid">
+   {offers.map(offer=><article key={offer.plan} className={`remix-offer-card${offer.plan==='plus'?' is-recommended':''}`} aria-labelledby={`remix-offer-${offer.plan}`}>
+    <div className="remix-offer-title"><h4 id={`remix-offer-${offer.plan}`}>{offer.title}</h4>{offer.plan==='plus'?<span className="remix-offer-badge">Recommended</span>:null}</div>
+    <p className="remix-offer-price"><strong>{offer.price}</strong><span>{offer.period}</span></p>
+    <p className="remix-offer-note">{offer.note}</p>
+    <ul>{offer.features.map(feature=><li key={feature}>{feature}</li>)}</ul>
+    <button type="button" data-purchase-plan={offer.plan} disabled={disabled||!ready||pending!==null} aria-busy={pending===offer.plan} className={offer.plan==='plus'?'remix-offer-primary':''}
       onClick={()=>{track('paid_feature_attempt',{feature:offer.feature,plan:offer.plan});track('upgrade_click',{feature:offer.feature,plan:offer.plan});void subscribe(offer.plan);}}>
-      <strong>{offer.title}</strong><span>{offer.benefit}</span><span>{pending===offer.plan?'Opening checkout…':offer.detail}</span>
-    </button>)}
-   </div>
-   <p role="status" className="pricing-feedback">{message || (availability==='unavailable'?'Checkout is currently unavailable. Please try again shortly.':'')}</p>
- </div>;
+      {pending===offer.plan?'Opening checkout…':offer.cta}
+    </button>
+   </article>)}
+  </div>
+  <p className="remix-offer-footnote">Subscription WAV allowances reset monthly. WAV does not restore detail lost from an MP3 source.</p>
+  <p role="status" className="pricing-feedback">{message || (availability==='unavailable'?'Checkout is currently unavailable. Please try again shortly.':'')}</p>
+ </section>;
 }
