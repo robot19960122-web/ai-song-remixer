@@ -78,6 +78,8 @@ export function installCheckoutMeasurement(w, probe) {
 
 // Inserted by the Worker ahead of app scripts. No third-party code or visitor identifiers.
 export const siteMeasurementBootstrap = `(() => {
+  // Wrangler keep_names decorates stringified functions with this helper.
+  const __name = (target) => target;
   const path = location.pathname || '/';
   const probe = document.currentScript.getAttribute('data-probe') !== '0'
     || navigatorIsAutomated() || new URL(location.href).searchParams.get('shipsite_qa') === '1'

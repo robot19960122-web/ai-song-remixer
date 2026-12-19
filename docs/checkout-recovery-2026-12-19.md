@@ -11,3 +11,5 @@ The Stripe interaction reporting table must be refreshed beyond a Checkout's cre
 Validation: Node tests cover expired callback recovery, already-signed-in callback replay, existing PKCE/JWT checks, deduplicated redirect reports and forged-return rejection, plus billing/entitlement regressions. TypeScript and production static build are required before release. Desktop/mobile editor and three-plan guest/authenticated UI paths are verified with isolated fixtures; real human Google login and a new card payment are not claimed. The release receipt is saved separately after production verification.
 
 SEO/GEO consistency: prices, quotas, public plan FAQs and llms remain accurate; new UI benefit descriptions use the shared plan contract. Recovery is noindex and excluded from the sitemap. IndexNow applies only to the changed public home page, subject to verified site key availability.
+
+Production verification found the compiled stringified bootstrap referenced Wrangler/esbuild `__name`, absent from the document context. A bootstrap-local identity helper now makes the emitted function self-contained; live event receipts are required before closing this defect.
