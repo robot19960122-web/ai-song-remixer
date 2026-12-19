@@ -58,7 +58,7 @@ function safeStripeUrl(url,host) {
   catch { return null; }
 }
 
-async function checkout(db,stripe,config,user,choice,origin) {
+async function checkout(db,stripe,config,user,choice,origin,journey) {
   const priceSpec=choices[choice];
   if (!priceSpec) return fail(400,'unknown_plan');
   const billing=await stripeCustomer(db,stripe,user);
@@ -130,7 +130,7 @@ async function checkout(db,stripe,config,user,choice,origin) {
     success_url:origin+'/api/pay/return?session_id={CHECKOUT_SESSION_ID}',
     cancel_url:origin+'/pricing?checkout=cancelled',
   },{idempotencyKey:'remixer-checkout-'+slot.attempt});
-  await writeSiteEvent(db,'checkout_created','/pricing',{plan:checkoutMetricPlan(choice),...(!config.livemode?{probe:1}:{})},'checkout-created:'+session.id);
+  await writeSiteEvent(db,'checkout_created','/pricing',{plan:checkoutMetricPlan(choice),...(validCheckoutAttempt(journey)?{journey}:{}),...(!config.livemode?{probe:1}:{})},'checkout-created:'+session.id);
   const url=safeStripeUrl(session.url,'checkout.stripe.com');
   if (!url) return fail(503,'checkout_unavailable');
   await db.prepare('UPDATE remix_checkout SET stripe_id = ? WHERE attempt = ?').bind(session.id,slot.attempt).run();
@@ -261,6 +261,7 @@ export async function handleBilling(request,env,url) {
         const billing=await account(env.DB,user.google_sub);
         if (billing && /^cs_(?:test|live)_[a-zA-Z0-9]+$/.test(sessionId ?? '')) {
           const session=await stripe.checkout.sessions.retrieve(sessionId);
+          if(session.livemode===config.livemode && id(session.customer)===billing.customer_id) await writeSiteEvent(env.DB,'checkout_return','/pricing',{status:session.status,payment_status:session.payment_status},'checkout-return:'+session.id);
           if (session.livemode===config.livemode && session.mode==='subscription' && id(session.customer)===billing.customer_id && session.status==='complete' && session.payment_status==='paid' && id(session.subscription)) await syncSubscription(env.DB,stripe,config,id(session.subscription));
         }
         return redirect('/pricing?checkout=returned');
@@ -308,7 +309,7 @@ export async function handleBilling(request,env,url) {
       if (probe && env.SHIPSITE_ENVIRONMENT==='production') return fail(403,'qa_checkout_disabled');
       if (config.enabled!==true) return fail(503,'checkout_unavailable');
       if (typeof body?.choice!=='string' || !Object.hasOwn(choices,body.choice)) return fail(400,'unknown_plan');
-      return await checkout(env.DB,stripe,config,user,body.choice,url.origin);
+      return await checkout(env.DB,stripe,config,user,body.choice,url.origin,body.checkout_attempt);
     }
     if (path==='/api/pay/preset/delete') {
       if (typeof body?.name!=='string' || body.name.length>40) return fail(400,'invalid_preset');

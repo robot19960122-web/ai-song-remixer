@@ -2,15 +2,17 @@
 import {useEffect,useRef,useState} from 'react';
 import {useAccount} from '@/components/AccountArea';
 import {flushRemixDraft} from '@/lib/remix-session';
+import {mayReport} from '@/lib/shipsite-events';
 import {paidPlans} from '@/lib/remix-plans.mjs';
 type CheckoutMeasurement = {
   probe: boolean;
   begin: (plan: string, previous?: string) => string;
-  report: (name: 'checkout_login_required' | 'checkout_error', attempt: string, plan: string) => void;
+  report: (name: 'checkout_login_required' | 'checkout_error' | 'checkout_redirect', attempt: string, plan: string) => void | Promise<void>;
 };
 
 export function useRemixCheckout(home=false){
   const account=useAccount();
+  if(typeof window!=='undefined')(window as Window & {__shipsiteMeasurementAllowed?:()=>boolean}).__shipsiteMeasurementAllowed=mayReport;
   const [availability, setAvailability] = useState<'loading' | 'ready' | 'unavailable'>('loading');
   const [pending, setPending] = useState<keyof typeof paidPlans | 'single' | null>(null);
   const [message, setMessage] = useState('');
@@ -28,6 +30,7 @@ export function useRemixCheckout(home=false){
     if (!home && new URLSearchParams(window.location.search).get('checkout') === 'cancelled') {
       setMessage('Checkout closed. You can choose a plan and try again.');
     }
+    if(new URLSearchParams(location.search).get('auth')==='recovered')setMessage('You are already signed in. Choose a plan to continue; no payment was made by returning here.');
     function restore(event: PageTransitionEvent) {
       if (!event.persisted) return;
       checkoutRequest.current?.abort();
@@ -91,7 +94,10 @@ export function useRemixCheckout(home=false){
           ? 'Manage your current subscription from the account menu.'
           : 'Checkout could not be opened. If you already have a checkout open, finish it or try again later.');
       }
-      if (!controller.signal.aborted) window.location.assign(data.url);
+      if (!controller.signal.aborted) {
+        await Promise.race([measurement?.report('checkout_redirect',attempt,metricPlan),new Promise(resolve=>setTimeout(resolve,1000))]);
+        window.location.assign(data.url);
+      }
     } catch (error) {
       if (controller.signal.aborted) return;
       measurement?.report('checkout_error',attempt,metricPlan);

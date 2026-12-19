@@ -123,7 +123,7 @@ export function isGoogleAuthPath(path) {
 export async function handleGoogleAuth(request, env, url) {
   const headers = headersForAuth();
   const reply = (data, status = 200) => Response.json(data, { status, headers });
-  const measure=async(name,reason)=>{if(request.headers.get('DNT')==='1'||request.headers.get('Sec-GPC')==='1')return;try{if(env.DB)await writeSiteEvent(env.DB,name,'/',{...(reason?{reason}:{}),...((siteRequestIsProbe(request,env)||/\.1(?:;|$)/.test(request.headers.get('Cookie')||''))?{probe:1}:{})});}catch{}};
+  const measure=async(name,reason,journey)=>{if(request.headers.get('DNT')==='1'||request.headers.get('Sec-GPC')==='1')return;try{if(env.DB)await writeSiteEvent(env.DB,name,'/',{...(reason?{reason}:{}),...(validCheckoutAttempt(journey)?{journey}:{}),...((siteRequestIsProbe(request,env)||/\.1(?:;|$)/.test(request.headers.get('Cookie')||''))?{probe:1}:{})});}catch{}};
   const fail = async (status, error, reason) => {await measure('login_error',error);return reply({ error, ...(reason ? {reason} : {}) }, status);};
   const path = url.pathname;
   const isPost = [challengePath, credentialPath, logoutPath].includes(path);
@@ -208,7 +208,15 @@ export async function handleGoogleAuth(request, env, url) {
   const transaction = request.headers.get('Cookie')?.split(/;\s*/).find((part) => part.startsWith(`${transactionCookie}=`))?.slice(transactionCookie.length + 1);
   const match = transaction?.match(/^([\w-]{43})\.([\w-]{43})\.([\w-]{43})(?:\.(home|portal|single|plus|studio|plus-annual|studio-annual)(?:\.([-a-f0-9]{1,36})\.([01]))?)?$/);
   if (!match || url.searchParams.getAll('state').length !== 1 || url.searchParams.get('state') !== match[1]) {
-    return fail(400, 'invalid_oauth_state');
+    await measure('login_error','invalid_oauth_state');
+    if (await readGoogleSession(request,env)) {
+      headers.set('Location','/pricing?auth=recovered');
+      return new Response(null,{status:303,headers});
+    }
+    headers.set('Content-Type','text/html; charset=utf-8');
+    const retry=billingTier(match?.[4]);
+    const target='/api/auth/google/start'+(retry==='home'?'':'?billing='+retry);
+    return new Response(`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Continue signing in | AI Song Remixer</title><body style="margin:0;background:#0f141b;color:#eef3ff;font:18px/1.6 system-ui"><main style="max-width:560px;margin:12vh auto;padding:24px"><h1>Let’s try signing in again</h1><p>This sign-in link has expired or was already used. Your local remix draft stays on this device.</p><p><a style="display:inline-block;padding:12px 20px;background:#b2cbff;color:#101827;border-radius:10px" href="${target}">Continue with Google</a></p><p><a style="color:#b2cbff" href="/pricing">Review plans</a> · <a style="color:#b2cbff" href="/">Back to your remix</a></p></main></body></html>`,{status:400,headers});
   }
   const [, , nonce, verifier, billing, attempt, probe] = match;
   headers.append('Set-Cookie', cookie(transactionCookie, '', 0));
@@ -246,7 +254,7 @@ export async function handleGoogleAuth(request, env, url) {
   }
   try {
     await createSession(env, identity, headers);
-    await measure('login_success');
+    await measure('login_success',undefined,attempt);
   } catch { return fail(503, 'google_session_unavailable'); }
   const destination = new URL(billing === 'portal' ? '/api/pay/portal' : billingTier(billing) === 'home' ? '/' : `/pricing?resume_checkout=${billing}`,url.origin);
   if (destination.searchParams.has('resume_checkout') && validCheckoutAttempt(attempt)) destination.searchParams.set('checkout_attempt',attempt);

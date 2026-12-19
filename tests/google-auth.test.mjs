@@ -87,5 +87,13 @@ test('Google sign-in verifies FedCM and OAuth, checks PKCE, and restores checkou
   assert.equal(redirected.headers.get('Location'),'/pricing?resume_checkout=plus');
   const oauthSession=redirected.headers.getSetCookie().find(line=>line.startsWith('__Host-site_session=')).split(';')[0];
   assert.equal((await (await send('/api/auth/me',{cookie:oauthSession})).json()).signedIn,true);
+  const stale=await send('/api/auth/google/callback?code=used&state=stale');
+  assert.equal(stale.status,400);
+  assert.match(stale.headers.get('Content-Type'),/text\/html/);
+  assert.match(await stale.text(),/Continue with Google/);
+  const recoveredCallback=await send('/api/auth/google/callback?code=used&state=stale',{cookie:oauthSession});
+  assert.equal(recoveredCallback.status,303);
+  assert.equal(recoveredCallback.headers.get('Location'),'/pricing?auth=recovered');
+  assert.equal((await (await send('/api/auth/me',{cookie:oauthSession})).json()).signedIn,true);
   db.close();
 });

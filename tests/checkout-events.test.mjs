@@ -201,3 +201,11 @@ test('an open checkout with outdated copy is replaced once and the refreshed che
  for(let i=0;i<2;i++){const response=await submit();assert.equal(response.status,200);assert.equal((await response.json()).url,'https://checkout.stripe.com/c/pay/cs_fresh');}
  assert.equal(created,1);assert.equal(expired,1);
 });
+
+
+test('checkout redirect observation is deduplicated and never represents payment',async t=>{
+ const {env,events}=fixture(t);
+ for(let i=0;i<2;i++)assert.equal((await receiveSiteEvent(eventRequest('checkout_redirect'),env)).status,204);
+ assert.equal(events().length,1);assert.equal(events()[0].name,'checkout_redirect');
+ assert.equal((await receiveSiteEvent(eventRequest('checkout_return'),env)).status,400);
+});
