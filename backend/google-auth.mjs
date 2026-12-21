@@ -130,7 +130,8 @@ export async function handleGoogleAuth(request, env, url) {
   const method = isPost ? 'POST' : 'GET';
   if (request.method !== method) {
     headers.set('Allow', method);
-    return fail(405, 'method_not_allowed');
+    await measure('auth_request_rejected','method_not_allowed');
+    return reply({error:'method_not_allowed'},405);
   }
   if (isPost && request.headers.get('Origin') !== url.origin) return fail(403, 'invalid_origin');
 

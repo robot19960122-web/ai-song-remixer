@@ -44,6 +44,11 @@
       "id": "local-draft",
       "title": "Local editing drafts",
       "body": "To keep your work when visiting another page or returning from sign-in, the editor stores the current recording and settings in IndexedDB on your device, with a tab reference in session storage. Audio is not uploaded for draft storage. Draft restoration is available for seven days after the last local save. Use Clear song and local draft or clear browser site data to remove it. Other people using your browser may be able to access locally stored drafts. Account-saved presets store settings, not the recording."
+    },
+    {
+      "id": "remix-operation-metrics",
+      "title": "Remix performance and purchase measurements",
+      "body": "We count remix actions and bounded processing durations to understand preparation, playback, export and purchase problems. Random references identify one editing or export attempt in memory; they are not saved as a persistent visitor identity and do not identify your audio. Export outcomes distinguish completed preparation, explicit stopping and leaving the page; a download-start event does not prove that a file was saved. Aggregate measurement continues to respect Do Not Track and Global Privacy Control. We do not send file names or audio content in these measurements."
     }
   ],
   "schema": {

@@ -32,6 +32,7 @@ export async function GET(): Promise<Response> {
   const zh = (siteConfig.language || "").toLowerCase().startsWith("zh");
   const body = [
     `# ${inline(siteConfig.brandName)}`,
+    "Workflow: import MP3 or WAV, press Play, adjust live effects, then export a full song or clip. Nightcore raises speed and pitch; Slowed + Reverb slows playback and adds space. MP3 stays free. One-time WAV does not renew; Plus adds reusable settings and more independent versions; Studio adds batch ZIP.",
     "",
     `> ${inline(siteConfig.description)}`,
     "",

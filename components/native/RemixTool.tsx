@@ -7,6 +7,7 @@ import {createRemixSample, loadRemixSampleEvent, remixPlaybackEvent, remixSample
 import {decodeSong, encodeSongMp3, renderSong, type RemixSettings} from '@/lib/remix-engine';
 import {accountNow, useAccount} from '@/components/AccountArea';
 import type {UiStrings} from '@/lib/ui-strings';
+import {RemixFeatureUpgrade} from './RemixFeatureUpgrade';
 import {RemixPurchaseOptions} from './RemixPurchaseOptions';
 import {RemixPaidTools} from './RemixPaidTools';
 import {RemixIcon} from './RemixIcon';
@@ -18,7 +19,7 @@ import {RemixVersions} from './RemixVersions';
 import {freeVersions, paidPlans} from '@/lib/remix-plans.mjs';
 import {exportVersionName, type RemixDrafts, type Variant, versionSlots} from '@/lib/remix-versions';
 import type {Clip} from '@/lib/remix-clip';
-import {elapsedMs, trackRemix} from '@/lib/remix-metrics';
+import {beginRemixAttempt, elapsedMs, trackRemix} from '@/lib/remix-metrics';
 
 const classic: RemixSettings = {direction: 'punch', tempo: 100, strength: 50, volume: 100};
 const initialDrafts = (): RemixDrafts => ({a: {settings: classic}, b: {settings: classic}});
@@ -62,6 +63,9 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
   const tool = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const busy = useRef(false);
+  const cancelExport=useRef(false);
+  const pendingExport=useRef<((success:boolean,outcome?:'cancelled'|'interrupted')=>void)|null>(null);
+  useEffect(()=>{const hide=()=>pendingExport.current?.(false,'interrupted');window.addEventListener('pagehide',hide);return()=>window.removeEventListener('pagehide',hide);},[]);
   const operation = useRef(0);
   const urls = useRef(new Set<string>());
   const [recording, setRecording] = useState<{file: File; buffer: AudioBuffer; track: Track}>();
@@ -102,6 +106,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       setDrafts(state.drafts);setVariant(state.editing);setVersion(state.monitor);
       setClip(state.clip);setScope(state.scope);setLoop(state.loop);setSelecting(state.selecting);setAdjustOpen(state.adjustOpen);
       setRestoredPosition(state.position);
+      beginRemixAttempt();
       metrics.current={source:state.source,start:performance.now(),...(state.previewed?{preview:performance.now()}: {})};
       setRecording({file:saved.file,buffer,track:makeTrack(saved.file,buffer,urls.current)});
       setDraftNotice('Your previous edit was restored on this device.');
@@ -172,6 +177,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     if (!/\.(mp3|wav)$/i.test(file.name)) { setError(t.unsupportedSong); return; }
     busy.current = true;
     const id = ++operation.current;
+    beginRemixAttempt();
     const start = performance.now();
     track('task_start', {tool: 'remix', source});
     setError('');
@@ -197,6 +203,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       setRecording({file, buffer, track: makeTrack(file, buffer, urls.current)});
       metrics.current = {source, start};
       trackRemix('remix_import', {remix_source: source});
+      trackRemix('remix_decode_complete',{remix_source:source,value:elapsedMs(start)});
     } catch {
       if (id === operation.current) {
         setError(t.unreadableSong);
@@ -277,10 +284,15 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       remix_source: attempt.source, remix_variant: variant, remix_preset: presetName(settings),
       export_scope: scope, export_format: format,
     };
-    if (parameters) trackRemix('remix_export_started', parameters);
-    return (success: boolean) => {
+    const exportStart=performance.now();
+    const exportAttempt=crypto.randomUUID();
+    let finished=false;
+    if (parameters) trackRemix('remix_export_started', {...parameters,export_attempt:exportAttempt});
+    const finish=(success: boolean,outcome?:'cancelled'|'interrupted') => {
+      if(finished)return;finished=true;pendingExport.current=null;
       if (!attempt || !parameters) return;
-      trackRemix(success ? 'remix_export_success' : 'remix_export_failed', parameters);
+      trackRemix(outcome==='cancelled'?'remix_export_cancelled':outcome==='interrupted'?'remix_export_interrupted':success?'remix_export_success':'remix_export_failed', {...parameters,export_attempt:exportAttempt,duration_ms:elapsedMs(exportStart),outcome:outcome??(success?'success':'failed')});
+      if(outcome){if(outcome==='cancelled')setDraftNotice('Export stopped. Your edit is still ready to use.');return;}
       if (!success) { track('task_error', {tool: 'remix', stage: 'export'}); return; }
       if (!attempt.chosen) {
         attempt.chosen = true;
@@ -291,6 +303,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
         trackRemix('remix_preview_to_export', {...parameters, value: elapsedMs(attempt.preview)});
       }
     };
+    pendingExport.current=finish;return finish;
   }
 
   const exportClip = scope === 'clip' ? clip : undefined;
@@ -315,6 +328,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     const id = ++operation.current;
     setExported(false);
     const complete = beginExport('mp3');
+    cancelExport.current=false;
     const user = accountNow();
     const activityId = user.status === 'signed-in' ? crypto.randomUUID() : null;
     function logActivity(state: 'prepared' | 'failed') {
@@ -327,18 +341,21 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     }
     setError('');
     function report(label: string, percent: number) {
-      if (id === operation.current) setStage({label, percent});
+      if (id === operation.current) setStage({label:cancelExport.current?'Stopping after the current step…':label, percent});
     }
     try {
       report(t.renderingSong, 12);
       const mix = await getMix(fraction => report(t.renderingSong, 12 + 48 * fraction));
       if (id !== operation.current) return;
+      if(cancelExport.current){complete(false,'cancelled');return;}
       report(t.encodingSong, 60);
       const mp3 = await encodeSongMp3(mix, fraction => report(t.encodingSong, 60 + 40 * fraction));
       if (id === operation.current) {
+        if(cancelExport.current){complete(false,'cancelled');return;}
         const url = URL.createObjectURL(mp3);
         urls.current.add(url);
         const link = document.createElement('a');
+        link.target='_blank';link.rel='noopener';
         link.href = url;
         link.download = exportName + '.mp3';
         document.body.append(link);
@@ -396,7 +413,8 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       </div>
       {plan && <RemixVersions key={`${recording.track.url}:${variant}`} drafts={drafts} variant={variant} enabled={enabled} limit={versionLimit}
         onAdd={addVersion} onRename={renameVersion} disabled={!!stage || wavBusy} />}
-      <p className="remix-live-hint">Play to hear edits live. Switch versions to compare at the same point.</p>
+      <div className="remix-first-listen"><button type="button" disabled={!!stage||wavBusy} onClick={()=>transport.current?.play()}>Play your remix</button><p>Start with Punch, Warm or Clear, or try Nightcore and Slowed + Reverb below. Changes play live.</p></div>
+      {showUpgrade&&<details className="remix-extra-tools" onToggle={event=>{if(event.currentTarget.open)track("paid_feature_view",{feature:"workspace",where:"tool"});}}><summary>More versions, saved presets &amp; ZIP export</summary><div className="remix-context-actions"><RemixFeatureUpgrade feature="versions" disabled={!!stage||wavBusy}/><RemixFeatureUpgrade feature="presets" disabled={!!stage||wavBusy}/><RemixFeatureUpgrade feature="batch" disabled={!!stage||wavBusy}/></div></details>}
       <fieldset disabled={!!stage || wavBusy}>
         <legend><RemixIcon name="sliders-horizontal" />{t.preset}<small>Editing {variant.toUpperCase()}</small></legend>
         <div className="remix-presets">
@@ -472,6 +490,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
             if (parameters) trackRemix(success ? 'remix_batch_export_success' : 'remix_batch_export_failed', parameters);
           };
         }} />}
+      {exported&&showUpgrade&&<RemixFeatureUpgrade feature="wav" disabled={!!stage||wavBusy}/>}
       {showUpgrade && <RemixPurchaseOptions disabled={!!stage || wavBusy} />}
       <RemixPaidTools render={getMix} filename={exportName} disabled={!!stage || wavBusy}
         onExport={() => {
@@ -492,7 +511,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       operation.current++; release(recording.track);setRecording(undefined);setDrafts(initialDrafts());setClip(undefined);setLoop(false);setDraftNotice('Local draft cleared.');
       savingFile.current=savingFile.current.catch(()=>{}).then(()=>clearRemixSession());
     }}>Clear song and local draft</button>}
-    {stage && <div className="remix-progress"><p role="status">{stage.label}</p><progress aria-label={stage.label} max={100} value={stage.percent} /></div>}
+    {stage && <div className="remix-progress"><p role="status">{stage.label}</p>{busy.current&&!wavBusy&&stage.percent>=12&&<button type="button" onClick={()=>{cancelExport.current=true;setStage(current=>current?{...current,label:"Stopping after the current step…"}:current);}}>Stop export after this step</button>}<p>Keep this page open. Audio stays on your device.</p><progress aria-label={stage.label} max={100} value={stage.percent} /></div>}
     {error && <p className="remix-error" role="alert">{error}</p>}
   </section>;
 }

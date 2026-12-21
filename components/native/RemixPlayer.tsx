@@ -10,7 +10,7 @@ import {RemixIcon} from './RemixIcon';
 
 export type Track = {url: string; duration: number; peaks: number[]};
 export type Version = 'original' | Variant;
-export type RemixTransport = {playClip: () => void; repeatClip: () => void; position: () => number};
+export type RemixTransport = {play: () => void;playClip: () => void; repeatClip: () => void; position: () => number};
 
 export function formatDuration(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
@@ -237,6 +237,7 @@ export function RemixPlayer({initialPosition = 0, ref, source, settings, version
 
   useImperativeHandle(ref, () => ({
     position: () => audio.current?.currentTime ?? 0,
+    play: () => {void startPlayback();},
     playClip: () => { void startPlayback(true); },
     repeatClip: () => setPlayOnce(false),
   }));

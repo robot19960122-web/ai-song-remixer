@@ -146,6 +146,9 @@ export function reportSiteVisit(w, mayReport) {
   })();
 }
 const publicProps = {
+  task_attempt: /^[a-f0-9-]{36}$/,
+  export_attempt: /^[a-f0-9-]{36}$/,
+  outcome: /^(cancelled|interrupted|failed|success)$/,
   remix_source: /^(file|sample)$/,
   remix_variant: /^(original|[a-h])$/,
   remix_preset: /^(punch|warm|clear|nightcore|slowed-reverb)$/,
@@ -217,13 +220,14 @@ export async function receiveSiteEvent(request, env) {
     event = JSON.parse(body + decoder.decode());
   } catch { return answer(400); }
   if (!event || typeof event.name !== 'string' || !/^[a-z][a-z0-9_]{1,39}$/.test(event.name)
-    || /^(purchase|refund|checkout_started|checkout_page_opened|payment_page_opened|checkout_return|checkout_created|payment_success|login_start|login_success|login_error)$/.test(event.name)
+    || /^(purchase|refund|checkout_started|checkout_page_opened|payment_page_opened|checkout_return|checkout_created|payment_success|auth_request_rejected|login_start|login_success|login_error)$/.test(event.name)
     || typeof event.path !== 'string' || !/^\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]*$/i.test(event.path)
     || event.path.length > 180 || event.path === route
     || (event.props != null && (typeof event.props !== 'object' || Array.isArray(event.props)))) return answer(400);
 
   // The approved mode is aggregate. Never persist the submitted sid, query or arbitrary props.
   const props = {};
+  for(const field of ['value','duration_ms']){const v=event.props?.[field];if(typeof v==='number' && Number.isFinite(v) && v>=0 && v<=86400000)props[field]=Math.round(v);}
   for (const [field, rule] of Object.entries(publicProps)) {
     const value = event.props?.[field];
     if (Array.isArray(rule) ? rule.includes(value) : typeof value === 'string' && rule.test(value)) props[field] = value;

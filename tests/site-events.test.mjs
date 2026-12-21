@@ -115,3 +115,11 @@ test('the public collector requires an event id for visits and cannot record pai
   }
   assert.deepEqual(metrics(), []);
 });
+
+test('bounded duration and ephemeral task references survive collection; arbitrary identifiers do not',async t=>{
+ const {sql,db}=database(t);
+ const response=await receiveSiteEvent(new Request(origin+'/api/_site/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'remix_first_preview',path:'/',props:{value:1200.4,duration_ms:-1,task_attempt:'50000000-0000-4000-8000-000000000000',email:'must-not-store',file:'must-not-store'}})}),{...production,DB:db});
+ assert.equal(response.status,204);
+ const row=sql.prepare("SELECT props FROM shipsite_events WHERE name='remix_first_preview'").get();const props=JSON.parse(row.props);
+ assert.equal(props.value,1200);assert.equal(props.duration_ms,undefined);assert.equal(props.task_attempt,'50000000-0000-4000-8000-000000000000');assert.equal(props.email,undefined);assert.equal(props.file,undefined);
+});

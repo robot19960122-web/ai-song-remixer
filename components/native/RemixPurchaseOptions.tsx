@@ -11,7 +11,7 @@ const offers=[
 export function RemixPurchaseOptions({disabled=false}:{disabled?:boolean}){
  const {availability,ready,pending,message,subscribe}=useRemixCheckout();
  return <section className="remix-purchase-options" aria-labelledby="remix-upgrades-heading">
-  <div className="remix-upgrades-heading"><div><h3 id="remix-upgrades-heading">Choose your next step</h3><p>MP3 editing and downloads stay free. Upgrade when you need WAV or a reusable workspace.</p></div><a href="/pricing">Compare all plans</a></div>
+  <div className="remix-upgrades-heading"><div><h3 id="remix-upgrades-heading">Choose your next step</h3><p>MP3 stays free. Choose one WAV without renewing, or a subscription for repeated creative work.</p></div><a href="/pricing">Compare all plans</a></div>
   <div className="remix-offer-grid">
    {offers.map(offer=><article key={offer.plan} className={`remix-offer-card${offer.plan==='plus'?' is-recommended':''}`} aria-labelledby={`remix-offer-${offer.plan}`}>
     <div className="remix-offer-title"><h4 id={`remix-offer-${offer.plan}`}>{offer.title}</h4>{offer.plan==='plus'?<span className="remix-offer-badge">Recommended</span>:null}</div>

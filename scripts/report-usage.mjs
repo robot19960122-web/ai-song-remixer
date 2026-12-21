@@ -1,0 +1,7 @@
+import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
+const [from,to,output]=process.argv.slice(2);
+if(!/^\d{4}-\d{2}-\d{2}$/.test(from??'')||!/^\d{4}-\d{2}-\d{2}$/.test(to??'')||from>to||!output)throw Error('Usage: node scripts/report-usage.mjs YYYY-MM-DD YYYY-MM-DD output.json (UTC, read-only)');
+const sql=`SELECT date(occurred_at) day,name,CASE WHEN json_extract(props,'$.probe')=1 THEN 'marked_qa' ELSE 'unclassified' END traffic,count(*) events,round(avg(json_extract(props,'$.duration_ms'))) export_ms_avg,round(avg(json_extract(props,'$.value'))) elapsed_ms_avg FROM shipsite_events WHERE occurred_at>='${from}' AND occurred_at<date('${to}','+1 day') GROUP BY 1,2,3 ORDER BY 1,2; SELECT name,json_extract(props,'$.feature') feature,json_extract(props,'$.plan') plan,count(*) events FROM shipsite_events WHERE occurred_at>='${from}' AND occurred_at<date('${to}','+1 day') AND json_extract(props,'$.probe') IS NULL AND name IN ('paid_feature_attempt','checkout_click','checkout_redirect','checkout_created','checkout_return','payment_success') GROUP BY 1,2,3;`;
+const result=JSON.parse(execFileSync('npx',['wrangler','d1','execute','ai-song-remixer-70a3e1b3-production','-e','production','--remote','--command',sql,'--json'],{encoding:'utf8'}));
+fs.writeFileSync(output,JSON.stringify({from,to,timezone:'UTC',collectedAt:new Date().toISOString(),source:'production D1; event counts, not unique people; unclassified may contain unidentified tests',data:result.map(r=>r.results)},null,2));console.log('Read-only usage report saved');

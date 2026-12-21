@@ -73,7 +73,7 @@ export function RemixPaidTools({render,filename,settings,onPreset,disabled,onExp
         throw new Error('The export could not be confirmed. Try again.');
       }
       const url=URL.createObjectURL(prepared.blob);
-      const link=document.createElement('a');
+      const link=document.createElement('a');link.target='_blank';link.rel='noopener';
       link.href=url;
       link.download=filename+'.wav';
       document.body.append(link);
