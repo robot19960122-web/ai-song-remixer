@@ -47,8 +47,8 @@
     {
       "path": "/pricing",
       "contentKey": "pricing",
-      "title": "AI Song Remixer Pricing | Single WAV, Plus & Studio",
-      "description": "Compare free MP3 editing, a $4.99 single WAV export, Plus from $5 for the first month, and Studio for batch exports. No subscription needed for one WAV.",
+      "title": "AI Song Remixer Pricing | Plus & Studio",
+      "description": "Compare free MP3 editing with Plus and Studio subscriptions. Plus starts at $5 for the first month, then $9.99/month, with more versions and saved presets.",
       "index": true,
       "canonical": "/pricing",
       "navLabel": "Pricing",

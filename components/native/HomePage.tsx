@@ -59,7 +59,7 @@ export default function HomePage({content, config}: NativeRouteProps) {
     {modes && <HomeFeatureSection section={modes} />}
     {examples?.items && <Section id={examples.id} title={examples.title} lead={examples.body} className="home-editorial"><RemixExamples items={examples.items} /></Section>}
     {content.sections.filter(section => section !== modes && section !== examples && section !== closing && !guide.includes(section)).map(section => <HomeFeatureSection key={section.id} section={section} />)}
-    <Section id="plans" title="AI Song Remixer plans" lead="Start with free MP3 downloads. Buy one WAV for $4.99, or choose a subscription for more versions and saved presets.">
+    <Section id="plans" title="AI Song Remixer plans" lead="Start with free MP3 downloads. Plus is recommended for more versions, reusable saved presets and monthly WAV exports.">
       <PricingPlans home />
       <a className="pricing-compare-link" href="/pricing#comparison">Compare all plan features <span aria-hidden="true">→</span></a>
     </Section>

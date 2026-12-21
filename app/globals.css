@@ -96,3 +96,6 @@
 .remix-offer-card li{display:list-item!important;}
 .remix-first-listen{display:flex;align-items:center;gap:16px;margin:14px 0;}.remix-first-listen p{font-size:.9rem;color:#b7c2d3;margin:0;}.remix-context-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0;}.remix-feature-upgrade{font-size:.85rem;}.remix-feature-upgrade p{margin:8px 0;}.remix-feature-upgrade button{width:100%;white-space:normal;}.remix-feature-upgrade small{display:block;font-size:.75rem;font-weight:400;margin-top:4px;}@media(max-width:700px){.remix-context-actions{grid-template-columns:1fr}.remix-first-listen{align-items:stretch;flex-direction:column;gap:8px;}}
 .remix-extra-tools{margin:12px 0;}.remix-extra-tools summary{cursor:pointer;min-height:44px;padding:10px 0;color:#afc9ff;}.remix-feature-upgrade button{display:block!important;text-align:left;}.remix-feature-upgrade button small{display:block!important;}
+.remix-offer-grid:has(>.remix-offer-card:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr));}
+.pricing-card[data-tier=plus]{border-color:#afc9ff;background:#202e45;}
+@media(max-width:900px){.remix-offer-grid:has(>.remix-offer-card:nth-child(2):last-child){grid-template-columns:1fr;}}

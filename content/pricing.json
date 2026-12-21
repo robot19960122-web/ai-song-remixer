@@ -1,8 +1,8 @@
 {
-  "title": "AI Song Remixer Pricing | Single WAV, Plus & Studio",
-  "description": "Compare free MP3 editing, a $4.99 single WAV export, Plus from $5 for the first month, and Studio for batch exports. No subscription needed for one WAV.",
+  "title": "AI Song Remixer Pricing | Plus & Studio",
+  "description": "Compare free MP3 editing with Plus and Studio subscriptions. Plus starts at $5 for the first month, then $9.99/month, with more versions and saved presets.",
   "h1": "AI Song Remixer Pricing",
-  "heroText": "Start free, buy one WAV export for $4.99, or choose a creative workspace. Plus starts at $5 for the first month, then $9.99/month.",
+  "heroText": "Start free, or choose our recommended Plus subscription: $5 for the first month for first-time subscribers, then $9.99/month.",
   "ctas": [
     {
       "label": "Start a free remix",
@@ -35,10 +35,6 @@
         {
           "title": "Studio",
           "body": "$149.90/year. Equivalent to about $12.49/month, billed yearly."
-        },
-        {
-          "title": "Single WAV export",
-          "body": "$4.99 once for one full-song or selected-clip WAV export. No subscription or renewal. The credit stays in your account until used."
         }
       ]
     },
@@ -129,11 +125,11 @@
     },
     {
       "question": "Can I buy Plus or Studio now?",
-      "answer": "Yes. Choose Single export, Plus or Studio from the editor or pricing page. Sign in with Google if needed, then continue to Stripe Checkout. A single export does not renew; subscriptions can be managed or canceled from your account."
+      "answer": "Yes. Choose Plus or Studio from the editor or pricing page. Sign in with Google if needed, then continue to Stripe Checkout. Subscriptions can be managed or canceled from your account."
     },
     {
       "question": "Can I download a WAV on the free plan?",
-      "answer": "WAV input is free, and the free download is MP3. For a WAV download, buy a single export for $4.99 without subscribing, or choose Plus or Studio for a monthly WAV allowance."
+      "answer": "Plus is the recommended subscription for monthly WAV exports, independent named versions and reusable saved presets. Existing one-time WAV credits remain available until used."
     },
     {
       "question": "Where can I ask about pricing or billing?",
@@ -141,7 +137,7 @@
     },
     {
       "question": "How many WAV exports and saved presets are included?",
-      "answer": "Single export includes one WAV credit and no saved presets. Plus includes 50 WAV exports each month and 20 saved presets; Studio includes 150 monthly WAV exports and 50 presets. MP3 downloads are free."
+      "answer": "Plus includes 50 WAV exports each month and 20 saved presets; Studio includes 150 monthly WAV exports and 50 presets. MP3 downloads are free."
     },
     {
       "question": "What counts toward my WAV allowance?",
@@ -169,7 +165,7 @@
     },
     {
       "question": "Can I buy separate credits or add more exports?",
-      "answer": "You can buy a single WAV export for $4.99 without subscribing. Plus and Studio include monthly WAV allowances. A one-time credit stays available until used; subscription allowances reset monthly and do not roll over."
+      "answer": "Plus is the recommended subscription for monthly WAV exports, independent named versions and reusable saved presets. Existing one-time WAV credits remain available until used."
     },
     {
       "question": "Can I pick a different plan after leaving Checkout?",
@@ -177,15 +173,11 @@
     },
     {
       "question": "What is the difference between a version and a saved preset?",
-      "answer": "A version holds independent settings for the current song: Free and Single export have two, Plus has six and Studio has eight. Paid subscriptions support custom version names. Saved presets keep effect settings in your account for reuse: 20 with Plus, 50 with Studio. Single export does not include saved presets."
+      "answer": "A version holds independent settings for the current song: Free has two, Plus has six and Studio has eight. Paid subscriptions support custom version names. Saved presets keep effect settings in your account for reuse: 20 with Plus, 50 with Studio."
     },
     {
       "question": "How does Studio batch export work?",
       "answer": "Select at least two versions and download them in one MP3 or WAV ZIP. Every version uses the selected export range. Each WAV file in the ZIP uses one monthly WAV export. MP3 batches do not use the WAV allowance."
-    },
-    {
-      "question": "Can I buy one WAV export without a subscription?",
-      "answer": "Yes. Single WAV export costs $4.99 once and adds one WAV export credit to your signed-in account. It does not renew. Use it for one full song or selected clip. It does not include saved presets, extra versions or batch ZIP export."
     },
     {
       "question": "What is the Plus introductory price?",
@@ -199,8 +191,8 @@
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "AI Song Remixer Pricing | Single WAV, Plus & Studio",
-    "description": "Compare free MP3 editing, a $4.99 single WAV export, Plus from $5 for the first month, and Studio for batch exports. No subscription needed for one WAV.",
+    "name": "AI Song Remixer Pricing | Plus & Studio",
+    "description": "Compare free MP3 editing with Plus and Studio subscriptions. Plus starts at $5 for the first month, then $9.99/month, with more versions and saved presets.",
     "url": "https://ai-song-remixer.com/pricing",
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"
