@@ -8,17 +8,17 @@ import {checkoutChoices, freeVersions, paidPlans, plusIntroCents, showSingleExpo
 import {RemixIcon} from './RemixIcon';
 
 const tiers = [
-  {id: 'free', name: 'Free', icon: 'play-circle', summary: 'For remixing and downloading MP3s without an account.'},
+  {id: 'free', name: 'Free', icon: 'play-circle', summary: 'For free previews and Punch, Warm or Clear MP3 exports.'},
   {id: 'plus', name: paidPlans.plus.name, icon: 'waveform', summary: 'For creators who want more versions and lossless exports.'},
   {id: 'studio', name: paidPlans.studio.name, icon: 'sliders-horizontal', summary: 'For creators who compare more versions and export them together.'},
 ] as const;
 const displayedTiers = [tiers[1], tiers[2], tiers[0]];
 
 const includedFeatures = [
-  'All 5 live remix presets',
+  'Free previews of all 5 remix modes',
   'Live A/B comparison',
   'Clip playback, looping and fades',
-  'Full-song and clip MP3 downloads',
+  'Punch, Warm and Clear MP3 exports',
 ];
 
 const wholeDollars = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', minimumFractionDigits: 0});
@@ -75,7 +75,7 @@ export function PricingPlans({home = false}: {home?: boolean}) {
         const features = [
           paid ? `${paidPlans[id].versions} independently editable, named versions` : `${freeVersions} independent versions`,
           ...includedFeatures,
-          ...(paid ? [`${paidPlans[id].wav} WAV exports per month`, `${paidPlans[id].presets} saved presets`] : []),
+          ...(paid ? ['Nightcore & Slowed + Reverb MP3 exports',`${paidPlans[id].wav} WAV exports per month`, `${paidPlans[id].presets} saved presets`] : []),
           ...(paid && paidPlans[id].batch ? ['Batch MP3 and WAV downloads as ZIP'] : []),
         ];
 

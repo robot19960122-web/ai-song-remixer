@@ -9,7 +9,9 @@ import {accountNow, useAccount} from '@/components/AccountArea';
 import type {UiStrings} from '@/lib/ui-strings';
 import {RemixFeatureUpgrade} from './RemixFeatureUpgrade';
 import {RemixPurchaseOptions} from './RemixPurchaseOptions';
-import {RemixPaidTools} from './RemixPaidTools';
+import {RemixExportPaywall, type ExportPaywallReason} from './RemixExportPaywall';
+import {premiumExportModes,exportRequirement} from '@/lib/remix-export-policy.mjs';
+import {RemixPaidTools, type RemixPaidToolsHandle} from './RemixPaidTools';
 import {RemixIcon} from './RemixIcon';
 import {formatDuration, RemixPlayer, type RemixTransport, type Track, type Version} from './RemixPlayer';
 
@@ -63,6 +65,8 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
   const tool = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const busy = useRef(false);
+  const wavAction=useRef<RemixPaidToolsHandle>(null);
+  const [exportPaywall,setExportPaywall]=useState<ExportPaywallReason|null>(null);
   const cancelExport=useRef(false);
   const pendingExport=useRef<((success:boolean,outcome?:'cancelled'|'interrupted')=>void)|null>(null);
   useEffect(()=>{const hide=()=>pendingExport.current?.(false,'interrupted');window.addEventListener('pagehide',hide);return()=>window.removeEventListener('pagehide',hide);},[]);
@@ -324,6 +328,14 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
 
   async function downloadMp3() {
     if (!recording || busy.current) return;
+    if(premiumExportModes.includes(settings.style??'')){
+      busy.current=true;setWavBusy(true);setError('');
+      try{const response=await fetch('/api/pay/access',{cache:'no-store'});
+        if(!response.ok&&response.status!==401)throw Error('access');
+        const access=response.ok?await response.json():null;
+        if(exportRequirement('mp3',settings.style,access)){setExportPaywall({kind:'mode',mode:settings.style==='nightcore'?'Nightcore':'Slowed + Reverb',format:'mp3'});return;}
+      }catch{setError('Could not check export access. Please try again.');return;}finally{busy.current=false;setWavBusy(false);}
+    }
     busy.current = true;
     const id = ++operation.current;
     setExported(false);
@@ -430,7 +442,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
                 : {...settings, direction: preset as RemixSettings['direction'], style: 'classic', reverb: 0}, true)} />
               <RemixIcon name={icon} />
               <span>{preset === 'slowed-reverb' ? 'Slowed + Reverb' : preset === 'nightcore' ? 'Nightcore' : t[preset]}
-                <small className="remix-preset-description">{description}</small>
+                <small className="remix-preset-description">{description}{premiumExportModes.includes(preset)?' · Free preview, paid export':''}</small>
               </span>
             </label>)}
         </div>
@@ -468,10 +480,11 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
             <button type="button" aria-pressed={scope === 'full'} onClick={() => setScope('full')}>Full song</button>
             <button type="button" aria-pressed={scope === 'clip'} onClick={() => setScope('clip')}>Selected clip</button>
           </div>}
-          <button type="button" className="remix-download" data-tool-primary disabled={!!stage || wavBusy} onClick={() => { void downloadMp3(); }}>
+          <div className="remix-format-actions"><button type="button" className="remix-download" data-tool-primary disabled={!!stage || wavBusy} onClick={() => { void downloadMp3(); }}>
             <RemixIcon name="download-simple" />{t.downloadMp3}
           </button>
-          <p className="remix-free-note">{t.freeExportNote}</p>
+          <button type="button" className="remix-wav-download" disabled={!!stage||wavBusy} onClick={()=>{void wavAction.current?.requestWav();}}><RemixIcon name="download-simple"/>Download WAV</button></div>
+          <p className="remix-free-note">{premiumExportModes.includes(settings.style??'')?'Free preview · Plus or Studio required for this MP3 export':'Punch, Warm & Clear MP3 exports · Free · No sign-in'}</p>
           {exported && <p className="remix-export-status" role="status">{t.downloadStarted}</p>}
         </div>
       </div>
@@ -492,7 +505,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
         }} />}
       {exported&&showUpgrade&&<RemixFeatureUpgrade feature="wav" disabled={!!stage||wavBusy}/>}
       {showUpgrade && <RemixPurchaseOptions disabled={!!stage || wavBusy} />}
-      <RemixPaidTools render={getMix} filename={exportName} disabled={!!stage || wavBusy}
+      <RemixPaidTools onAccessError={()=>setError('Could not check WAV access. Please try again.')} actionRef={wavAction} onChecking={checking=>{busy.current=checking;setWavBusy(checking);}} onUpgrade={quota=>setExportPaywall({kind:quota?'quota':'wav',format:'wav'})} render={getMix} filename={exportName} disabled={!!stage || wavBusy}
         onExport={() => {
           busy.current = true;
           setWavBusy(true);
@@ -506,6 +519,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
         settings={{...settings, dynamics: settings.strength}}
         onPreset={value => updateSettings({...value, strength: value.dynamics}, true)} />
     </>}
+    {exportPaywall&&<RemixExportPaywall reason={exportPaywall} onClose={()=>setExportPaywall(null)}/>}
     {draftNotice && <p role="status" className="remix-live-hint">{draftNotice}</p>}
     {recording && <button type="button" className="remix-quiet" disabled={!!stage || wavBusy} onClick={()=>{
       operation.current++; release(recording.track);setRecording(undefined);setDrafts(initialDrafts());setClip(undefined);setLoop(false);setDraftNotice('Local draft cleared.');

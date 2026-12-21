@@ -154,7 +154,7 @@ const publicProps = {
   remix_preset: /^(punch|warm|clear|nightcore|slowed-reverb)$/,
   export_format: /^(mp3|wav)$/,
   export_scope: /^(full|clip)$/,
-  feature: /^(wav|presets|versions|workspace|batch|pricing)$/,
+  feature: /^(wav|presets|versions|workspace|batch|pricing|premium_mode)$/,
 
   source: /^(file|sample|upload|example)$/,
   tool: /^[a-z][a-z0-9_-]{0,63}$/,

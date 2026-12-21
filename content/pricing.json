@@ -18,7 +18,7 @@
       "items": [
         {
           "title": "Free",
-          "body": "$0. Remix locally, compare A/B, play or loop a clip, and download the full song or clip as an MP3. No account required."
+          "body": "$0. Adjust and preview all five modes locally, compare A/B, and play or loop a clip. Punch, Warm and Clear MP3 exports are free without an account. Nightcore and Slowed + Reverb MP3 exports require Plus or Studio."
         },
         {
           "title": "Plus",
@@ -53,7 +53,7 @@
         "rows": [
           {
             "cells": [
-              "Full-song and clip MP3 downloads",
+              "Punch, Warm and Clear MP3 exports",
               "Included",
               "Included",
               "Included"
@@ -110,7 +110,7 @@
     {
       "id": "choose-your-plan",
       "title": "Which remix plan fits your workflow?",
-      "body": "Choose Free for listening, practicing and making full-song or clip MP3 edits without signing in. All five modes, live effects, A/B comparison, clip playback, looping and fades are included.\n\nChoose Plus when you want six independently configured versions of a song, reusable account-saved presets, and WAV exports. Choose Studio when you need eight versions or want to export several versions together as a ZIP. Paid plans include the free editing features. Version settings belong to the current editing session; saved presets keep effect settings in your account for reuse on another song.\n\nWAV is an uncompressed export format. It does not restore quality already lost in a source MP3. One confirmed WAV export uses one available export; MP3 downloads and previews do not use that allowance. [Read how the remixer works](/about) or [try the free editor](/#song-remix)."
+      "body": "Choose Free for listening, practicing and exporting Punch, Warm or Clear MP3s without signing in. All five modes can be previewed for free; Nightcore and Slowed + Reverb MP3 export requires Plus or Studio. Live effects, A/B comparison, clip playback, looping and fades are included.\n\nChoose Plus when you want six independently configured versions of a song, reusable account-saved presets, and WAV exports. Choose Studio when you need eight versions or want to export several versions together as a ZIP. Paid plans include the free editing features. Version settings belong to the current editing session; saved presets keep effect settings in your account for reuse on another song.\n\nWAV is an uncompressed export format. It does not restore quality already lost in a source MP3. One confirmed WAV export uses one available export; MP3 downloads and previews do not use that allowance. [Read how the remixer works](/about) or [try the free editor](/#song-remix)."
     },
     {
       "id": "faq",
@@ -121,7 +121,7 @@
   "faq": [
     {
       "question": "Do I need a paid plan to download an MP3?",
-      "answer": "No. You can download the full MP3 for free without creating an account."
+      "answer": "No account is needed to adjust and preview any mode or export Punch, Warm and Clear as MP3. Nightcore and Slowed + Reverb MP3 exports require an active Plus or Studio subscription. WAV downloads require an account and an available WAV allowance."
     },
     {
       "question": "Can I buy Plus or Studio now?",
@@ -137,7 +137,7 @@
     },
     {
       "question": "How many WAV exports and saved presets are included?",
-      "answer": "Plus includes 50 WAV exports each month and 20 saved presets; Studio includes 150 monthly WAV exports and 50 presets. MP3 downloads are free."
+      "answer": "Plus includes 50 WAV exports each month and 20 saved presets; Studio includes 150 monthly WAV exports and 50 presets. Punch, Warm and Clear MP3 downloads are free. Nightcore and Slowed + Reverb MP3 exports require Plus or Studio."
     },
     {
       "question": "What counts toward my WAV allowance?",
@@ -186,6 +186,10 @@
     {
       "question": "Will my edit survive a visit to pricing or Google sign-in?",
       "answer": "The current song and its settings are saved locally in your browser for the current tab, when local storage is available. Return to the editor on this device to restore the draft. You can clear it with Clear song and local draft. No recording is uploaded for this feature."
+    },
+    {
+      "question": "Why does an MP3 export ask me to upgrade?",
+      "answer": "Your selected version uses Nightcore or Slowed + Reverb. Adjusting and previewing them is free, but exporting them as MP3 requires an active Plus or Studio subscription. Switch the version to Punch, Warm or Clear to export MP3 for free. WAV downloads require an available WAV allowance; previously purchased WAV credits remain usable."
     }
   ],
   "schema": {
