@@ -4,20 +4,21 @@ import {useRemixCheckout} from '@/lib/use-remix-checkout';
 import {track} from '@/lib/shipsite-events';
 import {useEffect, useRef, useState} from 'react';
 import {useAccount} from '@/components/AccountArea';
-import {checkoutChoices, freeVersions, paidPlans, plusIntroCents, singleExport} from '@/lib/remix-plans.mjs';
+import {checkoutChoices, freeVersions, paidPlans, plusIntroCents, showSingleExport} from '@/lib/remix-plans.mjs';
 import {RemixIcon} from './RemixIcon';
 
 const tiers = [
-  {id: 'free', name: 'Free', icon: 'play-circle', summary: 'For remixing and downloading MP3s without an account.'},
+  {id: 'free', name: 'Free', icon: 'play-circle', summary: 'For free previews and Punch, Warm or Clear MP3 exports.'},
   {id: 'plus', name: paidPlans.plus.name, icon: 'waveform', summary: 'For creators who want more versions and lossless exports.'},
   {id: 'studio', name: paidPlans.studio.name, icon: 'sliders-horizontal', summary: 'For creators who compare more versions and export them together.'},
 ] as const;
+const displayedTiers = [tiers[1], tiers[2], tiers[0]];
 
 const includedFeatures = [
-  'All 5 live remix presets',
+  'Free previews of all 5 remix modes',
   'Live A/B comparison',
   'Clip playback, looping and fades',
-  'Full-song and clip MP3 downloads',
+  'Punch, Warm and Clear MP3 exports',
 ];
 
 const wholeDollars = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', minimumFractionDigits: 0});
@@ -60,7 +61,7 @@ export function PricingPlans({home = false}: {home?: boolean}) {
       <span>Prices in USD</span>
     </div>
     <div className="pricing-grid">
-      {tiers.map(tier => {
+      {displayedTiers.map(tier => {
         const {id, name, icon, summary} = tier;
         const current = account.status === 'signed-in' && account.plan === id;
         const subscriber = account.status === 'signed-in' && account.subscription;
@@ -74,7 +75,7 @@ export function PricingPlans({home = false}: {home?: boolean}) {
         const features = [
           paid ? `${paidPlans[id].versions} independently editable, named versions` : `${freeVersions} independent versions`,
           ...includedFeatures,
-          ...(paid ? [`${paidPlans[id].wav} WAV exports per month`, `${paidPlans[id].presets} saved presets`] : []),
+          ...(paid ? ['Nightcore & Slowed + Reverb MP3 exports',`${paidPlans[id].wav} WAV exports per month`, `${paidPlans[id].presets} saved presets`] : []),
           ...(paid && paidPlans[id].batch ? ['Batch MP3 and WAV downloads as ZIP'] : []),
         ];
 
@@ -110,14 +111,14 @@ export function PricingPlans({home = false}: {home?: boolean}) {
         </article>;
       })}
     </div>
-    <article id="single-export" className="pricing-card single-export-card" data-tier="single" aria-labelledby="single-title">
+    {showSingleExport && <article id="single-export" className="pricing-card single-export-card" data-tier="single" aria-labelledby="single-title">
       <Heading id="single-title">Single WAV export</Heading>
       <p>One finished edit, no subscription.</p>
       <p className="pricing-amount"><strong>$4.99</strong> once</p>
       <ul><li>One full-song or selected-clip WAV export</li><li>All free editing features included</li><li>Credit stays in your account until used</li><li>No automatic renewal; no saved presets or batch export</li></ul>
       <a className="site-button" href="/api/pay/checkout?plan=single" data-remix-native-checkout="" aria-disabled={availability!=='ready'||account.status==='loading'||pending!==null}
         onClick={event=>{event.preventDefault();if(availability==='ready'&&account.status!=='loading'&&pending===null)void subscribe('single');}}>Buy one WAV export — $4.99</a>
-    </article>
+    </article>}
     <div className="pricing-billing-terms">
       <p>Cancel in <a href="/account">your account</a> under Manage subscription to stop the next renewal. Paid access normally continues through the period already paid for.</p>
       <p>To request a refund, <a href="/contact">contact us</a> with the charge date and Stripe receipt reference. Requests are reviewed individually.</p>

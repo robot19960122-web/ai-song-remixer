@@ -47,7 +47,7 @@ export default function HomePage({content, config}: NativeRouteProps) {
   const sections = <>
     <Container className="home-stage">
       <h1>{content.h1}</h1>
-      <p className="lead"><span className="home-lead-desktop">{renderCopy(content.heroText)}</span><span className="home-lead-mobile">Nightcore &amp; Slowed + Reverb. Free MP3, no sign-in.</span></p>
+      <p className="lead"><span className="home-lead-desktop">{renderCopy(content.heroText)}</span><span className="home-lead-mobile">Nightcore &amp; Slowed + Reverb: free preview. Classic MP3 exports stay free.</span></p>
       <RemixTool strings={uiStringsFor(config.language ?? 'en')} />
       <div className="home-jump-links">
         {modes && <a href="#remix-modes">Compare remix modes <span aria-hidden="true">↓</span></a>}
@@ -59,7 +59,7 @@ export default function HomePage({content, config}: NativeRouteProps) {
     {modes && <HomeFeatureSection section={modes} />}
     {examples?.items && <Section id={examples.id} title={examples.title} lead={examples.body} className="home-editorial"><RemixExamples items={examples.items} /></Section>}
     {content.sections.filter(section => section !== modes && section !== examples && section !== closing && !guide.includes(section)).map(section => <HomeFeatureSection key={section.id} section={section} />)}
-    <Section id="plans" title="AI Song Remixer plans" lead="Start with free MP3 downloads. Buy one WAV for $4.99, or choose a subscription for more versions and saved presets.">
+    <Section id="plans" title="AI Song Remixer plans" lead="Start with free classic-mode MP3 downloads. Plus is recommended for more versions, reusable saved presets and monthly WAV exports.">
       <PricingPlans home />
       <a className="pricing-compare-link" href="/pricing#comparison">Compare all plan features <span aria-hidden="true">→</span></a>
     </Section>

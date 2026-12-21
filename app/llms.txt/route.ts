@@ -1,5 +1,5 @@
 import { absoluteSiteUrl, siteConfig } from "../../lib/site-config";
-import {checkoutChoices,checkoutSummary} from "../../lib/remix-plans.mjs";
+import {checkoutChoices,checkoutSummary,showSingleExport} from "../../lib/remix-plans.mjs";
 import { loadPageContent } from "../../lib/content-loader";
 
 export const dynamic = "force-static";
@@ -32,6 +32,7 @@ export async function GET(): Promise<Response> {
   const zh = (siteConfig.language || "").toLowerCase().startsWith("zh");
   const body = [
     `# ${inline(siteConfig.brandName)}`,
+    "Workflow: import MP3 or WAV, press Play, adjust live effects, then export a full song or clip. Nightcore raises speed and pitch; Slowed + Reverb slows playback and adds space. All modes can be adjusted and previewed free. Punch, Warm and Clear MP3 exports are free; Nightcore and Slowed + Reverb MP3 exports require Plus or Studio. Plus is the recommended subscription and adds reusable settings and more independent versions; Studio adds batch ZIP.",
     "",
     `> ${inline(siteConfig.description)}`,
     "",
@@ -48,7 +49,7 @@ export async function GET(): Promise<Response> {
     ] : []),
     "## Plans and billing",
     "",
-    ...Object.keys(checkoutChoices).map(choice => `- ${choice}: ${checkoutSummary(choice,choice==='plus_month')}`),
+    ...Object.keys(checkoutChoices).filter(choice=>choice!=='single'||showSingleExport).map(choice => `- ${choice}: ${checkoutSummary(choice,choice==='plus_month')}`),
     "",
     "## Product scope and free access",
     "",

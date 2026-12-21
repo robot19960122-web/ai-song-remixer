@@ -1,10 +1,12 @@
 'use client';
 
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref} from 'react';
 import {useAccount} from '@/components/AccountArea';
 import type {RemixSettings} from '@/lib/remix-engine';
+import {exportRequirement} from '@/lib/remix-export-policy.mjs';
 import {encodeWav} from '@/lib/remix-wav';
 
+export type RemixPaidToolsHandle={requestWav:()=>Promise<void>};
 type Settings = Omit<RemixSettings, 'strength'> & {dynamics: number};
 type Preset = Settings & {name: string};
 type Access = {plan:string; wavRemaining:number; singleCredits:number; presets:Preset[]; resetAt:number|null};
@@ -13,7 +15,8 @@ async function post(path: string, body: unknown) {
   return fetch('/api/pay/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 }
 
-export function RemixPaidTools({render,filename,settings,onPreset,disabled,onExport}: {
+export function RemixPaidTools({render,filename,settings,onPreset,disabled,onExport,actionRef,onUpgrade,onChecking,onAccessError}: {
+  actionRef:Ref<RemixPaidToolsHandle>;onUpgrade:(quota:boolean)=>void;onChecking:(checking:boolean)=>void;onAccessError:()=>void;
   render:()=>Promise<AudioBuffer>; filename:string; settings:Settings; onPreset:(value:Settings)=>void; disabled:boolean; onExport:()=> (success:boolean)=>void;
 }) {
   const account=useAccount();
@@ -23,11 +26,13 @@ export function RemixPaidTools({render,filename,settings,onPreset,disabled,onExp
   const [name,setName]=useState('');
   const [busy,setBusy]=useState(false);
   const operation=useRef(false);
+  const checking=useRef(false);
   const exportState=useRef<{buffer:AudioBuffer; exportId:string; blob:Blob}|null>(null);
   const load=useCallback(async (signal?:AbortSignal)=>{
     const response=await fetch('/api/pay/access',{cache:'no-store',signal});
-    if (response.ok) setAccess(await response.json() as Access);
-    else setAccess(undefined);
+    if (response.ok){const value=await response.json() as Access;setAccess(value);return value;}
+    if(response.status!==401)throw Error('access unavailable');
+    setAccess(undefined);return undefined;
   },[]);
   useEffect(()=>{
     setAccess(undefined);
@@ -42,6 +47,16 @@ export function RemixPaidTools({render,filename,settings,onPreset,disabled,onExp
       window.removeEventListener('remix-wav-allowance-changed', refresh);
     };
   },[email,load]);
+
+  async function requestWav(){
+    if(disabled||checking.current||operation.current)return;
+    if(!email){onUpgrade(false);return;}
+    checking.current=true;onChecking(true);setStatus('Checking WAV allowance…');
+    try{const value=await load();if(!value){onUpgrade(false);return;}const requirement=exportRequirement('wav',settings.style,value);if(!requirement){await exportWav();}else onUpgrade(requirement==='quota');}
+    catch{setStatus('Could not check your WAV allowance. Please try again.');onAccessError();}
+    finally{checking.current=false;onChecking(false);}
+  }
+  useImperativeHandle(actionRef,()=>({requestWav}));
 
   async function exportWav() {
     if (operation.current) return;
@@ -73,7 +88,7 @@ export function RemixPaidTools({render,filename,settings,onPreset,disabled,onExp
         throw new Error('The export could not be confirmed. Try again.');
       }
       const url=URL.createObjectURL(prepared.blob);
-      const link=document.createElement('a');
+      const link=document.createElement('a');link.target='_blank';link.rel='noopener';
       link.href=url;
       link.download=filename+'.wav';
       document.body.append(link);
@@ -108,7 +123,7 @@ export function RemixPaidTools({render,filename,settings,onPreset,disabled,onExp
   if (!email || !access || (access.plan==='free' && !access.wavRemaining)) return null;
   return <section className="remix-paid" aria-label="Paid remix tools">
     <p>{access.wavRemaining} WAV exports available{access.singleCredits>0 ? ` · ${access.singleCredits} one-time` : ''}{access.resetAt ? ` · Resets ${new Intl.DateTimeFormat('en',{dateStyle:'medium',timeZone:'UTC'}).format(access.resetAt*1000)} UTC` : ''}</p>
-    <button type="button" disabled={disabled || busy || (!access.wavRemaining && !exportState.current)} onClick={()=>{void exportWav();}}>Download WAV</button>
+
     {access.plan!=='free' && <details><summary>Saved presets</summary>
       <form onSubmit={event=>{event.preventDefault();void changePreset();}}>
         <label>Preset name <input value={name} maxLength={40} required onChange={event=>setName(event.target.value)} /></label>

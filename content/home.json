@@ -1,8 +1,8 @@
 {
-  "title": "AI Song Remixer | Free Online Remix, Nightcore & Reverb",
-  "description": "Remix MP3 or WAV online for free. Make Nightcore or Slowed + Reverb edits, compare versions live, and download a full song or clip. No signup.",
+  "title": "AI Song Remixer | Free Preview, Nightcore & Reverb",
+  "description": "Preview every remix mode free. Export Punch, Warm and Clear MP3s without signup; unlock Nightcore, Slowed + Reverb and WAV exports with Plus or Studio.",
   "h1": "AI Song Remixer",
-  "heroText": "AI Song Remixer is a browser-based audio editor. Open an MP3 or WAV, change tempo and effects, compare edits, and download a free MP3 without signing in. Try Nightcore or Slowed + Reverb.",
+  "heroText": "AI Song Remixer is a browser-based audio editor. Open an MP3 or WAV, change tempo and effects, compare edits, and export Punch, Warm or Clear as MP3 without signing in. Try Nightcore or Slowed + Reverb.",
   "ctas": [
     {
       "label": "Remix my song",
@@ -19,7 +19,7 @@
     {
       "id": "google-sign-in-and-audio",
       "title": "How AI Song Remixer uses Google Sign-In",
-      "body": "Use the free audio editor and download MP3s as a guest. Google Sign-In is optional and identifies your account for remix history, saved presets, and paid features. Audio is processed in your browser. Google APIs are used for account authentication only and do not receive your recordings. The tool edits audio files and does not generate or edit images or video."
+      "body": "Use the free audio editor and export Punch, Warm or Clear MP3s as a guest. Google Sign-In is optional and identifies your account for remix history, saved presets, and paid features. Audio is processed in your browser. Google APIs are used for account authentication only and do not receive your recordings. The tool edits audio files and does not generate or edit images or video."
     },
     {
       "id": "remix-modes",
@@ -92,7 +92,7 @@
         },
         {
           "title": "Save the song or a clip",
-          "body": "Drag over the waveform, play the selection once to check the cut, or loop it while adjusting the fades. Export the clip or full song as a free MP3."
+          "body": "Drag over the waveform, play the selection once to check the cut, or loop it while adjusting the fades. Export Punch, Warm or Clear clips or full songs as MP3 for free; premium-mode exports require Plus or Studio."
         }
       ]
     },
@@ -134,14 +134,14 @@
         },
         {
           "title": "4. Export your version",
-          "body": "Download MP3 free. Choose a single WAV export or a plan for more versions and reusable presets."
+          "body": "Export classic-mode MP3s free. Choose Plus or Studio for more versions and reusable presets."
         }
       ]
     },
     {
       "id": "formats-and-limits",
       "title": "Which files can I open and export?",
-      "body": "Open: MP3 or WAV\n\nExport: MP3 — full track or clip\n\nUse this AI audio remixer for free in your browser. Open one MP3 or WAV, adjust the speed and effects of the original recording, then export the full track or a clip as an MP3 at no cost. WAV export is a paid option.\n\nVery large files may take longer or exceed your browser’s memory. A low-quality source keeps its limitations even when the result sounds better balanced."
+      "body": "Open: MP3 or WAV\n\nExport: MP3 — full track or clip\n\nUse this AI audio remixer for free in your browser. Open one MP3 or WAV, adjust the speed and effects of the original recording, then export Punch, Warm or Clear as a full-track or clip MP3 at no cost. Nightcore and Slowed + Reverb remain free to preview; their MP3 exports require Plus or Studio. WAV export is a paid option.\n\nVery large files may take longer or exceed your browser’s memory. A low-quality source keeps its limitations even when the result sounds better balanced."
     },
     {
       "id": "remix-now",
@@ -151,7 +151,7 @@
     {
       "id": "free-remixing",
       "title": "What’s free in AI Song Remixer",
-      "body": "You can open a track, use five sound presets, adjust tempo, dynamics, volume and reverb, compare A and B, play or loop a selected clip, and save a full song or clip as an MP3. AI Song Remixer gives guests the same live controls without a registration step. There is no account requirement, credit balance, or WAV allowance involved in downloading an MP3. You can try a second setting and re-export without using up paid credits.\n\nThe free workflow works well for quick decisions. For example, make two MP3 versions at slightly different tempos and listen to them while you cut a video. For rehearsal, keep a slower copy as a practice reference. Downloading a full MP3 from AI Song Remixer saves the edit as a file that you can open in another player.\n\nSign in when you want an account to show your recent export activity or you are choosing a paid plan. If MP3 is enough, you can stay signed out. Buy a single WAV export for $4.99 without subscribing, or choose Plus or Studio for monthly WAV exports and saved presets. See the [AI Song Remixer pricing page](/pricing) for current limits."
+      "body": "You can open a track, use five sound presets, adjust tempo, dynamics, volume and reverb, compare A and B, play or loop a selected clip, and export Punch, Warm or Clear as a full-song or clip MP3 for free. Nightcore and Slowed + Reverb MP3 exports require Plus or Studio. AI Song Remixer gives guests the same live controls without a registration step. Classic-mode MP3 downloads do not require an account or consume WAV allowances. Premium-mode MP3 exports require an active Plus or Studio subscription. You can try a second setting and re-export without using up paid credits.\n\nThe free workflow works well for quick decisions. For example, make two MP3 versions at slightly different tempos and listen to them while you cut a video. For rehearsal, keep a slower copy as a practice reference. Downloading a full MP3 from AI Song Remixer saves the edit as a file that you can open in another player.\n\nSign in when you want an account to show your recent export activity or you are choosing a paid plan. For Punch, Warm and Clear MP3 exports, you can stay signed out. Choose Plus or Studio for monthly WAV exports and saved presets. See the [AI Song Remixer pricing page](/pricing) for current limits."
     },
     {
       "id": "tempo-guide",
@@ -171,18 +171,23 @@
     {
       "id": "export-guide",
       "title": "Choose MP3 or WAV for what you’re doing next",
-      "body": "Choose MP3 when you need a smaller file for listening, hanging onto a reference, or moving the rough edit between devices. AI Song Remixer downloads the full track or a selected clip in MP3 format with no account. Importing a WAV file also works with this free MP3 option, so a WAV source does not require a subscription.\n\nChoose WAV if the file is meant to go through more editing or encoding and you want a lossless export of the processed audio. Saving a WAV from an MP3 source does not restore detail lost in the original MP3. Both versions contain the edits you applied in AI Song Remixer. Think about the next step in your project before choosing a format.\n\nThe remixer runs in your browser, so your source recording does not need to be uploaded. A longer file can take extra time to encode once you download it. Leave the tab open until the download starts. Keep the original in case you want to try a different edit in AI Song Remixer later."
+      "body": "Choose MP3 when you need a smaller file for listening, hanging onto a reference, or moving the rough edit between devices. AI Song Remixer exports Punch, Warm or Clear as full-track or selected-clip MP3 without an account. Nightcore and Slowed + Reverb can be adjusted and previewed free; exporting them as MP3 requires Plus or Studio. Importing a WAV file also works with this free MP3 option, so a WAV source does not require a subscription.\n\nChoose WAV if the file is meant to go through more editing or encoding and you want a lossless export of the processed audio. Saving a WAV from an MP3 source does not restore detail lost in the original MP3. Both versions contain the edits you applied in AI Song Remixer. Think about the next step in your project before choosing a format.\n\nThe remixer runs in your browser, so your source recording does not need to be uploaded. A longer file can take extra time to encode once you download it. Leave the tab open until the download starts. Keep the original in case you want to try a different edit in AI Song Remixer later."
     },
     {
       "id": "plan-options",
       "title": "AI Song Remixer plans for one export or ongoing work",
-      "body": "AI Song Remixer provides free MP3 editing and downloads without signing in. If you need one WAV, buy a Single WAV export for $4.99 once, without a subscription. Plus is $5 for the first month for first-time subscribers, then $9.99/month; it includes six named versions, 50 WAV exports per month and 20 saved presets. Studio is $14.99/month with eight named versions, 150 monthly WAV exports, 50 saved presets and batch ZIP export. Plus yearly is $99.90 and Studio yearly is $149.90, charged upfront; subscription WAV allowances reset monthly. [Compare plans](/pricing). WAV export does not restore detail lost from an MP3 source."
+      "body": "AI Song Remixer provides free editing and previews of every mode, plus Punch, Warm and Clear MP3 downloads without signing in. Nightcore and Slowed + Reverb MP3 exports require Plus or Studio. Plus is $5 for the first month for first-time subscribers, then $9.99/month; it includes six named versions, 50 WAV exports per month and 20 saved presets. Studio is $14.99/month with eight named versions, 150 monthly WAV exports, 50 saved presets and batch ZIP export. Plus yearly is $99.90 and Studio yearly is $149.90, charged upfront; subscription WAV allowances reset monthly. [Compare plans](/pricing). WAV export does not restore detail lost from an MP3 source."
+    },
+    {
+      "id": "remix-workflow-guide",
+      "title": "Choose an AI Song Remixer workflow",
+      "body": "Start a fast, higher-pitched AI Song Remixer edit with Nightcore. For a slower version with space around the sound, choose Slowed + Reverb. For a short video or rehearsal passage, select a clip, play it once or loop it, then export the clip as MP3 for free in Punch, Warm or Clear. Premium-mode MP3 export requires Plus or Studio. Press Play after importing to hear your settings live.\n\nFor repeated creative work in AI Song Remixer, compare independent versions and save reusable settings with Plus. Studio adds batch ZIP export when you want several versions together. [Compare current prices and limits](/pricing)."
     }
   ],
   "faq": [
     {
       "question": "Is AI Song Remixer free to use?",
-      "answer": "Yes. AI Song Remixer lets you adjust tempo, dynamics, volume and reverb while listening, compare two edits, and download a full song or clip as an MP3 without signing up or logging in."
+      "answer": "Yes. AI Song Remixer lets you adjust and preview all five modes for free. Punch, Warm and Clear MP3 exports are free without signing in. Nightcore and Slowed + Reverb MP3 exports, and WAV downloads, require paid export access. Plus and Studio include premium-mode MP3 exports and monthly WAV allowances."
     },
     {
       "question": "Can I play just one part of a song before exporting?",
@@ -206,7 +211,7 @@
     },
     {
       "question": "What comes with a paid plan?",
-      "answer": "MP3 editing and downloads are free without an account. A Single WAV export costs $4.99 once, without a subscription. Plus includes six named versions, 50 WAV exports per month and 20 saved presets; Studio adds eight versions, 150 monthly WAV exports, 50 saved presets and batch ZIP export. See [pricing](/pricing) for monthly, yearly and introductory prices."
+      "answer": "Editing and previews are free without an account. Punch, Warm and Clear MP3 exports are free; Nightcore and Slowed + Reverb MP3 exports require Plus or Studio. Plus includes six named versions, 50 WAV exports per month and 20 saved presets; Studio adds eight versions, 150 monthly WAV exports, 50 saved presets and batch ZIP export. See [pricing](/pricing) for monthly, yearly and introductory prices."
     },
     {
       "question": "Do I need to click Prepare remix before listening?",
@@ -222,11 +227,11 @@
     },
     {
       "question": "Can I make Nightcore and Slowed + Reverb for free?",
-      "answer": "Yes. Both modes are free without signing in. Nightcore starts at 127% speed and raises pitch. Slowed + Reverb starts at 82% speed, preserves pitch and adds reverb. Adjust the settings, compare two versions and export the full song or selected clip as MP3."
+      "answer": "Adjusting and listening to both modes is free, without signing in. Nightcore changes speed and pitch; Slowed + Reverb slows the track and adds space. Exporting either mode as MP3 requires Plus or Studio. A prompt explains the active mode and recommended plan before checkout; switching back to Punch, Warm or Clear restores free MP3 export."
     },
     {
-      "question": "Can I export one WAV without subscribing?",
-      "answer": "Yes. Sign in and buy one WAV export for $4.99. The credit stays in your account until used for a full song or selected clip. It does not renew and does not unlock saved presets, more versions or batch ZIP export."
+      "question": "Why is Plus recommended?",
+      "answer": "AI Song Remixer Plus includes six independent named versions, 50 WAV exports per month and 20 saved presets for repeated creative work. It includes all free editing features. Punch, Warm and Clear MP3 downloads remain free without signing in; Nightcore and Slowed + Reverb MP3 exports are included with Plus and Studio."
     }
   ],
   "schema": {
@@ -261,6 +266,7 @@
         "image": "https://ai-song-remixer.com/brand/share-card.png",
         "isAccessibleForFree": true
       }
-    ]
+    ],
+    "title": "AI Song Remixer | Free Preview, Nightcore & Reverb"
   }
 }

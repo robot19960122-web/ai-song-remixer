@@ -112,6 +112,7 @@ export function RemixBatchExport({enabled, drafts, buffer, filename, clip, disab
       confirmAccount();
       const url = URL.createObjectURL(result.blob);
       const link = document.createElement('a');
+        link.target='_blank';link.rel='noopener';
       link.href = url;
       link.download = `${filename}-remix${clip ? '-clip' : ''}-${format}-versions.zip`;
       document.body.append(link);
