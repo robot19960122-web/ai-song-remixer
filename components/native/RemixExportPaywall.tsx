@@ -1,13 +1,12 @@
 'use client';
 import {useEffect,useRef} from 'react';
-import {useAccount} from '@/components/AccountArea';
 import {useRemixCheckout} from '@/lib/use-remix-checkout';
 import {paidPlans,checkoutChoices,plusIntroCents} from '@/lib/remix-plans.mjs';
 import {track} from '@/lib/shipsite-events';
 export type ExportPaywallReason={kind:'mode'|'wav'|'quota';mode?:string;format:'mp3'|'wav'};
 export function RemixExportPaywall({reason,onClose}:{reason:ExportPaywallReason;onClose:()=>void}){
- const ref=useRef<HTMLDialogElement>(null);const account=useAccount();const {availability,ready,pending,message,subscribe}=useRemixCheckout(true);
- const subscriber=reason.kind==='quota'||(account.status==='signed-in'&&account.subscription);
+ const ref=useRef<HTMLDialogElement>(null);const {availability,ready,pending,message,subscribe}=useRemixCheckout(true);
+ const subscriber=reason.kind==='quota';
  const trigger=reason.kind==='mode'?`${reason.mode} MP3 export`:reason.kind==='quota'?'No WAV exports remaining':'WAV export';
  useEffect(()=>{const dialog=ref.current;if(dialog&&!dialog.open)dialog.showModal();track('paywall_shown',{feature:reason.kind==='mode'?'premium_mode':'wav',format:reason.format,...(reason.kind==='mode'?{remix_preset:reason.mode==='Nightcore'?'nightcore':'slowed-reverb'}:{}),where:'download'});const old=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=old;};},[]);
  const money=(cents:number)=>'$'+(cents/100).toFixed(cents%100?2:0);
