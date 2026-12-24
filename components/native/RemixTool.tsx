@@ -3,6 +3,7 @@
 import {loadRemixSession, saveRemixFile, saveRemixSession, clearRemixSession, registerRemixFlush} from '@/lib/remix-session';
 import { track } from '@/lib/shipsite-events';
 import {useEffect, useEffectEvent, useRef, useState} from 'react';
+import {usePathname} from 'next/navigation';
 import {createRemixSample, loadRemixSampleEvent, remixPlaybackEvent, remixSample} from '@/lib/remix-sample';
 import {decodeSong, encodeSongMp3, renderSong, type RemixSettings} from '@/lib/remix-engine';
 import {accountNow, useAccount} from '@/components/AccountArea';
@@ -56,6 +57,7 @@ function makeTrack(blob: Blob, buffer: AudioBuffer, urls: Set<string>): Track {
 }
 
 export function RemixTool({strings: t}: {strings: UiStrings}) {
+  const homeDownloadCopy = usePathname() === '/';
   const account = useAccount();
   const plan = account.status === 'signed-in' && (account.plan === 'plus' || account.plan === 'studio')
     ? paidPlans[account.plan] : undefined;
@@ -480,11 +482,16 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
             <button type="button" aria-pressed={scope === 'full'} onClick={() => setScope('full')}>Full song</button>
             <button type="button" aria-pressed={scope === 'clip'} onClick={() => setScope('clip')}>Selected clip</button>
           </div>}
-          <div className="remix-format-actions"><button type="button" className="remix-download" data-tool-primary disabled={!!stage || wavBusy} onClick={() => { void downloadMp3(); }}>
+          <div className="remix-format-actions"><button type="button" className="remix-download" data-tool-primary aria-describedby={homeDownloadCopy ? 'remix-mp3-download-note' : undefined} disabled={!!stage || wavBusy} onClick={() => { void downloadMp3(); }}>
             <RemixIcon name="download-simple" />{t.downloadMp3}
           </button>
-          <button type="button" className="remix-wav-download" disabled={!!stage||wavBusy} onClick={()=>{void wavAction.current?.requestWav();}}><RemixIcon name="download-simple"/>Download WAV</button></div>
-          <p className="remix-free-note">{premiumExportModes.includes(settings.style??'')?'Free preview · Plus or Studio required for this MP3 export':'Punch, Warm & Clear MP3 exports · Free · No sign-in'}</p>
+          <button type="button" className="remix-wav-download" aria-describedby={homeDownloadCopy ? 'remix-wav-download-note' : undefined} disabled={!!stage||wavBusy} onClick={()=>{void wavAction.current?.requestWav();}}><RemixIcon name="download-simple"/>Download WAV</button></div>
+          {homeDownloadCopy ? <p className="remix-free-note">
+            <span id="remix-mp3-download-note">{premiumExportModes.includes(settings.style ?? '')
+              ? 'MP3: This preset requires an active Plus or Studio subscription. Access is checked when you click.'
+              : 'MP3: This result is free to download. No sign-in required.'}</span><br />
+            <span id="remix-wav-download-note">WAV: You need an export left in your Plus or Studio monthly allowance, or an existing WAV credit. Availability is checked when you click.</span>
+          </p> : <p className="remix-free-note">{premiumExportModes.includes(settings.style??'')?'Free preview · Plus or Studio required for this MP3 export':'Punch, Warm & Clear MP3 exports · Free · No sign-in'}</p>}
           {exported && <p className="remix-export-status" role="status">{t.downloadStarted}</p>}
         </div>
       </div>
@@ -519,7 +526,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
         settings={{...settings, dynamics: settings.strength}}
         onPreset={value => updateSettings({...value, strength: value.dynamics}, true)} />
     </>}
-    {exportPaywall&&<RemixExportPaywall reason={exportPaywall} onClose={()=>setExportPaywall(null)}/>}
+    {exportPaywall&&<RemixExportPaywall reason={exportPaywall} homeDownloadCopy={homeDownloadCopy} onClose={()=>setExportPaywall(null)}/>}
     {draftNotice && <p role="status" className="remix-live-hint">{draftNotice}</p>}
     {recording && <button type="button" className="remix-quiet" disabled={!!stage || wavBusy} onClick={()=>{
       operation.current++; release(recording.track);setRecording(undefined);setDrafts(initialDrafts());setClip(undefined);setLoop(false);setDraftNotice('Local draft cleared.');
