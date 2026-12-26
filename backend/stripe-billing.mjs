@@ -58,7 +58,30 @@ function safeStripeUrl(url,host) {
   catch { return null; }
 }
 
+async function evidenceRef(value) {
+  const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode('billing-evidence:'+value));
+  return Array.from(new Uint8Array(digest), byte=>byte.toString(16).padStart(2,'0')).join('');
+}
+
+// Keep analytics failures out of the customer response and webhook acknowledgement.
+// The marker also distinguishes trusted evidence from same-named public events.
+async function billingEvidence(db,config,stage,key,properties) {
+  const base = {server_evidence:'billing_v1',...(!config.livemode?{probe:1}:{})};
+  try {
+    await writeSiteEvent(db,stage,'/pricing',{...base,...await properties()},`billing-v1:${config.livemode}:${stage}:${key}`);
+  } catch {
+    console.warn('billing-evidence-gap',stage);
+    try {
+      await writeSiteEvent(db,'billing_evidence_gap','/pricing',{...base,stage},`billing-gap:${config.livemode}:${stage}:${new Date().toISOString().slice(0,10)}`);
+    } catch { /* The report still must not infer zero from absent rows. */ }
+  }
+}
+
 async function checkout(db,stripe,config,user,choice,origin,journey) {
+  const observeCreated = (sessionId, originalJourney) => billingEvidence(db,config,'checkout_created',sessionId,async()=>({
+    plan:checkoutMetricPlan(choice), checkout_ref:await evidenceRef('checkout:'+sessionId),
+    ...(validCheckoutAttempt(originalJourney)?{journey:originalJourney}:{}),
+  }));
   const priceSpec=choices[choice];
   if (!priceSpec) return fail(400,'unknown_plan');
   const billing=await stripeCustomer(db,stripe,user);
@@ -87,6 +110,7 @@ async function checkout(db,stripe,config,user,choice,origin,journey) {
     if (old.status === 'open') {
       if (slot.choice===choice && old.custom_text?.submit?.message===checkoutSummary(choice,choice==='plus_month' && !billing.ever_paid)) {
         const url=safeStripeUrl(old.url,'checkout.stripe.com');
+        if (url && validCheckoutAttempt(slot.measurement_journey)) await observeCreated(old.id,slot.measurement_journey);
         return url ? reply({url}) : fail(503,'checkout_unavailable');
       }
       // Switching plans or refreshing outdated offer copy can retire an open checkout. A completed one must
@@ -108,8 +132,15 @@ async function checkout(db,stripe,config,user,choice,origin,journey) {
     slot=undefined;
   }
   if (!slot) {
-    await db.prepare('INSERT OR IGNORE INTO remix_checkout (google_sub, attempt, choice, created_at) VALUES (?, ?, ?, ?)')
-      .bind(user.google_sub,crypto.randomUUID(),choice,nowSeconds()).run();
+    const slotValues = [user.google_sub,crypto.randomUUID(),choice,nowSeconds()];
+    try {
+      await db.prepare('INSERT OR IGNORE INTO remix_checkout (google_sub, attempt, choice, created_at, measurement_journey) VALUES (?, ?, ?, ?, ?)')
+        .bind(...slotValues,validCheckoutAttempt(journey)?journey:null).run();
+    } catch {
+      // A schema rollout issue must not change the existing checkout flow.
+      console.warn('billing-evidence-gap','checkout_journey');
+      await db.prepare('INSERT OR IGNORE INTO remix_checkout (google_sub, attempt, choice, created_at) VALUES (?, ?, ?, ?)').bind(...slotValues).run();
+    }
     slot=await getSlot();
   }
   if (!slot || slot.choice !== choice || slot.created_at + 3600 < nowSeconds()) return fail(409,'checkout_in_progress');
@@ -130,7 +161,7 @@ async function checkout(db,stripe,config,user,choice,origin,journey) {
     success_url:origin+'/api/pay/return?session_id={CHECKOUT_SESSION_ID}',
     cancel_url:origin+'/pricing?checkout=cancelled',
   },{idempotencyKey:'remixer-checkout-'+slot.attempt});
-  await writeSiteEvent(db,'checkout_created','/pricing',{plan:checkoutMetricPlan(choice),...(validCheckoutAttempt(journey)?{journey}:{}),...(!config.livemode?{probe:1}:{})},'checkout-created:'+session.id);
+  if (session.id) await observeCreated(session.id,slot.measurement_journey);
   const url=safeStripeUrl(session.url,'checkout.stripe.com');
   if (!url) return fail(503,'checkout_unavailable');
   await db.prepare('UPDATE remix_checkout SET stripe_id = ? WHERE attempt = ?').bind(session.id,slot.attempt).run();
@@ -141,16 +172,75 @@ function invoiceSubscription(invoice) {
   return id(invoice.parent?.subscription_details?.subscription ?? invoice.subscription);
 }
 
-async function paidPeriod(stripe,invoiceId,subscription,customer,price) {
-  if (!invoiceId) return 0;
+async function paidInvoice(stripe,invoiceId,subscription,customer) {
+  if (!invoiceId) return null;
   const invoice=await stripe.invoices.retrieve(invoiceId);
-  if (invoice.status!=='paid' || invoice.amount_paid<=0 || invoice.currency!=='usd' || id(invoice.customer)!==customer
-      || invoiceSubscription(invoice)!==subscription) return 0;
+  if (invoice.status!=='paid' || !(invoice.amount_paid>0) || invoice.currency!=='usd' || id(invoice.customer)!==customer
+      || invoiceSubscription(invoice)!==subscription) return null;
   const lines=await stripe.invoices.listLineItems(invoiceId,{limit:100});
   if (lines.has_more) throw new Error('Ambiguous invoice lines');
-  return Math.max(0,...lines.data.filter(line => id(line.pricing?.price_details?.price ?? line.price)===price
-    && !line.parent?.subscription_item_details?.proration && line.amount>0)
-    .map(line=>line.period.end));
+  return {invoice,lines:lines.data};
+}
+
+const linePrice = line => id(line.pricing?.price_details?.price ?? line.price);
+const paidLine = line => !line.proration && !line.parent?.subscription_item_details?.proration && line.amount>0;
+const choiceForPrice = (config,price) => price && (Object.keys(choices).find(key=>config.prices[key]===price)
+  ?? (Object.hasOwn(config.legacyPrices ?? {},price)?config.legacyPrices[price]:undefined));
+
+async function paidPeriod(stripe,invoiceId,subscription,customer,price) {
+  const paid=await paidInvoice(stripe,invoiceId,subscription,customer);
+  return Math.max(0,...(paid?.lines ?? []).filter(line => linePrice(line)===price
+    && !line.parent?.subscription_item_details?.proration && line.amount>0).map(line=>line.period.end));
+}
+
+// Only the signed invoice.paid path calls this. Lifecycle sync and browser
+// return may refresh access, but never confirm a funnel order.
+async function observeInitialInvoice(db,stripe,config,object,subscription) {
+  if (!subscription || (object.billing_reason && object.billing_reason!=='subscription_create')) return;
+  let verified;
+  let choice;
+  let customer;
+  try {
+    customer=id(object.customer) ?? id((await stripe.subscriptions.retrieve(subscription)).customer);
+    if (!customer || !await db.prepare('SELECT 1 FROM remix_billing_accounts WHERE customer_id=?').bind(customer).first()) return;
+    verified=await paidInvoice(stripe,object.id,subscription,customer);
+    const invoice=verified?.invoice;
+    if (!invoice || invoice.id!==object.id || invoice.livemode!==config.livemode
+        || invoice.billing_reason!=='subscription_create' || invoice.paid_out_of_band===true) return;
+    const plans=new Set(verified.lines.filter(paidLine).map(line=>choiceForPrice(config,linePrice(line))).filter(key=>Object.hasOwn(choices,key) && key!=='single'));
+    if (plans.size!==1) return;
+    [choice]=plans;
+    // A paid invoice alone can also be the result of a manual/out-of-band mark.
+    const payments=await stripe.invoicePayments.list({invoice:invoice.id,status:'paid',limit:100,expand:['data.payment.payment_intent']});
+    if (payments.has_more) throw new Error('Incomplete payment evidence');
+    const seen=new Set();
+    let collected=0;
+    for (const payment of payments.data) {
+      const intent=payment.payment?.type==='payment_intent'?payment.payment.payment_intent:null;
+      if (payment.status!=='paid' || payment.currency!=='usd' || !(payment.amount_paid>0)
+          || !intent?.id || seen.has(intent.id) || intent.status!=='succeeded' || intent.livemode!==config.livemode
+          || intent.currency!=='usd' || id(intent.customer)!==customer || !(intent.amount_received>=payment.amount_paid)) continue;
+      seen.add(intent.id);
+      collected+=payment.amount_paid;
+    }
+    if (collected<invoice.amount_paid) return;
+  } catch {
+    // Record the observation gap without turning it into a failed Stripe sync.
+    await billingEvidence(db,config,'payment_success',object.id,()=>{throw new Error('Invoice evidence unavailable');});
+    return;
+  }
+  let checkoutId;
+  try {
+    const sessions=await stripe.checkout.sessions.list({subscription,limit:2});
+    if (!sessions.has_more && sessions.data.length===1) {
+      const session=sessions.data[0];
+      if (session.mode==='subscription' && session.livemode===config.livemode && id(session.customer)===customer && id(session.subscription)===subscription) checkoutId=session.id;
+    }
+  } catch { console.warn('billing-evidence-gap','payment_checkout_link'); }
+  await billingEvidence(db,config,'payment_success','invoice:'+verified.invoice.id,async()=>({
+    plan:checkoutMetricPlan(choice), entitlement_ref:await evidenceRef('subscription:'+subscription),
+    ...(checkoutId?{checkout_ref:await evidenceRef('checkout:'+checkoutId)}:{}),
+  }));
 }
 
 async function syncSubscription(db,stripe,config,subscriptionId,invoiceId) {
@@ -171,7 +261,7 @@ async function syncSubscription(db,stripe,config,subscriptionId,invoiceId) {
   const update=await db.prepare(`UPDATE remix_billing_accounts SET subscription_id=?,subscription_created=?,plan=?,cycle_anchor=?,
     paid_until=?,ever_paid=MAX(ever_paid,?),eligible=?,revision=revision+1 WHERE customer_id=? AND revision=?`)
     .bind(subscriptionId,subscription.created,choices[choice].plan,subscription.start_date,Math.max(previous,paid),Number(paid>0),eligible,customer,billing.revision).run();
-  if(paid>0)await writeSiteEvent(db,'payment_success','/pricing',{plan:choices[choice].plan,...(!config.livemode?{probe:1}:{})},'paid:'+ (invoiceId ?? id(subscription.latest_invoice)));
+
   if (update.meta.changes!==1) throw new Error('Concurrent subscription observation');
 }
 
@@ -199,12 +289,16 @@ async function webhook(request,env,stripe,config) {
     if (object.object==='subscription') subscription=object.id;
     if (object.object==='checkout.session' && object.payment_status==='paid') subscription=id(object.subscription);
     if(object.object==='checkout.session' && object.mode==='payment' && object.payment_status==='paid') {
-      if(await fulfillSingle(db,stripe,config,object.id)) {
-        await writeSiteEvent(db,'payment_success','/pricing',{plan:'single',...(!config.livemode?{probe:1}:{})},'paid:'+object.id);
-        await db.prepare('DELETE FROM remix_checkout WHERE stripe_id=?').bind(object.id).run();
-      } else throw Error('Unverified single payment');
+      const order=await fulfillSingle(db,stripe,config,object.id);
+      if (!order) throw Error('Unverified single payment');
+      await billingEvidence(db,config,'payment_success','intent:'+order.payment_intent,async()=>({
+        plan:'single', checkout_ref:await evidenceRef('checkout:'+order.session_id),
+        entitlement_ref:await evidenceRef('single:'+order.session_id),
+      }));
+      await db.prepare('DELETE FROM remix_checkout WHERE stripe_id=?').bind(object.id).run();
     }
     if (subscription) await syncSubscription(db,stripe,config,subscription,invoice);
+    if (type==='invoice.paid' && object.object==='invoice') await observeInitialInvoice(db,stripe,config,object,subscription);
   }
   await db.prepare('INSERT OR IGNORE INTO remix_stripe_events (event_id,processed_at) VALUES (?,?)').bind(event.id,nowSeconds()).run();
   return reply({received:true});
@@ -224,6 +318,7 @@ export async function handleBilling(request,env,url) {
   const browser=returning || confirmation || form;
   const tier=url.searchParams.get('plan');
   const probe=siteRequestIsProbe(request,env);
+  const linkAllowed=request.headers.get('DNT')!=='1' && request.headers.get('Sec-GPC')!=='1';
   const attempt=purchase && browser && validCheckoutAttempt(url.searchParams.get('checkout_attempt'))
     ? url.searchParams.get('checkout_attempt') : null;
   const params=new URLSearchParams();
@@ -261,7 +356,10 @@ export async function handleBilling(request,env,url) {
         const billing=await account(env.DB,user.google_sub);
         if (billing && /^cs_(?:test|live)_[a-zA-Z0-9]+$/.test(sessionId ?? '')) {
           const session=await stripe.checkout.sessions.retrieve(sessionId);
-          if(session.livemode===config.livemode && id(session.customer)===billing.customer_id) await writeSiteEvent(env.DB,'checkout_return','/pricing',{status:session.status,payment_status:session.payment_status},'checkout-return:'+session.id);
+          if(session.livemode===config.livemode && id(session.customer)===billing.customer_id) {
+            try { await writeSiteEvent(env.DB,'checkout_return','/pricing',{status:session.status,payment_status:session.payment_status},'checkout-return:'+session.id); }
+            catch { console.warn('billing-evidence-gap','checkout_return'); }
+          }
           if (session.livemode===config.livemode && session.mode==='subscription' && id(session.customer)===billing.customer_id && session.status==='complete' && session.payment_status==='paid' && id(session.subscription)) await syncSubscription(env.DB,stripe,config,id(session.subscription));
         }
         return redirect('/pricing?checkout=returned');
@@ -274,7 +372,7 @@ export async function handleBilling(request,env,url) {
           await observe('checkout_error');
           return unavailable();
         }
-        const response=await checkout(env.DB,stripe,config,user,tiers[tier],url.origin);
+        const response=await checkout(env.DB,stripe,config,user,tiers[tier],url.origin,linkAllowed?attempt:null);
         const data=await response.json();
         if (response.ok && safeStripeUrl(data.url,'checkout.stripe.com')) return redirect(data.url);
         await observe('checkout_error');
@@ -309,8 +407,14 @@ export async function handleBilling(request,env,url) {
       if (probe && env.SHIPSITE_ENVIRONMENT==='production') return fail(403,'qa_checkout_disabled');
       if (config.enabled!==true) return fail(503,'checkout_unavailable');
       if (typeof body?.choice!=='string' || !Object.hasOwn(choices,body.choice)) return fail(400,'unknown_plan');
-      return await checkout(env.DB,stripe,config,user,body.choice,url.origin,body.checkout_attempt);
+      return await checkout(env.DB,stripe,config,user,body.choice,url.origin,linkAllowed?body.checkout_attempt:null);
     }
+    // One successful use per entitlement for the conversion step, not one per
+    // preset name, file, request, or retry. Keep noncanonical probes separate.
+    const useConfig=probe?{...config,livemode:false}:config;
+    const use=(feature)=>(entitlement)=>billingEvidence(env.DB,useConfig,'paid_feature_used',entitlement ?? `unlinked:${user.google_sub}`,async()=>({
+      feature,...(entitlement?{entitlement_ref:await evidenceRef(entitlement)}:{}),
+    }));
     if (path==='/api/pay/preset/delete') {
       if (typeof body?.name!=='string' || body.name.length>40) return fail(400,'invalid_preset');
       await env.DB.prepare('DELETE FROM remix_presets WHERE google_sub=? AND name=?').bind(user.google_sub,body.name).run();
@@ -319,17 +423,17 @@ export async function handleBilling(request,env,url) {
     if (path==='/api/pay/preset') {
       const preset=parsePreset(body);
       if (!preset) return fail(400,'invalid_preset');
-      return await savePreset(env.DB,user.google_sub,preset) ? reply({ok:true}) : fail(409,'preset_allowance_unavailable');
+      return await savePreset(env.DB,user.google_sub,preset,use('presets')) ? reply({ok:true}) : fail(409,'preset_allowance_unavailable');
     }
     if (typeof body?.exportId!=='string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/.test(body.exportId)) return fail(400,'invalid_export');
     if (path.startsWith('/api/pay/wav/batch/')) {
       const action=path.slice(path.lastIndexOf('/')+1);
-      return await settleWavBatch(env.DB,user.google_sub,body.exportId,body.count,action)
+      return await settleWavBatch(env.DB,user.google_sub,body.exportId,body.count,action,use('batch'))
         ? reply({ok:true}) : fail(409,'wav_batch_unavailable');
     }
     const ok=path.endsWith('/reserve')
       ? await reserveWav(env.DB,user.google_sub,body.exportId)
-      : await settleWav(env.DB,user.google_sub,body.exportId,path.endsWith('/commit'));
+      : await settleWav(env.DB,user.google_sub,body.exportId,path.endsWith('/commit'),use('wav'));
     return ok ? reply({ok:true}) : fail(409,'wav_allowance_unavailable');
   } catch {
     if (browser && (!form || request.headers.get('Origin')===url.origin)) await observe('checkout_error');
