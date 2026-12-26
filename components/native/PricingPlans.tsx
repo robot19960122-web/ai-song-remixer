@@ -1,7 +1,7 @@
 'use client';
 
 import {useRemixCheckout} from '@/lib/use-remix-checkout';
-import {track} from '@/lib/shipsite-events';
+import {observeCheckoutCards} from '@/lib/remix-metrics';
 import {useEffect, useRef, useState} from 'react';
 import {useAccount} from '@/components/AccountArea';
 import {checkoutChoices, freeVersions, paidPlans, plusIntroCents, showSingleExport} from '@/lib/remix-plans.mjs';
@@ -28,28 +28,24 @@ const dollars = (cents: number) => (cents % 100 === 0 ? wholeDollars : exactDoll
 export function PricingPlans({home = false}: {home?: boolean}) {
   const account = useAccount();
   const [annual, setAnnual] = useState(false);
-  const {availability,pending,message,subscribe,checkoutAttempts}=useRemixCheckout(home);
+  const {availability,pending,message,subscribe}=useRemixCheckout(home);
   const resumed=useRef(false);
   const grid=useRef<HTMLDivElement>(null);
   const Heading = home ? 'h3' : 'h2';
 
-  useEffect(()=>{
-    const seen=new Set<Element>();
-    const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting&&!seen.has(entry.target)){
-      seen.add(entry.target);track('plan_view',{plan:['plus','studio'].includes((entry.target as HTMLElement).dataset.tier??'')?`${(entry.target as HTMLElement).dataset.tier}_${annual?'yearly':'monthly'}`:((entry.target as HTMLElement).dataset.tier??'single')});
-    }}},{threshold:.35});
-    grid.current?.querySelectorAll('[data-tier]').forEach(el=>observer.observe(el));
-    return ()=>observer.disconnect();
-  },[annual]);
+  useEffect(()=>observeCheckoutCards(grid.current,'[data-tier]','pricing',card=>{
+    const tier=card.dataset.tier??'';
+    return annual && (tier==='plus'||tier==='studio') ? `${tier}-annual` : tier;
+  }),[annual]);
   useEffect(()=>{
     if(resumed.current || home || account.status!=='signed-in' || availability!=='ready')return;
     const url=new URL(location.href);const tier=url.searchParams.get('resume_checkout');
     if(!tier || !['single','plus','studio','plus-annual','studio-annual'].includes(tier))return;
     resumed.current=true;
-    const attempt=url.searchParams.get('checkout_attempt');if(attempt)checkoutAttempts.current.set(tier,attempt);
+    const attempt=url.searchParams.getAll('checkout_attempt');
     const yearly=tier.endsWith('-annual');setAnnual(yearly);
-    url.searchParams.delete('resume_checkout');url.searchParams.delete('checkout_attempt');history.replaceState(null,'',url.pathname+url.search+url.hash);
-    void subscribe(tier.replace('-annual','') as 'plus'|'studio'|'single',yearly);
+    url.searchParams.delete('resume_checkout');url.searchParams.delete('checkout_attempt');history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+    void subscribe(tier.replace('-annual','') as 'plus'|'studio'|'single',yearly,{attempt:attempt.length===1?attempt[0]:null});
   },[account.status,availability,home]);
 
   return <div className="pricing-plans" ref={grid}>
