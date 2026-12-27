@@ -20,7 +20,7 @@ export function quotaWindow(anchor, now) {
 }
 
 async function paidState(db, sub, now) {
-  const row = await db.prepare(`SELECT plan, cycle_anchor, revision FROM remix_billing_accounts WHERE google_sub = ? AND ${active}`).bind(sub, now).first();
+  const row = await db.prepare(`SELECT plan, cycle_anchor, revision, subscription_id FROM remix_billing_accounts WHERE google_sub = ? AND ${active}`).bind(sub, now).first();
   const limits = paidPlans[row?.plan];
   if (!limits || !row.cycle_anchor || row.cycle_anchor > now) return null;
   return {...row, limits, window:quotaWindow(row.cycle_anchor, now)};
@@ -54,15 +54,19 @@ export async function reserveWav(db, sub, id) {
   return Boolean(row) || await reserveSingle(db,sub,id);
 }
 
-export async function settleWav(db,sub,id,commit) {
+const subscriptionRef = subscription => subscription ? 'subscription:'+subscription : null;
+
+export async function settleWav(db,sub,id,commit,onUse) {
   const now = nowSeconds();
   const credit = await db.prepare('SELECT credit_session FROM remix_wav_exports WHERE export_id=? AND google_sub=?').bind(id,sub).first();
-  if(credit?.credit_session)return settleSingle(db,sub,id,commit);
+  if(credit?.credit_session)return settleSingle(db,sub,id,commit,onUse);
   if (commit) {
-    await db.prepare(`UPDATE remix_wav_exports SET state = 'committed' WHERE export_id = ? AND google_sub = ?
+    const committed=await db.prepare(`UPDATE remix_wav_exports SET state = 'committed' WHERE export_id = ? AND google_sub = ?
       AND state = 'reserved' AND expires_at > ?
-      AND EXISTS (SELECT 1 FROM remix_billing_accounts b WHERE b.google_sub = remix_wav_exports.google_sub AND ${active})`)
-      .bind(id,sub,now,now).run();
+      AND EXISTS (SELECT 1 FROM remix_billing_accounts b WHERE b.google_sub = remix_wav_exports.google_sub AND ${active})
+      RETURNING (SELECT subscription_id FROM remix_billing_accounts WHERE google_sub=?) AS subscription_id`)
+      .bind(id,sub,now,now,sub).first();
+    if (committed) await onUse?.(subscriptionRef(committed.subscription_id));
   } else {
     await db.prepare("UPDATE remix_wav_exports SET state = 'released' WHERE export_id = ? AND google_sub = ? AND state = 'reserved'").bind(id,sub).run();
   }
@@ -72,7 +76,7 @@ export async function settleWav(db,sub,id,commit) {
 
 // Batch IDs use a separate namespace from single-download IDs. Each ZIP's
 // WAV files reserve and commit their quota together, or none are committed.
-export async function settleWavBatch(db, sub, id, count, action) {
+export async function settleWavBatch(db, sub, id, count, action, onUse) {
   if (!Number.isInteger(count) || count < 2 || count > paidPlans.studio.versions) return false;
   const ids = JSON.stringify(Array.from({length:count}, (_, index) => `${id}:${count}:${index}`));
   const wanted = 'SELECT value FROM json_each(?)';
@@ -100,7 +104,7 @@ export async function settleWavBatch(db, sub, id, count, action) {
           AND (state = 'committed' OR (state = 'reserved' AND expires_at > ?))) + ? <= ?`)
       .bind(ids,state.window.start,now+300,sub,state.revision,now,sub,state.window.start,now,count,state.limits.wav).run();
   } else if (action === 'commit') {
-    await db.prepare(`WITH wanted(id) AS (${wanted}), allowed AS MATERIALIZED (
+    const update=await db.prepare(`WITH wanted(id) AS (${wanted}), allowed AS MATERIALIZED (
         SELECT count(*) AS total FROM remix_wav_exports
         WHERE google_sub = ? AND window_start = ? AND state = 'reserved' AND expires_at > ?
           AND export_id IN (SELECT id FROM wanted)
@@ -110,6 +114,7 @@ export async function settleWavBatch(db, sub, id, count, action) {
         AND export_id IN (SELECT id FROM wanted) AND (SELECT total FROM allowed) = ?
         AND EXISTS (SELECT 1 FROM remix_billing_accounts WHERE google_sub = ? AND revision = ? AND ${active})`)
       .bind(ids,sub,state.window.start,now,sub,state.window.start,now,count,sub,state.revision,now).run();
+    if (update.meta.changes === count) await onUse?.(subscriptionRef(state.subscription_id));
   } else return false;
 
   const result = await db.prepare(`SELECT
@@ -132,7 +137,7 @@ export function parsePreset(input) {
   return {name,direction,tempo,dynamics,volume,style,reverb};
 }
 
-export async function savePreset(db,sub,preset) {
+export async function savePreset(db,sub,preset,onUse) {
   const now = nowSeconds();
   const state = await paidState(db,sub,now);
   if (!state) return false;
@@ -143,5 +148,6 @@ export async function savePreset(db,sub,preset) {
         OR EXISTS (SELECT 1 FROM remix_presets WHERE google_sub = ? AND name = ?))
     ON CONFLICT(google_sub,name) DO UPDATE SET direction = excluded.direction, tempo = excluded.tempo, dynamics = excluded.dynamics, volume = excluded.volume, style = excluded.style, reverb = excluded.reverb`)
     .bind(name,direction,tempo,dynamics,volume,style,reverb,sub,state.revision,now,sub,state.limits.presets,sub,name).run();
+  if (result.meta.changes > 0) await onUse?.(subscriptionRef(state.subscription_id));
   return result.meta.changes > 0;
 }

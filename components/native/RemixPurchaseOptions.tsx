@@ -1,6 +1,8 @@
 'use client';
 import {useRemixCheckout} from '@/lib/use-remix-checkout';
 import {track} from '@/lib/shipsite-events';
+import {observeCheckoutCards} from '@/lib/remix-metrics';
+import {useEffect,useRef} from 'react';
 import {paidPlans,checkoutChoices,plusIntroCents,singleExport,showSingleExport} from '@/lib/remix-plans.mjs';
 const money=(cents:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:cents%100===0?0:2}).format(cents/100);
 const offers=[
@@ -10,10 +12,12 @@ const offers=[
 ] as const;
 export function RemixPurchaseOptions({disabled=false}:{disabled?:boolean}){
  const {availability,ready,pending,message,subscribe}=useRemixCheckout();
- return <section className="remix-purchase-options" aria-labelledby="remix-upgrades-heading">
+ const cards=useRef<HTMLElement>(null);
+ useEffect(()=>observeCheckoutCards(cards.current,'article[data-tier]','tool',card=>card.dataset.tier??''),[]);
+ return <section ref={cards} className="remix-purchase-options" aria-labelledby="remix-upgrades-heading">
   <div className="remix-upgrades-heading"><div><h3 id="remix-upgrades-heading">Choose your next step</h3><p>Classic-mode MP3 exports stay free. Plus unlocks Nightcore and Slowed + Reverb MP3 exports and is recommended for more versions, saved presets and monthly WAV exports.</p></div><a href="/pricing">Compare all plans</a></div>
   <div className="remix-offer-grid">
-   {offers.filter(offer=>offer.plan!=='single'||showSingleExport).map(offer=><article key={offer.plan} className={`remix-offer-card${offer.plan==='plus'?' is-recommended':''}`} aria-labelledby={`remix-offer-${offer.plan}`}>
+   {offers.filter(offer=>offer.plan!=='single'||showSingleExport).map(offer=><article key={offer.plan} data-tier={offer.plan} className={`remix-offer-card${offer.plan==='plus'?' is-recommended':''}`} aria-labelledby={`remix-offer-${offer.plan}`}>
     <div className="remix-offer-title"><h4 id={`remix-offer-${offer.plan}`}>{offer.title}</h4>{offer.plan==='plus'?<span className="remix-offer-badge">Recommended</span>:null}</div>
     <p className="remix-offer-price"><strong>{offer.price}</strong><span>{offer.period}</span></p>
     <p className="remix-offer-note">{offer.note}</p>
