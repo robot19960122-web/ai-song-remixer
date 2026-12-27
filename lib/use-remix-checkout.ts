@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {useAccount} from '@/components/AccountArea';
 import {flushRemixDraft} from '@/lib/remix-session';
 import {mayReport} from '@/lib/shipsite-events';
+import {validCheckoutAttempt} from '@/backend/site-events.mjs';
 import {paidPlans} from '@/lib/remix-plans.mjs';
 type CheckoutMeasurement = {
   probe: boolean;
@@ -17,7 +18,6 @@ export function useRemixCheckout(home=false){
   const [pending, setPending] = useState<keyof typeof paidPlans | 'single' | null>(null);
   const [message, setMessage] = useState('');
   const checkoutRequest = useRef<AbortController | null>(null);
-  const checkoutAttempts = useRef(new Map<string, string>());
   useEffect(() => {
     const controller = new AbortController();
     fetch('/api/pay/config', {cache: 'no-store', signal: controller.signal})
@@ -46,19 +46,22 @@ export function useRemixCheckout(home=false){
     };
   }, [home]);
 
-  async function subscribe(plan: keyof typeof paidPlans | 'single', selectedAnnual=false) {
+  async function subscribe(plan: keyof typeof paidPlans | 'single', selectedAnnual=false, resume?: {attempt:string|null}) {
     if (checkoutRequest.current) return;
     const controller = new AbortController();
     checkoutRequest.current = controller;
     setPending(plan);
-    try {await flushRemixDraft();} catch {checkoutRequest.current=null;setPending(null);setMessage('Your edit could not be saved locally. Keep the editor open or clear its draft before continuing.');return;}
-    if(controller.signal.aborted)return;
     const tier = plan==='single'?'single':selectedAnnual ? `${plan}-annual` : plan;
     const metricPlan = plan==='single'?'single':`${plan}_${selectedAnnual ? 'yearly' : 'monthly'}`;
     const measurement = (window as Window & {__shipsiteCheckout?: CheckoutMeasurement}).__shipsiteCheckout;
     const probe = measurement?.probe === true || navigator.webdriver === true;
-    const attempt = measurement?.begin(metricPlan,checkoutAttempts.current.get(tier)) || '';
-    if (attempt) checkoutAttempts.current.set(tier,attempt);
+    // A deliberate press counts even if draft saving fails. A continuation is
+    // never a press, even if there was no measured attempt before sign-in.
+    const attempt = resume
+      ? (mayReport() && typeof resume.attempt==='string' && validCheckoutAttempt(resume.attempt) ? resume.attempt : '')
+      : measurement?.begin(metricPlan) || '';
+    try {await flushRemixDraft();} catch {checkoutRequest.current=null;setPending(null);setMessage('Your edit could not be saved locally. Keep the editor open or clear its draft before continuing.');return;}
+    if(controller.signal.aborted)return;
     function requireLogin() {
       measurement?.report('checkout_login_required',attempt,metricPlan);
       setMessage('Sign in with Google to continue your purchase.');
@@ -107,5 +110,5 @@ export function useRemixCheckout(home=false){
     }
   }
 
- return {availability,ready:availability==='ready'&&account.status!=='loading',pending,message,subscribe,checkoutAttempts};
+ return {availability,ready:availability==='ready'&&account.status!=='loading',pending,message,subscribe};
 }

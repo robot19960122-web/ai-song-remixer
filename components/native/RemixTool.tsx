@@ -22,7 +22,7 @@ import {RemixVersions} from './RemixVersions';
 import {freeVersions, paidPlans} from '@/lib/remix-plans.mjs';
 import {exportVersionName, type RemixDrafts, type Variant, versionSlots} from '@/lib/remix-versions';
 import type {Clip} from '@/lib/remix-clip';
-import {beginRemixAttempt, elapsedMs, trackRemix} from '@/lib/remix-metrics';
+import {beginRemixAttempt, elapsedMs, observeCheckoutCards, trackRemix} from '@/lib/remix-metrics';
 
 const classic: RemixSettings = {direction: 'punch', tempo: 100, strength: 50, volume: 100};
 const initialDrafts = (): RemixDrafts => ({a: {settings: classic}, b: {settings: classic}});
@@ -34,7 +34,14 @@ const styles = {
 type ImportMetrics = {
   source: 'file' | 'sample'; start: number; preview?: number; chosen?: boolean; previewExported?: boolean;
   selected?: boolean; looped?: boolean; compared?: boolean;
+  task?: {id: string; complete: boolean};
 };
+
+function reportResult(attempt: ImportMetrics | undefined) {
+  if (!attempt?.task || attempt.task.complete) return;
+  attempt.task.complete = true;
+  track('task_complete', {tool: 'remix', source: attempt.source, task_attempt: attempt.task.id});
+}
 type Scope = 'full' | 'clip';
 
 function presetName(settings: RemixSettings) {
@@ -69,6 +76,13 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
   const busy = useRef(false);
   const wavAction=useRef<RemixPaidToolsHandle>(null);
   const [exportPaywall,setExportPaywall]=useState<ExportPaywallReason|null>(null);
+  useEffect(()=>{
+    if (!exportPaywall || exportPaywall.kind==='quota') return;
+    const panel=tool.current?.querySelector('.remix-paywall-plans');
+    if (!panel || panel.children.length!==2) return;
+    // The dialog renders Plus (recommended) and Studio in this panel.
+    return observeCheckoutCards(panel,':scope > article','download',card=>card.classList.contains('is-recommended')?'plus':'studio');
+  },[exportPaywall]);
   const cancelExport=useRef(false);
   const pendingExport=useRef<((success:boolean,outcome?:'cancelled'|'interrupted')=>void)|null>(null);
   useEffect(()=>{const hide=()=>pendingExport.current?.(false,'interrupted');window.addEventListener('pagehide',hide);return()=>window.removeEventListener('pagehide',hide);},[]);
@@ -183,9 +197,9 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     if (!/\.(mp3|wav)$/i.test(file.name)) { setError(t.unsupportedSong); return; }
     busy.current = true;
     const id = ++operation.current;
-    beginRemixAttempt();
+    const task = {id: beginRemixAttempt(), complete: false};
     const start = performance.now();
-    track('task_start', {tool: 'remix', source});
+    track('task_start', {tool: 'remix', source, task_attempt: task.id});
     setError('');
     setStage({label: t.readingSong, percent: 4});
     try {
@@ -207,13 +221,13 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       savingFile.current.catch(()=>setDraftNotice('This edit could not be stored locally. Keep this page open to preserve it.'));
       setRestoredPosition(0);
       setRecording({file, buffer, track: makeTrack(file, buffer, urls.current)});
-      metrics.current = {source, start};
+      metrics.current = {source, start, task};
       trackRemix('remix_import', {remix_source: source});
       trackRemix('remix_decode_complete',{remix_source:source,value:elapsedMs(start)});
     } catch {
       if (id === operation.current) {
         setError(t.unreadableSong);
-        track('task_error', {tool: 'remix', stage: 'decode'});
+        track('task_error', {tool: 'remix', stage: 'decode', task_attempt: task.id});
       }
     } finally {
       if (id === operation.current) { busy.current = false; setStage(undefined); }
@@ -261,7 +275,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
     const attempt = metrics.current;
     if (!attempt || attempt.preview !== undefined) return;
     attempt.preview = performance.now();
-    track('task_complete', {tool: 'remix', source: attempt.source});
+    reportResult(attempt);
     trackRemix('remix_first_preview', {remix_source: attempt.source, remix_variant: variant, value: elapsedMs(attempt.start)});
   }
 
@@ -299,7 +313,11 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
       if (!attempt || !parameters) return;
       trackRemix(outcome==='cancelled'?'remix_export_cancelled':outcome==='interrupted'?'remix_export_interrupted':success?'remix_export_success':'remix_export_failed', {...parameters,export_attempt:exportAttempt,duration_ms:elapsedMs(exportStart),outcome:outcome??(success?'success':'failed')});
       if(outcome){if(outcome==='cancelled')setDraftNotice('Export stopped. Your edit is still ready to use.');return;}
-      if (!success) { track('task_error', {tool: 'remix', stage: 'export'}); return; }
+      if (!success) {
+        track('task_error', {tool: 'remix', stage: 'export', ...(attempt.task ? {task_attempt:attempt.task.id} : {})});
+        return;
+      }
+      reportResult(attempt);
       if (!attempt.chosen) {
         attempt.chosen = true;
         trackRemix('remix_version_chosen', {...parameters, value: elapsedMs(attempt.start)});
@@ -507,6 +525,7 @@ export function RemixTool({strings: t}: {strings: UiStrings}) {
           return success => {
             busy.current = false;
             setWavBusy(false);
+            if (success) reportResult(attempt);
             if (parameters) trackRemix(success ? 'remix_batch_export_success' : 'remix_batch_export_failed', parameters);
           };
         }} />}
