@@ -33,9 +33,9 @@ export async function getRemixAccess(db, sub) {
   if (!state) return {plan:'free', wavRemaining:credits,singleCredits:credits,subscriptionWavRemaining:0, presets:[], resetAt:null, versionLimit:freeVersions, batchExport:false};
   const [usage, presets] = await db.batch([
     db.prepare("SELECT count(*) AS used FROM remix_wav_exports WHERE google_sub = ? AND window_start = ? AND (state = 'committed' OR (state = 'reserved' AND expires_at > ?))").bind(sub,state.window.start,now),
-    db.prepare('SELECT name, direction, tempo, dynamics, volume, style, reverb FROM remix_presets WHERE google_sub = ? ORDER BY name').bind(sub),
+    db.prepare('SELECT name, direction, tempo, dynamics, volume, style, reverb, bass, keep_pitch AS keepPitch FROM remix_presets WHERE google_sub = ? ORDER BY name').bind(sub),
   ]);
-  return {plan:state.plan, wavRemaining:Math.max(0,state.limits.wav-usage.results[0].used)+credits,singleCredits:credits,subscriptionWavRemaining:Math.max(0,state.limits.wav-usage.results[0].used), presets:presets.results, resetAt:state.window.resets, versionLimit:state.limits.versions, batchExport:state.limits.batch};
+  return {plan:state.plan, wavRemaining:Math.max(0,state.limits.wav-usage.results[0].used)+credits,singleCredits:credits,subscriptionWavRemaining:Math.max(0,state.limits.wav-usage.results[0].used), presets:presets.results.map(p=>({...p,keepPitch:p.keepPitch==null?p.style!=='nightcore':Boolean(p.keepPitch)})), resetAt:state.window.resets, versionLimit:state.limits.versions, batchExport:state.limits.batch};
 }
 
 export async function reserveWav(db, sub, id) {
@@ -58,8 +58,9 @@ const subscriptionRef = subscription => subscription ? 'subscription:'+subscript
 
 export async function settleWav(db,sub,id,commit,onUse) {
   const now = nowSeconds();
-  const credit = await db.prepare('SELECT credit_session FROM remix_wav_exports WHERE export_id=? AND google_sub=?').bind(id,sub).first();
-  if(credit?.credit_session)return settleSingle(db,sub,id,commit,onUse);
+  const credit = await db.prepare('SELECT credit_session,format FROM remix_wav_exports WHERE export_id=? AND google_sub=?').bind(id,sub).first();
+  if(credit?.format !== 'wav')return false;
+  if(credit.credit_session)return settleSingle(db,sub,id,commit,onUse);
   if (commit) {
     const committed=await db.prepare(`UPDATE remix_wav_exports SET state = 'committed' WHERE export_id = ? AND google_sub = ?
       AND state = 'reserved' AND expires_at > ?
@@ -128,26 +129,27 @@ export async function settleWavBatch(db, sub, id, count, action, onUse) {
 export function parsePreset(input) {
   const name = typeof input?.name === 'string' ? input.name.trim() : '';
   if (!name || name.length > 40 || /[\x00-\x1f\x7f]/.test(name)) return null;
-  const {direction,tempo,dynamics,volume=100,style='classic',reverb=0} = input;
+  const {direction,tempo,dynamics,volume=100,style='classic',reverb=0,bass=0,keepPitch=style!=='nightcore'} = input;
   if (!['punch','warm','clear'].includes(direction) || !Number.isInteger(tempo) || tempo < 50 || tempo > 200
       || !Number.isInteger(dynamics) || dynamics < 0 || dynamics > 100
       || !Number.isInteger(volume) || volume < 0 || volume > 150
       || !['classic','slowed-reverb','nightcore'].includes(style)
+      || !Number.isInteger(bass) || bass < -12 || bass > 12 || typeof keepPitch!=='boolean'
       || !Number.isInteger(reverb) || reverb < 0 || reverb > 100) return null;
-  return {name,direction,tempo,dynamics,volume,style,reverb};
+  return {name,direction,tempo,dynamics,volume,style,reverb,bass,keepPitch};
 }
 
 export async function savePreset(db,sub,preset,onUse) {
   const now = nowSeconds();
   const state = await paidState(db,sub,now);
   if (!state) return false;
-  const {name,direction,tempo,dynamics,volume=100,style='classic',reverb=0} = preset;
-  const result = await db.prepare(`INSERT INTO remix_presets (google_sub,name,direction,tempo,dynamics,volume,style,reverb)
-    SELECT google_sub,?,?,?,?,?,?,? FROM remix_billing_accounts WHERE google_sub = ? AND revision = ? AND ${active}
+  const {name,direction,tempo,dynamics,volume=100,style='classic',reverb=0,bass=0,keepPitch=style!=='nightcore'} = preset;
+  const result = await db.prepare(`INSERT INTO remix_presets (google_sub,name,direction,tempo,dynamics,volume,style,reverb,bass,keep_pitch)
+    SELECT google_sub,?,?,?,?,?,?,?,?,? FROM remix_billing_accounts WHERE google_sub = ? AND revision = ? AND ${active}
       AND ((SELECT count(*) FROM remix_presets WHERE google_sub = ?) < ?
         OR EXISTS (SELECT 1 FROM remix_presets WHERE google_sub = ? AND name = ?))
-    ON CONFLICT(google_sub,name) DO UPDATE SET direction = excluded.direction, tempo = excluded.tempo, dynamics = excluded.dynamics, volume = excluded.volume, style = excluded.style, reverb = excluded.reverb`)
-    .bind(name,direction,tempo,dynamics,volume,style,reverb,sub,state.revision,now,sub,state.limits.presets,sub,name).run();
+    ON CONFLICT(google_sub,name) DO UPDATE SET direction = excluded.direction, tempo = excluded.tempo, dynamics = excluded.dynamics, volume = excluded.volume, style = excluded.style, reverb = excluded.reverb, bass = excluded.bass, keep_pitch = excluded.keep_pitch`)
+    .bind(name,direction,tempo,dynamics,volume,style,reverb,bass,Number(keepPitch),sub,state.revision,now,sub,state.limits.presets,sub,name).run();
   if (result.meta.changes > 0) await onUse?.(subscriptionRef(state.subscription_id));
   return result.meta.changes > 0;
 }

@@ -34,7 +34,7 @@ export async function handleRemixHistory(request, env, url) {
         WHERE google_sub = ? ORDER BY created_at DESC, operation_id DESC LIMIT 40`).bind(user.google_sub),
       db.prepare(`SELECT export_id AS id, CASE WHEN state = 'committed' THEN 'exported'
         WHEN state = 'released' THEN 'released' WHEN expires_at <= ? THEN 'expired' ELSE 'pending' END AS state,
-        expires_at - 300 AS at, 'wav' AS kind FROM remix_wav_exports
+        expires_at - 300 AS at, format AS kind FROM remix_wav_exports
         WHERE google_sub = ? ORDER BY expires_at DESC, export_id DESC LIMIT 40`).bind(now, user.google_sub),
     ]);
     const entries = [...remixes.results, ...exports.results].sort((a, b) => b.at - a.at).slice(0, 40);

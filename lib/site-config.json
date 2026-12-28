@@ -1,6 +1,6 @@
 {
   "title": "AI Song Remixer",
-  "description": "Free online song remixer for MP3 and WAV. Make Nightcore or Slowed + Reverb edits, compare versions live, and download MP3 without signing in.",
+  "description": "Use AI Song Remixer to compare your original with fast and slow edits, cut clips and export classic MP3s free. Work locally, with credits or plans for premium exports.",
   "brandName": "AI Song Remixer",
   "domain": "ai-song-remixer.com",
   "language": "en",
@@ -9,8 +9,8 @@
     {
       "path": "/",
       "contentKey": "home",
-      "title": "AI Song Remixer | Free Preview, Nightcore & Reverb",
-      "description": "Preview every remix mode free. Export Punch, Warm and Clear MP3s without signup; unlock Nightcore, Slowed + Reverb and WAV exports with Plus or Studio.",
+      "title": "AI Song Remixer | Compare Fast, Slow & Original Edits",
+      "description": "Use AI Song Remixer to compare your original with fast and slow edits, cut clips and export classic MP3s free. Work locally, with credits or plans for premium exports.",
       "index": true,
       "canonical": "/",
       "navLabel": "AI Song Remixer",
@@ -42,13 +42,14 @@
       "copyContractRef": "copy:eae0d346b72a1a2d1916adfb3edc2189fe4575ba01a371500b7bf41317c6a3cb",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-18"
+      "lastModified": "2026-12-28",
+      "primaryKeyword": "AI Song Remixer"
     },
     {
       "path": "/pricing",
       "contentKey": "pricing",
-      "title": "AI Song Remixer Pricing | Plus & Studio",
-      "description": "Compare free MP3 editing with Plus and Studio subscriptions. Plus starts at $5 for the first month, then $9.99/month, with more versions and saved presets.",
+      "title": "AI Song Remixer Pricing | MP3 & WAV Export Options",
+      "description": "AI Song Remixer pricing for premium MP3 and WAV downloads. Compare Single Song ($4.99), Creator Pack ($6.99), Plus and Studio with free classic MP3s.",
       "index": true,
       "canonical": "/pricing",
       "navLabel": "Pricing",
@@ -71,7 +72,8 @@
       "copyContractRef": "copy:dcf2610093ecc1c876b5e5a47ada0ff8a039c2ea72a5d486eb1424be5bfd86ad",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-18"
+      "lastModified": "2026-12-28",
+      "primaryKeyword": "AI Song Remixer Pricing"
     },
     {
       "path": "/about",
@@ -99,7 +101,8 @@
       "copyContractRef": "copy:af4ce4ac9725b109be45809e3762727f95c993146ea541d0569dde4fd57aa6b3",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-18"
+      "lastModified": "2026-12-28",
+      "primaryKeyword": "AI Song Remixer"
     },
     {
       "path": "/contact",
@@ -155,7 +158,7 @@
       "copyContractRef": "copy:15bfd6b9326b5e45783c349d3cc621f0eb4b91943523c38cb1b09b482438a5ef",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-18"
+      "lastModified": "2026-12-28"
     },
     {
       "path": "/terms",
@@ -183,7 +186,7 @@
       "copyContractRef": "copy:7f2bfe70fbdf88f9da47eb72780ef01386c8538ed97103ea5cd12a6121c6a2ad",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-18"
+      "lastModified": "2026-12-28"
     },
     {
       "path": "/account",
@@ -194,12 +197,102 @@
       "canonical": "/account",
       "role": "account",
       "indexPolicy": "noindex"
+    },
+    {
+      "path": "/nightcore-maker",
+      "canonical": "/nightcore-maker",
+      "title": "Nightcore Maker – Speed Up a Song and Raise Its Pitch",
+      "description": "Use the Nightcore Maker to speed up an MP3 or WAV, raise pitch and compare edits locally. Preview free, test a short clip and see full export options.",
+      "primaryKeyword": "Nightcore Maker",
+      "navLabel": "Nightcore Maker",
+      "index": true,
+      "role": "tool",
+      "contentKey": "nightcore-maker",
+      "routeArchetype": "tool",
+      "coverageMode": "direct_screen",
+      "indexPolicy": "index",
+      "lastModified": "2026-12-28"
+    },
+    {
+      "path": "/slowed-reverb",
+      "canonical": "/slowed-reverb",
+      "title": "Slowed and Reverb Maker – Slow Music and Add Space",
+      "description": "Slow an MP3 or WAV while keeping its pitch. Use the Slowed and Reverb Maker to compare room effects, loop a passage and preview the result free in your browser.",
+      "primaryKeyword": "Slowed and Reverb Maker",
+      "navLabel": "Slowed and Reverb Maker",
+      "index": true,
+      "role": "tool",
+      "contentKey": "slowed-reverb",
+      "routeArchetype": "tool",
+      "coverageMode": "direct_screen",
+      "indexPolicy": "index",
+      "lastModified": "2026-12-28"
+    },
+    {
+      "path": "/sped-up-song-maker",
+      "canonical": "/sped-up-song-maker",
+      "title": "Sped Up Song Maker – Faster Music with Pitch Control",
+      "description": "Try the Sped Up Song Maker to fit music into shorter videos. Preview an MP3 or WAV at 115%, preserve the original key or raise pitch, and compare two versions.",
+      "primaryKeyword": "Sped Up Song Maker",
+      "navLabel": "Sped Up Song Maker",
+      "index": true,
+      "role": "tool",
+      "contentKey": "sped-up-song-maker",
+      "routeArchetype": "tool",
+      "coverageMode": "direct_screen",
+      "indexPolicy": "index",
+      "lastModified": "2026-12-28"
+    },
+    {
+      "path": "/audio-speed-changer",
+      "canonical": "/audio-speed-changer",
+      "title": "Audio Speed Changer – Adjust Tempo from 50% to 200%",
+      "description": "Use the Audio Speed Changer to slow down or speed up MP3 and WAV recordings. Keep pitch steady, rehearse a short loop and export classic MP3 edits free.",
+      "primaryKeyword": "Audio Speed Changer",
+      "navLabel": "Audio Speed Changer",
+      "index": true,
+      "role": "tool",
+      "contentKey": "audio-speed-changer",
+      "routeArchetype": "tool",
+      "coverageMode": "direct_screen",
+      "indexPolicy": "index",
+      "lastModified": "2026-12-28"
+    },
+    {
+      "path": "/bass-booster",
+      "canonical": "/bass-booster",
+      "title": "Bass Booster – Adjust Bass in MP3 and WAV Files",
+      "description": "Use the Bass Booster to adjust low frequencies from −12 to +12 dB. Hear three examples, compare your mix with the original and save a classic MP3 free.",
+      "primaryKeyword": "Bass Booster",
+      "navLabel": "Bass Booster",
+      "index": true,
+      "role": "tool",
+      "contentKey": "bass-booster",
+      "routeArchetype": "tool",
+      "coverageMode": "direct_screen",
+      "indexPolicy": "index",
+      "lastModified": "2026-12-28"
+    },
+    {
+      "path": "/song-clip-maker",
+      "canonical": "/song-clip-maker",
+      "title": "Song Clip Maker – Cut, Loop and Fade MP3 or WAV Audio",
+      "description": "Use the Song Clip Maker to select an excerpt, preview a loop, set fades and fit audio to 15, 30 or 60 seconds. Save a classic MP3 in your browser for free.",
+      "primaryKeyword": "Song Clip Maker",
+      "navLabel": "Song Clip Maker",
+      "index": true,
+      "role": "tool",
+      "contentKey": "song-clip-maker",
+      "routeArchetype": "tool",
+      "coverageMode": "direct_screen",
+      "indexPolicy": "index",
+      "lastModified": "2026-12-28"
     }
   ],
   "nav": [
     {
-      "label": "AI Song Remixer",
-      "href": "/"
+      "label": "Tools",
+      "href": "/#tools"
     },
     {
       "label": "Pricing",
@@ -898,6 +991,35 @@
       ]
     },
     {
+      "title": "Audio tools",
+      "links": [
+        {
+          "label": "Nightcore Maker",
+          "href": "/nightcore-maker"
+        },
+        {
+          "label": "Slowed and Reverb Maker",
+          "href": "/slowed-reverb"
+        },
+        {
+          "label": "Sped Up Song Maker",
+          "href": "/sped-up-song-maker"
+        },
+        {
+          "label": "Audio Speed Changer",
+          "href": "/audio-speed-changer"
+        },
+        {
+          "label": "Bass Booster",
+          "href": "/bass-booster"
+        },
+        {
+          "label": "Song Clip Maker",
+          "href": "/song-clip-maker"
+        }
+      ]
+    },
+    {
       "title": "Support",
       "links": [
         {
@@ -930,7 +1052,7 @@
   ],
   "footerNote": "Use recordings you have permission to edit.",
   "attribution": false,
-  "footerSlogan": "Remix the tracks you already have.",
+  "footerSlogan": "One song, multiple edits. Made in your browser.",
   "contactEmail": "support@ai-song-remixer.com",
   "analyticsTags": {
     "ga4": "G-Y52JNW8TDC",

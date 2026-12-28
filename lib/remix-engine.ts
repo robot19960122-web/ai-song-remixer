@@ -16,14 +16,14 @@ export function channelData(buffer: AudioBuffer): Recording {
 export async function renderSong(source: AudioBuffer, settings: RemixSettings, progress: (fraction: number) => void, clip?: Clip) {
   const rate = settings.tempo / 100;
   const {strength, volume} = settings;
-  if (!Number.isFinite(rate) || rate < .5 || rate > 2 || !Number.isFinite(strength) || strength < 0 || strength > 100
+  if (!Number.isFinite(settings.bass ?? 0) || Math.abs(settings.bass ?? 0) > 12 || !Number.isFinite(rate) || rate < .5 || rate > 2 || !Number.isFinite(strength) || strength < 0 || strength > 100
       || !Number.isFinite(volume) || volume < 0 || volume > 150) throw new RangeError('Invalid remix settings');
   const {channels: sourceChannels, sampleRate} = channelData(source);
   const start = clip ? Math.round(clip.start * sampleRate) : 0;
   const end = clip ? Math.min(source.length, Math.round(clip.end * sampleRate)) : source.length;
   const channels = sourceChannels.map(data => data.subarray(start, end));
   const frames = Math.max(1, Math.round((end - start) / rate));
-  const shiftPitch = settings.style === 'nightcore';
+  const shiftPitch = !(settings.keepPitch ?? (settings.style !== 'nightcore'));
   const context = new OfflineAudioContext(channels.length, frames, sampleRate);
   const stretched = context.createBuffer(channels.length, shiftPitch ? end - start : frames, sampleRate);
   if (rate === 1 || shiftPitch) {

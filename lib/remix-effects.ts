@@ -1,6 +1,6 @@
 export type Direction = 'punch' | 'warm' | 'clear';
 export type RemixStyle = 'classic' | 'slowed-reverb' | 'nightcore';
-export type RemixSettings = {direction: Direction; tempo: number; strength: number; volume: number; style?: RemixStyle; reverb?: number};
+export type RemixSettings = {direction: Direction; tempo: number; strength: number; volume: number; style?: RemixStyle; reverb?: number; bass?: number; keepPitch?: boolean};
 
 const profiles = {
   punch: {low: 5, high: 3, crossover: 140, brightness: 2800, compression: 3, attack: .018},
@@ -37,6 +37,9 @@ function reverbImpulse(context: BaseAudioContext) {
 }
 
 export function createRemixEffects(context: BaseAudioContext) {
+  const bass = context.createBiquadFilter();
+  bass.type = 'lowshelf';
+  bass.frequency.value = 120;
   const low = context.createBiquadFilter();
   low.type = 'lowshelf';
   const high = context.createBiquadFilter();
@@ -53,7 +56,7 @@ export function createRemixEffects(context: BaseAudioContext) {
   space.gain.value = 0;
   direct.connect(level).connect(ceiling);
   space.connect(level);
-  low.connect(high).connect(compressor).connect(direct);
+  bass.connect(low).connect(high).connect(compressor).connect(direct);
   let convolver: ConvolverNode | undefined;
 
   function update(settings: RemixSettings, smooth = false) {
@@ -74,6 +77,7 @@ export function createRemixEffects(context: BaseAudioContext) {
     }
     set(direct.gain, 1 - reverb * .28);
     set(space.gain, reverb * 1.5);
+    set(bass.gain, settings.bass ?? 0);
     set(low.frequency, profile.crossover);
     set(low.gain, profile.low * amount);
     set(high.frequency, profile.brightness);
@@ -83,5 +87,5 @@ export function createRemixEffects(context: BaseAudioContext) {
     set(level.gain, settings.volume / 100);
   }
 
-  return {input: low, output: ceiling, update};
+  return {input: bass, output: ceiling, update};
 }

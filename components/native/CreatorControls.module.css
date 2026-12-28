@@ -1,0 +1,25 @@
+.quick, .duration, .library, .batch {margin: 12px 0; padding: 13px 16px; border: 1px solid var(--line); background: var(--surface); border-radius: 9px; font-size: .91rem; min-width: 0}
+.quick, .row, .entry, .duration {display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.quick>div, .duration>div:first-child {flex: 1 1 215px; min-width:0}
+.quick p, .duration p, .library p, .batch p {margin:4px 0; color: var(--text-muted); font-size:.86rem; line-height:1.5}
+.quick button, .row button, .entry button, .duration button, .batch button {min-height:41px; font-size:.87rem; padding:8px 12px}
+.quick button:first-of-type {color:var(--accent);border-color:var(--accent)}
+.row input[type=number], .library input[type=text] {border-radius:5px; border:1px solid var(--line);color:inherit;background:var(--palette-raised);padding:8px;min-height:40px;box-sizing:border-box;max-width:100%}
+.row input[type=number] {width:85px}
+.library input[type=text] {flex:1 1 175px;min-width:0}
+.duration output {font-family:var(--mono);color:var(--accent)}
+.library summary, .batch summary {font-weight:650;cursor:pointer}
+.library[open] summary, .batch[open] summary {margin-bottom:10px}
+.library .entry {justify-content:space-between; border-top:1px solid var(--line);padding:8px 0;margin:6px 0}
+.entry span {flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
+.row {margin:5px 0}
+.batch input[type=file] {max-width:100%;margin:10px 0}
+.batch progress {display:block;width:100%;accent-color:var(--accent)}
+.pitch {display:flex!important; align-items:center; gap:6px; flex-wrap:wrap; align-self:center}
+.pitch input[type=checkbox] {width:20px;height:20px;min-height:20px;accent-color:var(--accent)}
+@media(max-width:550px) {
+ .quick,.duration,.library,.batch {padding:10px}
+ .quick button {flex:1 1 auto}
+ .row button {padding:7px 10px}
+ .entry span {flex-basis:100%}
+}

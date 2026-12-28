@@ -16,6 +16,21 @@ import { normalizeRoutePath } from "./site-config";
 import { contentFromRoute, sanitizePageContent, type PageContent } from "./content";
 
 export async function loadPageContent(key: string, route?: Route): Promise<PageContent> {
+  if (route?.routeArchetype === 'tool') {
+    const {guides}=await import('./creator-guides');
+    const page=guides.find(g=>g.slug===key);
+    if(!page || page.keyword!==route.navLabel)throw new Error('Missing or mismatched guide: '+key);
+    const url='https://ai-song-remixer.com'+route.canonical;
+    return {
+      title:page.title,description:page.description,h1:page.keyword,heroText:page.intro,ctas:[],
+      sections:[...page.sections.map(s=>({...s,body:''})),{id:'plans',title:page.keyword+' export options',body:page.plansIntro},{id:'create',title:'Try the '+page.keyword,body:page.closing}],
+      faq:page.faq,
+      schema:{'@context':'https://schema.org','@type':'WebApplication','@id':url+'#editor',
+        name:page.keyword,description:page.description,url,applicationCategory:'MultimediaApplication',
+        operatingSystem:'Web browser',publisher:{'@id':'https://ai-song-remixer.com/#organization'},
+        offers:{'@type':'Offer',price:'0',priceCurrency:'USD',name:'Free editing and previews',url}}
+    };
+  }
   const candidates = [key, normalizeRoutePath(route?.path ?? "/").slice(1) || "home"];
   for (const candidate of candidates) {
     if (!candidate) continue;

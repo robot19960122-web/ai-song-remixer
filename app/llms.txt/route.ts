@@ -32,7 +32,7 @@ export async function GET(): Promise<Response> {
   const zh = (siteConfig.language || "").toLowerCase().startsWith("zh");
   const body = [
     `# ${inline(siteConfig.brandName)}`,
-    "Workflow: import MP3 or WAV, press Play, adjust live effects, then export a full song or clip. Nightcore raises speed and pitch; Slowed + Reverb slows playback and adds space. All modes can be adjusted and previewed free. Punch, Warm and Clear MP3 exports are free; Nightcore and Slowed + Reverb MP3 exports require Plus or Studio. Plus is the recommended subscription and adds reusable settings and more independent versions; Studio adds batch ZIP.",
+    "Workflow: import MP3 or WAV, press Play, adjust live effects, then export a full song or clip. Nightcore raises speed and pitch; Slowed + Reverb slows playback and adds space. All modes can be adjusted and previewed free. Punch, Warm and Clear MP3 exports are free; Try one premium MP3 clip of up to 20 seconds per browser with local storage. Full Nightcore and Slowed + Reverb MP3 exports use a purchased credit or an active subscription. WAV uses a monthly allowance or a purchased credit. Plus is the recommended subscription and adds reusable settings and more independent versions; Studio adds ZIP exports of multiple versions and MP3 processing across files. The editor applies effects to existing recordings. It does not generate new songs or separate stems.",
     "",
     `> ${inline(siteConfig.description)}`,
     "",

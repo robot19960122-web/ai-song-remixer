@@ -175,7 +175,7 @@ export default {
     const productionOrigin = env.SHIPSITE_ENVIRONMENT === "production" ? env.NEXT_PUBLIC_SITE_URL : undefined;
     const url = new URL(request.url);
     const destination = new URL(httpsRedirectFor(request.url, productionOrigin) ?? url);
-    if (/^\/(pricing|about|contact|terms|privacy|account)\/+$/u.test(destination.pathname)) {
+    if (/^\/(pricing|about|contact|terms|privacy|account|nightcore-maker|slowed-reverb|sped-up-song-maker|audio-speed-changer|bass-booster|song-clip-maker)\/+$/u.test(destination.pathname)) {
       destination.pathname = destination.pathname.replace(/\/+$/, '');
     }
     if (url.href !== destination.href) return new Response(null, {

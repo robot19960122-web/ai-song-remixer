@@ -1,7 +1,7 @@
 // One local draft per tab. Audio never leaves the browser.
 import type {RemixDrafts, Variant} from './remix-versions';
 import type {Clip} from './remix-clip';
-export type RemixSession = {drafts:RemixDrafts; editing:Variant; monitor:'original'|Variant; clip?:Clip; scope:'full'|'clip'; loop:boolean; selecting:boolean; adjustOpen:boolean; source:'file'|'sample'; position:number; previewed:boolean; savedAt:number};
+export type RemixSession = {toolSlug?:string; drafts:RemixDrafts; editing:Variant; monitor:'original'|Variant; clip?:Clip; scope:'full'|'clip'; loop:boolean; selecting:boolean; adjustOpen:boolean; source:'file'|'sample'; position:number; previewed:boolean; savedAt:number};
 const key = () => {
   let value=sessionStorage.getItem('remix_draft_tab');
   if(!value){value=crypto.randomUUID();sessionStorage.setItem('remix_draft_tab',value);}

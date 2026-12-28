@@ -1,6 +1,7 @@
 'use client';
 import {FeaturedDirectories} from './FeaturedDirectories';
 import { usePathname } from 'next/navigation';
+import {GooglePrompt} from '@/components/GooglePrompt';
 import { AccountArea } from '@/components/AccountArea';
 import { Container } from '@/components/Layout';
 import type { SiteConfig } from '@/lib/site-config';
@@ -19,6 +20,7 @@ export function SiteHeader({config}: {config: SiteConfig}) {
       <details className="site-menu"><summary>{ui.menu}</summary><nav aria-label={ui.primary}>{links}</nav></details>
       <AccountArea className="site-login" />
     </Container></header>
+    {currentPath!=='/account' && <GooglePrompt/>}
   </>;
 }
 

@@ -16,7 +16,7 @@ const checkoutPath = '/api/pay/checkout?plan=plus&checkout_attempt='+attempt;
 function fixture(t) {
   const sql = new DatabaseSync(':memory:');
   t.after(() => sql.close());
-  for (const file of ['0002_google_auth.sql','0004_billing.sql','0006_preset_volume.sql','0007_preset_styles.sql','0008_site_events.sql','0009_site_event_dedup.sql','0010_single_exports.sql','0011_funnel_evidence.sql']) {
+  for (const file of ['0002_google_auth.sql','0004_billing.sql','0006_preset_volume.sql','0007_preset_styles.sql','0008_site_events.sql','0009_site_event_dedup.sql','0010_single_exports.sql','0012_creator_credits.sql','0011_funnel_evidence.sql']) {
     sql.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
   }
   sql.exec(`INSERT INTO google_users VALUES ('user','user@example.test','User','2026-01-01');
@@ -186,8 +186,11 @@ test('a single-export checkout uses one-time mode and displays its actual entitl
   const path=new URL(input.url??input).pathname;
   if(path==='/v1/prices/price_single')return Response.json({id:'price_single',active:true,livemode:false,unit_amount:499,currency:'usd',recurring:null});
   assert.equal(path,'/v1/checkout/sessions');const body=new URLSearchParams(String(init.body));
-  assert.equal(body.get('mode'),'payment');assert.equal(body.get('line_items[0][price]'),'price_single');
-  assert.match(body.get('custom_text[submit][message]'),/1 full-song or clip WAV export/);
+  assert.equal(body.get('mode'),'payment');assert.equal(body.get('line_items[0][price_data][unit_amount]'),'499');
+  assert.equal(body.get('line_items[0][price_data][currency]'),'usd');
+  assert.equal(body.get('line_items[0][price_data][product_data][name]'),'Single Song');
+  assert.equal(body.get('metadata[remix_offer]'),'single');
+  assert.match(body.get('custom_text[submit][message]'),/1 export credit/);
   assert.match(body.get('custom_text[submit][message]'),/No renewal/);assert.equal(body.has('discounts[0][coupon]'),false);created++;
   return Response.json({id:'cs_test_single_checkout',url:'https://checkout.stripe.com/c/pay/cs_test_single_checkout'});
  });
@@ -258,4 +261,112 @@ test('only successful authorized operations qualify, even if the collector accep
  assert.equal((await post(commit,{exportId:attempt})).status,200);
  assert.equal((await post(commit,{exportId:attempt})).status,200);
  assert.equal(usage(),1);
+});
+
+for (const [choice,amount,credits] of [['creator',699,3],['single',499,1]]) {
+  test(choice+' verifies a signed, locally bound checkout and atomically shares capacity across MP3 and WAV', async t=>{
+    const {env,sql,events,billing,cookie}=fixture(t);
+    const post=(path,body)=>billing('/api/pay/'+path,{method:'POST',headers:{cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const signer=new Stripe(env.STRIPE_SECRET_KEY);
+    const receipt={
+      id:'cs_test_inline',mode:'payment',object:'checkout.session',status:'complete',payment_status:'paid',
+      livemode:false,currency:'usd',amount_subtotal:amount,amount_total:amount,total_details:{amount_discount:0},
+      customer:'cus_fixture',payment_intent:'pi_inline',
+      line_items:{has_more:false,data:[{currency:'usd',amount_subtotal:amount,quantity:1,
+        price:{id:'price_dynamic',type:'one_time',currency:'usd',unit_amount:amount,livemode:false}}]},
+    };
+    const deliver=(id,type='checkout.session.completed',object=receipt)=>{
+      const payload=JSON.stringify({id,type,livemode:false,account:'acct_fixture',data:{object}});
+      const signature=signer.webhooks.generateTestHeaderString({payload,secret});
+      return billing('/api/pay/webhook',{method:'POST',headers:{'Stripe-Signature':signature},body:payload});
+    };
+    t.mock.method(globalThis,'fetch',async(input,init)=>{
+      const url=new URL(input.url??input);
+      if (url.pathname==='/v1/checkout/sessions') {
+        const body=new URLSearchParams(String(init.body));
+        assert.equal(body.get('mode'),'payment');
+        assert.equal(body.get('line_items[0][price_data][unit_amount]'),String(amount));
+        assert.equal(body.get('line_items[0][price_data][currency]'),'usd');
+        assert.equal(body.get('line_items[0][price_data][product_data][name]'),choice==='creator'?'Creator Pack':'Single Song');
+        assert.equal(body.get('line_items[0][quantity]'),'1');
+        assert.equal(body.has('discounts[0][coupon]'),false);
+        receipt.client_reference_id=body.get('client_reference_id');
+        receipt.metadata={catalog:body.get('metadata[catalog]'), remix_offer:body.get('metadata[remix_offer]')};
+        return Response.json({id:receipt.id,url:'https://checkout.stripe.com/c/pay/cs_test_inline'});
+      }
+      assert.equal(url.pathname,'/v1/checkout/sessions/'+receipt.id);
+      return Response.json(receipt);
+    });
+    const config=await (await billing('/api/pay/config')).json();
+    assert.equal(config.plans[choice].amount,amount);
+    assert.equal((await post('checkout',{choice,amount:1,credits:55})).status,200);
+    const balance=async()=> (await getRemixAccess(env.DB,'user')).singleCredits;
+    assert.equal(await balance(),0);
+    assert.equal((await deliver('evt_pending','checkout.session.completed',{...receipt,payment_status:'unpaid'})).status,200);
+    assert.equal(await balance(),0);
+    const saved=receipt.client_reference_id;
+    receipt.client_reference_id=crypto.randomUUID();
+    assert.equal((await deliver('evt_wrong_reference')).status,503);
+    receipt.client_reference_id=saved;
+    receipt.line_items.data[0].price.unit_amount=1;
+    assert.equal((await deliver('evt_wrong_price')).status,503);
+    receipt.line_items.data[0].price.unit_amount=amount;
+    receipt.customer='cus_other';
+    assert.equal((await deliver('evt_wrong_customer')).status,503);
+    receipt.customer='cus_fixture';
+    assert.equal(await balance(),0);
+    assert.equal((await deliver('evt_paid','checkout.session.async_payment_succeeded')).status,200);
+    assert.equal((await deliver('evt_paid_duplicate')).status,200);
+    assert.equal(await balance(),credits);
+    assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM remix_checkout').get().n,0);
+    assert.deepEqual(events().filter(e=>e.name==='payment_success').map(e=>e.props.plan),[choice]);
+    const ids=Array.from({length:credits+1},()=>crypto.randomUUID());
+    const reserve=(exportId,api='credit')=>post(api+'/reserve',{exportId});
+    const results=await Promise.all(ids.map(id=>reserve(id)));
+    assert.equal(results.filter(r=>r.ok).length,credits);
+    assert.equal(await balance(),0);
+    const first=ids[0];
+    assert.equal((await reserve(first)).status,200);
+    assert.equal((await post('wav/commit',{exportId:first})).status,409);
+    assert.equal((await post('credit/release',{exportId:first})).status,200);
+    assert.equal(await balance(),1);
+    const wav=crypto.randomUUID();
+    assert.equal((await reserve(wav,'wav')).status,200);
+    assert.equal((await post('credit/commit',{exportId:wav})).status,409);
+    assert.equal((await post('wav/commit',{exportId:wav})).status,200);
+    if (credits===3) {
+      assert.equal((await post('credit/commit',{exportId:ids[1]})).status,200);
+      assert.equal((await post('credit/commit',{exportId:ids[1]})).status,200);
+      assert.equal(sql.prepare("SELECT format FROM remix_wav_exports WHERE export_id=?").get(ids[1]).format,'mp3');
+    }
+    assert.equal(await balance(),0);
+    assert.equal(events().filter(e=>e.name==='paid_feature_used').length,1);
+    assert.equal((await deliver('evt_refund','charge.refunded',{object:'charge',customer:'cus_fixture',payment_intent:'pi_inline'})).status,200);
+    assert.equal(sql.prepare('SELECT revoked FROM remix_export_credits').get().revoked,1);
+    assert.equal((await deliver('evt_replay')).status,200);
+    if (credits===3) assert.equal((await post('credit/commit',{exportId:ids[2]})).status,409);
+    assert.equal((await reserve(crypto.randomUUID())).status,409);
+    assert.equal(await balance(),0);
+  });
+}
+
+test('a dispute arriving before payment cannot be undone by delayed fulfillment',async t=>{
+  const {env,sql,billing}=fixture(t);
+  const signer=new Stripe(env.STRIPE_SECRET_KEY);
+  const deliver=async(id,type,object)=>{
+    const payload=JSON.stringify({id,type,livemode:false,account:'acct_fixture',data:{object}});
+    const signature=signer.webhooks.generateTestHeaderString({payload,secret});
+    return billing('/api/pay/webhook',{method:'POST',headers:{'Stripe-Signature':signature},body:payload});
+  };
+  t.mock.method(globalThis,'fetch',async input=>{
+    const path=new URL(input.url??input).pathname;
+    if(path==='/v1/charges/ch_disputed')return Response.json({payment_intent:'pi_revoked',customer:'cus_fixture'});
+    assert.equal(path,'/v1/checkout/sessions/cs_test_revoked');
+    return Response.json({id:'cs_test_revoked',mode:'payment',status:'complete',payment_status:'paid',livemode:false,currency:'usd',
+      amount_subtotal:499,customer:'cus_fixture',payment_intent:'pi_revoked',line_items:{data:[{quantity:1,price:{id:'price_single'}}]}});
+  });
+  assert.equal((await deliver('evt_dispute','charge.dispute.created',{object:'dispute',charge:'ch_disputed'})).status,200);
+  assert.equal((await deliver('evt_complete','checkout.session.completed',{object:'checkout.session',id:'cs_test_revoked',mode:'payment',payment_status:'paid'})).status,200);
+  assert.equal(sql.prepare('SELECT revoked FROM remix_export_credits').get().revoked,1);
+  assert.equal((await getRemixAccess(env.DB,'user')).singleCredits,0);
 });

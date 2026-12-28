@@ -14,7 +14,7 @@ export function siteRequestIsProbe(request, env) {
 // Checkout attempts are random, scoped to one journey, and not a visitor or order ID.
 const checkoutNames = new Set(['checkout_click', 'checkout_login_required', 'checkout_error', 'checkout_redirect']);
 export const validCheckoutAttempt = value => typeof value === 'string' && visitIdPattern.test(value);
-export const checkoutMetricPlan = choice => ({plus_month:'plus_monthly',plus_year:'plus_yearly',studio_month:'studio_monthly',studio_year:'studio_yearly',single:'single'})[choice];
+export const checkoutMetricPlan = choice => ({plus_month:'plus_monthly',plus_year:'plus_yearly',studio_month:'studio_monthly',studio_year:'studio_yearly',single:'single',creator:'creator'})[choice];
 
 export async function recordCheckoutEvent(db, name, path, props, attempt) {
   if (!checkoutNames.has(name) || !validCheckoutAttempt(attempt)) return;
@@ -54,7 +54,7 @@ export function installCheckoutMeasurement(w, probe) {
     if (!link || link.hasAttribute('data-remix-native-checkout') || link.closest('[disabled],[aria-disabled=true]')) return;
     const url = new URL(link.href,w.location.href);
     if (url.origin !== w.location.origin || url.pathname !== '/api/pay/checkout') return;
-    const plan = ({plus:'plus_monthly',studio:'studio_monthly','plus-annual':'plus_yearly','studio-annual':'studio_yearly'})[url.searchParams.get('plan')];
+    const plan = ({single:'single',creator:'creator',plus:'plus_monthly',studio:'studio_monthly','plus-annual':'plus_yearly','studio-annual':'studio_yearly'})[url.searchParams.get('plan')];
     if (typeof plan !== 'string') return;
     const last = legacy.get(link);
     const previous = event.detail > 1 && last?.plan === plan && event.timeStamp - last.at < 750 ? last.attempt : '';
@@ -210,13 +210,14 @@ const publicProps = {
   remix_variant: /^(original|[a-h])$/,
   remix_preset: /^(punch|warm|clear|nightcore|slowed-reverb)$/,
   export_format: /^(mp3|wav)$/,
+  trial_clip: /^yes$/,
   export_scope: /^(full|clip)$/,
-  feature: /^(wav|presets|versions|workspace|batch|pricing|premium_mode)$/,
+  feature: /^(wav|presets|versions|workspace|batch|pricing|premium_mode|export)$/,
 
   source: /^(file|sample|upload|example)$/,
   tool: /^[a-z][a-z0-9_-]{0,63}$/,
   format: /^(mp3|wav)$/,
-  plan: /^(free|plus|studio|plus_monthly|plus_yearly|studio_monthly|studio_yearly|single)$/,
+  plan: /^(free|plus|studio|plus_monthly|plus_yearly|studio_monthly|studio_yearly|single|creator)$/,
   stage: /^(decode|preview|export)$/,
   variant: /^(a|b|original|remix)$/i,
   where: /^(tool|pricing|download|home|header|footer)$/,

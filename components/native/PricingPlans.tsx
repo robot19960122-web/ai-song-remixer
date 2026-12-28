@@ -5,12 +5,13 @@ import {observeCheckoutCards} from '@/lib/remix-metrics';
 import {useEffect, useRef, useState} from 'react';
 import {useAccount} from '@/components/AccountArea';
 import {checkoutChoices, freeVersions, paidPlans, plusIntroCents, showSingleExport} from '@/lib/remix-plans.mjs';
+import {ExportCreditOffers} from './ExportCreditOffers';
 import {RemixIcon} from './RemixIcon';
 
 const tiers = [
   {id: 'free', name: 'Free', icon: 'play-circle', summary: 'For free previews and Punch, Warm or Clear MP3 exports.'},
-  {id: 'plus', name: paidPlans.plus.name, icon: 'waveform', summary: 'For creators who want more versions and lossless exports.'},
-  {id: 'studio', name: paidPlans.studio.name, icon: 'sliders-horizontal', summary: 'For creators who compare more versions and export them together.'},
+  {id: 'plus', name: paidPlans.plus.name, icon: 'waveform', summary: 'Save a sound and apply it to your next track.'},
+  {id: 'studio', name: paidPlans.studio.name, icon: 'sliders-horizontal', summary: 'Prepare more versions and download them together.'},
 ] as const;
 const displayedTiers = [tiers[1], tiers[2], tiers[0]];
 
@@ -40,12 +41,12 @@ export function PricingPlans({home = false}: {home?: boolean}) {
   useEffect(()=>{
     if(resumed.current || home || account.status!=='signed-in' || availability!=='ready')return;
     const url=new URL(location.href);const tier=url.searchParams.get('resume_checkout');
-    if(!tier || !['single','plus','studio','plus-annual','studio-annual'].includes(tier))return;
+    if(!tier || !['single','creator','plus','studio','plus-annual','studio-annual'].includes(tier))return;
     resumed.current=true;
     const attempt=url.searchParams.getAll('checkout_attempt');
     const yearly=tier.endsWith('-annual');setAnnual(yearly);
     url.searchParams.delete('resume_checkout');url.searchParams.delete('checkout_attempt');history.replaceState(history.state,'',url.pathname+url.search+url.hash);
-    void subscribe(tier.replace('-annual','') as 'plus'|'studio'|'single',yearly,{attempt:attempt.length===1?attempt[0]:null});
+    void subscribe(tier.replace('-annual','') as 'plus'|'studio'|'single'|'creator',yearly,{attempt:attempt.length===1?attempt[0]:null});
   },[account.status,availability,home]);
 
   return <div className="pricing-plans" ref={grid}>
@@ -71,8 +72,8 @@ export function PricingPlans({home = false}: {home?: boolean}) {
         const features = [
           paid ? `${paidPlans[id].versions} independently editable, named versions` : `${freeVersions} independent versions`,
           ...includedFeatures,
-          ...(paid ? ['Nightcore & Slowed + Reverb MP3 exports',`${paidPlans[id].wav} WAV exports per month`, `${paidPlans[id].presets} saved presets`] : []),
-          ...(paid && paidPlans[id].batch ? ['Batch MP3 and WAV downloads as ZIP'] : []),
+          ...(paid ? ['Nightcore & Slowed + Reverb MP3 exports',`${paidPlans[id].wav} WAV exports per month`, `${paidPlans[id].presets} saved presets`,`10 local templates and 5 recent edits`] : []),
+          ...(paid && paidPlans[id].batch ? ['Batch versions as MP3 or WAV ZIP', 'Process 2–8 songs as an MP3 ZIP'] : []),
         ];
 
         return <article className="pricing-card" data-tier={id} aria-labelledby={`plan-${id}`} key={id}>
@@ -107,14 +108,7 @@ export function PricingPlans({home = false}: {home?: boolean}) {
         </article>;
       })}
     </div>
-    {showSingleExport && <article id="single-export" className="pricing-card single-export-card" data-tier="single" aria-labelledby="single-title">
-      <Heading id="single-title">Single WAV export</Heading>
-      <p>One finished edit, no subscription.</p>
-      <p className="pricing-amount"><strong>$4.99</strong> once</p>
-      <ul><li>One full-song or selected-clip WAV export</li><li>All free editing features included</li><li>Credit stays in your account until used</li><li>No automatic renewal; no saved presets or batch export</li></ul>
-      <a className="site-button" href="/api/pay/checkout?plan=single" data-remix-native-checkout="" aria-disabled={availability!=='ready'||account.status==='loading'||pending!==null}
-        onClick={event=>{event.preventDefault();if(availability==='ready'&&account.status!=='loading'&&pending===null)void subscribe('single');}}>Buy one WAV export — $4.99</a>
-    </article>}
+    {showSingleExport && <ExportCreditOffers where="pricing" pending={pending} disabled={availability!=='ready'||account.status==='loading'} subscribe={subscribe}/>}
     <div className="pricing-billing-terms">
       <p>Cancel in <a href="/account">your account</a> under Manage subscription to stop the next renewal. Paid access normally continues through the period already paid for.</p>
       <p>To request a refund, <a href="/contact">contact us</a> with the charge date and Stripe receipt reference. Requests are reviewed individually.</p>

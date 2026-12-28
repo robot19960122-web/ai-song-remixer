@@ -1,3 +1,4 @@
+import styles from './StudioStage.module.css';
 import {Closing, Container, Section} from '@/components/Layout';
 import {uiStringsFor} from '@/lib/ui-strings';
 import {remixSample} from '@/lib/remix-sample';
@@ -47,7 +48,7 @@ export default function HomePage({content, config}: NativeRouteProps) {
   const sections = <>
     <Container className="home-stage">
       <h1>{content.h1}</h1>
-      <p className="lead"><span className="home-lead-desktop">{renderCopy(content.heroText)}</span><span className="home-lead-mobile">Nightcore &amp; Slowed + Reverb: free preview. Classic MP3 exports stay free.</span></p>
+      <p className="lead"><span className="home-lead-desktop">{renderCopy(content.heroText)}</span><span className="home-lead-mobile">Compare fast and slow edits of your MP3 or WAV. Export classic MP3s free.</span></p>
       <RemixTool strings={uiStringsFor(config.language ?? 'en')} />
       <div className="home-jump-links">
         {modes && <a href="#remix-modes">Compare remix modes <span aria-hidden="true">↓</span></a>}
@@ -55,6 +56,19 @@ export default function HomePage({content, config}: NativeRouteProps) {
         <a href="/privacy">Privacy Policy</a>
         <a href="#free-remixing">What’s free <span aria-hidden="true">↓</span></a>
       </div>
+    </Container>
+    <Container>
+      <section id="tools" className={styles.directory}>
+        <h2>What do you want to make?</h2>
+        <nav className={styles.grid} aria-label="Audio tools">
+          <a href="/nightcore-maker"><strong>Nightcore Maker</strong><small>Speed up a track and lift the pitch.</small><span aria-hidden="true">→</span></a>
+          <a href="/slowed-reverb"><strong>Slowed and Reverb Maker</strong><small>Slow the beat and add space.</small><span aria-hidden="true">→</span></a>
+          <a href="/sped-up-song-maker"><strong>Sped Up Song Maker</strong><small>Make a faster edit at the original pitch.</small><span aria-hidden="true">→</span></a>
+          <a href="/audio-speed-changer"><strong>Audio Speed Changer</strong><small>Set a practice tempo for a difficult section.</small><span aria-hidden="true">→</span></a>
+          <a href="/bass-booster"><strong>Bass Booster</strong><small>Bring out the kick and bass line.</small><span aria-hidden="true">→</span></a>
+          <a href="/song-clip-maker"><strong>Song Clip Maker</strong><small>Cut a hook and fade the edges.</small><span aria-hidden="true">→</span></a>
+        </nav>
+      </section>
     </Container>
     {modes && <HomeFeatureSection section={modes} />}
     {examples?.items && <Section id={examples.id} title={examples.title} lead={examples.body} className="home-editorial"><RemixExamples items={examples.items} /></Section>}
