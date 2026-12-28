@@ -38,6 +38,7 @@ export function SiteFooter({config}: {config: SiteConfig}) {
       </div>
       <div className="site-footer-bottom">
         {config.contactEmail && <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>}
+        <a href="https://www.aitoolzdir.com" target="_blank" rel="noopener noreferrer">AI Toolz Dir</a>
         <small>© {new Date().getUTCFullYear()} {config.brandName}. All rights reserved.</small>
         {config.footerNote && <small>{config.footerNote}</small>}
       </div>
