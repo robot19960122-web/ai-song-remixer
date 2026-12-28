@@ -8,7 +8,7 @@
     {
       "id": "google-account-data",
       "title": "Google Sign-In and account data",
-      "body": "Google Sign-In is optional. If you continue with Google, we request the basic OpenID Connect scopes openid, email and profile. Google provides a signed identity token that can include your Google account identifier, verified email address, display name, and profile photo URL. We verify the token and save your account identifier, verified email address, and display name when available. We do not save or display your Google profile photo or retain the raw identity token. We use the identifier to recognize your account and connect it to saved presets, remix history, subscription status, and WAV allowances. Your email and name identify the signed-in account. We do not request access to Gmail, Drive, contacts, photos, or other Google content. We do not retain Google access tokens or refresh tokens.\n\nThe account record is stored in our Cloudflare D1 database. A first-party session cookie expires after 30 days, and signing out revokes that session. Account information stays associated with the account until it is deleted, subject to any information that must be retained for legal or billing purposes. We do not sell Google user data or use it for advertising or model training. Cloudflare hosts our service and stores account data for us. If you choose to subscribe, we provide your email to Stripe to create or manage the billing customer. We do not send your Google identity token or Google account identifier to Stripe. We handle Google user data in accordance with the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including its Limited Use requirements."
+      "body": "Google Sign-In is optional. When you are signed out, our editor, pricing, about and account pages can load Google Identity Services to offer One Tap. You can dismiss the prompt. If you continue with Google, we request the basic OpenID Connect scopes openid, email and profile. Google provides a signed identity token that can include your Google account identifier, verified email address, display name, and profile photo URL. We verify the token and save your account identifier, verified email address, and display name when available. We do not save or display your Google profile photo or retain the raw identity token. We use the identifier to recognize your account and connect it to saved presets, remix history, subscription status, and WAV allowances. Your email and name identify the signed-in account. We do not request access to Gmail, Drive, contacts, photos, or other Google content. We do not retain Google access tokens or refresh tokens.\n\nThe account record is stored in our Cloudflare D1 database. A first-party session cookie expires after 30 days, and signing out revokes that session. Account information stays associated with the account until it is deleted, subject to any information that must be retained for legal or billing purposes. We do not sell Google user data or use it for advertising or model training. Cloudflare hosts our service and stores account data for us. If you purchase credits or subscribe, we provide your email to Stripe to create or manage the billing customer. We do not send your Google identity token or Google account identifier to Stripe. We handle Google user data in accordance with the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including its Limited Use requirements."
     },
     {
       "id": "support-data",
@@ -18,7 +18,7 @@
     {
       "id": "billing-data",
       "title": "Subscription and payment data",
-      "body": "Stripe processes payments. The site stores subscription and payment references, billing status, WAV export usage, and your saved remix presets to provide and manage your plan. You enter card details with Stripe."
+      "body": "Stripe processes payments. The site stores subscription and payment references, billing status, WAV and premium MP3 credit usage, and your saved remix presets to provide and manage your plan. You enter card details with Stripe."
     },
     {
       "id": "activity-data",
@@ -43,7 +43,7 @@
     {
       "id": "local-draft",
       "title": "Local editing drafts",
-      "body": "To keep your work when visiting another page or returning from sign-in, the editor stores the current recording and settings in IndexedDB on your device, with a tab reference in session storage. Audio is not uploaded for draft storage. Draft restoration is available for seven days after the last local save. Use Clear song and local draft or clear browser site data to remove it. Other people using your browser may be able to access locally stored drafts. Account-saved presets store settings, not the recording."
+      "body": "To keep your work when visiting another page or returning from sign-in, the editor stores the current recording and settings in IndexedDB on your device, with a tab reference in session storage. Audio is not uploaded for draft storage. Draft restoration is available for seven days after the last local save. Use Clear song and local draft or clear browser site data to remove it. Other people using your browser may be able to access locally stored drafts. Account-saved presets store settings, not the recording. Subscriber templates and the last five sets of edit settings are stored locally under a profile key derived from the account email. This library does not contain audio. A local flag records use of the free premium clip. Clear site data to remove these settings and the flag."
     },
     {
       "id": "remix-operation-metrics",
@@ -60,6 +60,6 @@
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"
     },
-    "dateModified": "2026-12-18"
+    "dateModified": "2026-12-28"
   }
 }

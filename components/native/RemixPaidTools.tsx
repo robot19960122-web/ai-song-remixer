@@ -96,7 +96,7 @@ export function RemixPaidTools({render,filename,settings,onPreset,disabled,onExp
       link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
       exportState.current=null;
-      void load().catch(()=>undefined);
+      window.dispatchEvent(new Event('remix-wav-allowance-changed'));
       setStatus('WAV download started.');
       success=true;
     } catch (error) {
@@ -112,7 +112,7 @@ export function RemixPaidTools({render,filename,settings,onPreset,disabled,onExp
     setStatus('');
     setBusy(true);
     try {
-      const response=await post(remove?'preset/delete':'preset',remove?{name:remove}:{name,...settings});
+      const response=await post(remove?'preset/delete':'preset',remove?{name:remove}:{...settings,name,bass:settings.bass ?? 0,keepPitch:settings.keepPitch ?? (settings.style !== 'nightcore')});
       if (!response.ok) throw new Error();
       if (!remove) setName('');
       await load();
@@ -122,7 +122,7 @@ export function RemixPaidTools({render,filename,settings,onPreset,disabled,onExp
 
   if (!email || !access || (access.plan==='free' && !access.wavRemaining)) return null;
   return <section className="remix-paid" aria-label="Paid remix tools">
-    <p>{access.wavRemaining} WAV exports available{access.singleCredits>0 ? ` · ${access.singleCredits} one-time` : ''}{access.resetAt ? ` · Resets ${new Intl.DateTimeFormat('en',{dateStyle:'medium',timeZone:'UTC'}).format(access.resetAt*1000)} UTC` : ''}</p>
+    <p>{access.plan !== 'free' && <>{access.wavRemaining - access.singleCredits} monthly WAV exports left · Premium MP3 exports included</>}{access.singleCredits>0 && <>{access.plan !== 'free' && ' · '}{access.singleCredits} one-time credits for premium MP3 or WAV. {access.plan !== 'free' && 'Monthly WAV exports are used first.'}</>}{access.resetAt ? ` · Resets ${new Intl.DateTimeFormat('en',{dateStyle:'medium',timeZone:'UTC'}).format(access.resetAt*1000)} UTC` : ''}</p>
 
     {access.plan!=='free' && <details><summary>Saved presets</summary>
       <form onSubmit={event=>{event.preventDefault();void changePreset();}}>

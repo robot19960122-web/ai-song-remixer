@@ -86,7 +86,7 @@ export function RemixPlayer({initialPosition = 0, ref, source, settings, version
 
   useEffect(() => {
     if (audio.current) {
-      audio.current.preservesPitch = version === 'original' || settings.style !== 'nightcore';
+      audio.current.preservesPitch = version === 'original' || (settings.keepPitch ?? (settings.style !== 'nightcore'));
       if (audio.current.playbackRate !== rate) audio.current.playbackRate = rate;
     }
     if (graph.current) updatePlayer(graph.current, version, settings, true);

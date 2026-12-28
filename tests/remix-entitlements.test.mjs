@@ -6,7 +6,7 @@ import {getRemixAccess, parsePreset, quotaWindow, reserveWav, savePreset, settle
 
 test('WAV limits, reservation lifecycle, and saved presets use server-side allowances', async () => {
   const sqlite = new DatabaseSync(':memory:');
-  for (const file of ['0002_google_auth.sql','0004_billing.sql','0006_preset_volume.sql','0007_preset_styles.sql','0010_single_exports.sql']) {
+  for (const file of ['0002_google_auth.sql','0004_billing.sql','0006_preset_volume.sql','0007_preset_styles.sql','0010_single_exports.sql','0012_creator_credits.sql']) {
     sqlite.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
   }
   const db = {
@@ -86,7 +86,9 @@ test('WAV limits, reservation lifecycle, and saved presets use server-side allow
   assert.equal(await savePreset(db,'owner',{...preset,name:'extra'}),false);
   assert.equal(await savePreset(db,'owner',{...preset,tempo:103,volume:75}),true);
   assert.equal((await getRemixAccess(db,'owner')).presets.find(p=>p.name==='Gentle').volume,75);
-  const style = {...preset, style:'slowed-reverb', reverb:62};
+  assert.equal(parsePreset({...preset,bass:13}),null);
+  assert.equal(parsePreset({...preset,keepPitch:'false'}),null);
+  const style = {...preset, style:'slowed-reverb', reverb:62, bass:6, keepPitch:false};
   assert.equal(await savePreset(db,'owner',style),true);
   assert.deepEqual({...((await getRemixAccess(db,'owner')).presets.find(p=>p.name==='Gentle'))},style);
 

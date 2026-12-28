@@ -1,6 +1,7 @@
 'use client';
 import {FeaturedDirectories} from './FeaturedDirectories';
 import { usePathname } from 'next/navigation';
+import {GooglePrompt} from '@/components/GooglePrompt';
 import { AccountArea } from '@/components/AccountArea';
 import { Container } from '@/components/Layout';
 import type { SiteConfig } from '@/lib/site-config';
@@ -19,6 +20,7 @@ export function SiteHeader({config}: {config: SiteConfig}) {
       <details className="site-menu"><summary>{ui.menu}</summary><nav aria-label={ui.primary}>{links}</nav></details>
       <AccountArea className="site-login" />
     </Container></header>
+    {currentPath!=='/account' && <GooglePrompt/>}
   </>;
 }
 
@@ -38,6 +40,7 @@ export function SiteFooter({config}: {config: SiteConfig}) {
       </div>
       <div className="site-footer-bottom">
         {config.contactEmail && <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>}
+        <a href="https://www.aitoolzdir.com" target="_blank" rel="noopener noreferrer">AI Toolz Dir</a>
         <small>© {new Date().getUTCFullYear()} {config.brandName}. All rights reserved.</small>
         {config.footerNote && <small>{config.footerNote}</small>}
       </div>

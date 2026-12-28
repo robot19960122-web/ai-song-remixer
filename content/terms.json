@@ -8,7 +8,7 @@
     {
       "id": "terms",
       "title": "Using AI Song Remixer",
-      "body": "By using this site you agree to these terms. If you do not agree, stop using the site. The free tool exports MP3s without an account. The [pricing page](/pricing) lists current plan prices and allowances."
+      "body": "By using this site you agree to these terms. If you do not agree, stop using the site. The free tool exports classic MP3s without an account. The [pricing page](/pricing) lists current plan prices and allowances."
     },
     {
       "id": "subscriptions",
@@ -52,8 +52,8 @@
     },
     {
       "id": "single-export",
-      "title": "One-time WAV export",
-      "body": "A Single WAV export purchase adds one WAV export credit to your signed-in account. It does not create or renew a subscription. A confirmed WAV export uses one credit; failed preparation does not consume it. Unused one-time credits remain available until used, subject to refunds, chargebacks or account restrictions. Contact support@ai-song-remixer.com with a receipt reference for a refund request; requests are reviewed individually."
+      "title": "One-time export credits",
+      "body": "Single Song costs $4.99 for one export credit. Creator Pack costs $6.99 for three. Each credit covers one Nightcore or Slowed + Reverb MP3, or one WAV in any mode. Both are one-time purchases with no renewal. Credits are linked to your signed-in account. Each confirmed credit export uses one credit. Failed preparation does not consume a credit. Unused credits remain available until used, subject to refunds, disputes and account restrictions. Contact support@ai-song-remixer.com with your receipt reference for individual review of refund requests."
     }
   ],
   "schema": {
@@ -65,6 +65,6 @@
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"
     },
-    "dateModified": "2026-12-18"
+    "dateModified": "2026-12-28"
   }
 }

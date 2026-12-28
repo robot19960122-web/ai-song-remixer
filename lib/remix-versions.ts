@@ -1,3 +1,4 @@
+import {outputName} from './creator-workflow';
 import type {RemixSettings} from './remix-effects';
 
 export const versionSlots = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const;
@@ -11,5 +12,6 @@ export function versionLabel(slot: Variant, draft?: RemixDraft) {
 
 export function exportVersionName(filename: string, slot: Variant, draft?: RemixDraft) {
   const safeName = draft?.name?.replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, '-').replace(/^[.\s]+|[.\s]+$/g, '');
-  return `${filename}-remix-${slot}${safeName ? `-${safeName}` : ''}`;
+  const base = draft ? outputName(filename, draft.settings.tempo, draft.settings) : filename;
+  return `${base}-remix-${slot}${safeName ? `-${safeName}` : ''}`;
 }

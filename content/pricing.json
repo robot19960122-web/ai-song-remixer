@@ -1,8 +1,8 @@
 {
-  "title": "AI Song Remixer Pricing | Plus & Studio",
-  "description": "Compare free MP3 editing with Plus and Studio subscriptions. Plus starts at $5 for the first month, then $9.99/month, with more versions and saved presets.",
-  "h1": "AI Song Remixer Pricing",
-  "heroText": "Start free, or choose our recommended Plus subscription: $5 for the first month for first-time subscribers, then $9.99/month.",
+  "title": "AI Song Remixer Pricing | MP3 & WAV Export Options",
+  "description": "AI Song Remixer pricing for premium MP3 and WAV downloads. Compare Single Song ($4.99), Creator Pack ($6.99), Plus and Studio with free classic MP3s.",
+  "h1": "AI Song Remixer Pricing for MP3 & WAV",
+  "heroText": "Export classic MP3s free. Buy a credit for one project or choose Plus to save settings and make new versions every month.",
   "ctas": [
     {
       "label": "Start a free remix",
@@ -18,7 +18,7 @@
       "items": [
         {
           "title": "Free",
-          "body": "$0. Adjust and preview all five modes locally, compare A/B, and play or loop a clip. Punch, Warm and Clear MP3 exports are free without an account. Nightcore and Slowed + Reverb MP3 exports require Plus or Studio."
+          "body": "$0. Adjust and preview all five modes locally, compare A/B, and play or loop a clip. Punch, Warm and Clear MP3 exports are free without an account. Nightcore and Slowed + Reverb MP3 exports use a credit or a Plus or Studio subscription."
         },
         {
           "title": "Plus",
@@ -41,7 +41,7 @@
     {
       "id": "comparison",
       "title": "Compare versions, exports and saved presets",
-      "body": "WAV export allowances reset monthly on both monthly and yearly subscriptions.",
+      "body": "WAV allowances reset monthly on monthly and annual subscriptions. Single Song costs $4.99 for one export credit. Creator Pack costs $6.99 for three. Each credit covers one Nightcore or Slowed + Reverb MP3, or one WAV in any mode. Both are one-time purchases with no renewal.",
       "table": {
         "caption": "Allowances by plan",
         "columns": [
@@ -102,15 +102,39 @@
             ],
             "recordKey": "saved-presets",
             "observedAt": "2026-12-18"
+          },
+          {
+            "cells": [
+              "Premium MP3 exports",
+              "One trial clip up to 20 seconds",
+              "Included",
+              "Included"
+            ]
+          },
+          {
+            "cells": [
+              "Local templates / recent edits",
+              "—",
+              "10 / 5",
+              "10 / 5"
+            ]
+          },
+          {
+            "cells": [
+              "Multi-song MP3 ZIP",
+              "—",
+              "—",
+              "2–8 files"
+            ]
           }
         ],
-        "lastCheckedAt": "2026-12-18"
+        "lastCheckedAt": "2026-12-28"
       }
     },
     {
       "id": "choose-your-plan",
       "title": "Which remix plan fits your workflow?",
-      "body": "Choose Free for listening, practicing and exporting Punch, Warm or Clear MP3s without signing in. All five modes can be previewed for free; Nightcore and Slowed + Reverb MP3 export requires Plus or Studio. Live effects, A/B comparison, clip playback, looping and fades are included.\n\nChoose Plus when you want six independently configured versions of a song, reusable account-saved presets, and WAV exports. Choose Studio when you need eight versions or want to export several versions together as a ZIP. Paid plans include the free editing features. Version settings belong to the current editing session; saved presets keep effect settings in your account for reuse on another song.\n\nWAV is an uncompressed export format. It does not restore quality already lost in a source MP3. One confirmed WAV export uses one available export; MP3 downloads and previews do not use that allowance. [Read how the remixer works](/about) or [try the free editor](/#song-remix)."
+      "body": "Use the free editor to compare takes, test a loop and download classic MP3s. Try one premium MP3 clip of up to 20 seconds free in this browser when local storage is available.\n\nChoose Single Song for one finished file, or Creator Pack to take three different edits into your video timeline. A new export of the same edit uses another credit. A credit does not unlock subscription features.\n\nPlus and Studio let you keep ten templates and revisit five recent edits in this browser. Templates include version settings and clip boundaries. Open another recording to reuse the setup. Audio stays on your device. Studio can also apply the current sound to 2–8 full songs and download a ZIP of separate MP3s. Use mono or stereo MP3 or WAV files up to 50 MiB and six minutes each. Multi-song processing ignores the current clip range.\n\nWAV avoids another lossy encoding step. It cannot restore detail missing from the source. [Open the editor](/#song-remix)."
     },
     {
       "id": "faq",
@@ -121,7 +145,7 @@
   "faq": [
     {
       "question": "Do I need a paid plan to download an MP3?",
-      "answer": "No account is needed to adjust and preview any mode or export Punch, Warm and Clear as MP3. Nightcore and Slowed + Reverb MP3 exports require an active Plus or Studio subscription. WAV downloads require an account and an available WAV allowance."
+      "answer": "Punch, Warm and Clear MP3s are free. Try one premium MP3 clip of up to 20 seconds free in this browser when local storage is available. Further Nightcore and Slowed + Reverb MP3s use one credit each or are included with Plus and Studio."
     },
     {
       "question": "Can I buy Plus or Studio now?",
@@ -129,7 +153,7 @@
     },
     {
       "question": "Can I download a WAV on the free plan?",
-      "answer": "Plus is the recommended subscription for monthly WAV exports, independent named versions and reusable saved presets. Existing one-time WAV credits remain available until used."
+      "answer": "Yes, with a credit. Single Song costs $4.99 for one export credit. Creator Pack costs $6.99 for three. Each credit covers one Nightcore or Slowed + Reverb MP3, or one WAV in any mode. Both are one-time purchases with no renewal."
     },
     {
       "question": "Where can I ask about pricing or billing?",
@@ -137,7 +161,7 @@
     },
     {
       "question": "How many WAV exports and saved presets are included?",
-      "answer": "Plus includes 50 WAV exports each month and 20 saved presets; Studio includes 150 monthly WAV exports and 50 presets. Punch, Warm and Clear MP3 downloads are free. Nightcore and Slowed + Reverb MP3 exports require Plus or Studio."
+      "answer": "Plus includes 50 WAV exports each month and 20 saved presets; Studio includes 150 monthly WAV exports and 50 presets. Punch, Warm and Clear MP3 downloads are free. Nightcore and Slowed + Reverb MP3 exports use a credit or a Plus or Studio subscription."
     },
     {
       "question": "What counts toward my WAV allowance?",
@@ -149,7 +173,7 @@
     },
     {
       "question": "When does my WAV allowance reset?",
-      "answer": "Subscription WAV allowances reset each month on your subscription anniversary, including yearly plans. If the date does not exist in a shorter month, the reset uses that month’s last day. Unused subscription exports do not roll over. One-time WAV credits do not reset or expire while unused; refunds, disputes or account restrictions can affect access."
+      "answer": "Subscription WAV allowances reset each month on your subscription anniversary, including yearly plans. If the date does not exist in a shorter month, the reset uses that month’s last day. Unused subscription exports do not roll over. One-time credits do not reset or expire while unused; refunds, disputes or account restrictions can affect access."
     },
     {
       "question": "Can I cancel, and when does access end?",
@@ -161,15 +185,15 @@
     },
     {
       "question": "Why does my account still say Free after paying?",
-      "answer": "A single WAV purchase keeps your plan as Free and adds one WAV credit after payment confirmation. Subscription purchases update the plan after Stripe confirms payment. Refresh your account and check available WAV exports; contact support with your receipt reference if an expected credit or subscription is missing."
+      "answer": "One-time purchases add credits after confirmation. They do not change your plan. If an expected subscription or credit is missing, refresh your account and contact support with your receipt reference."
     },
     {
       "question": "Can I buy separate credits or add more exports?",
-      "answer": "Plus is the recommended subscription for monthly WAV exports, independent named versions and reusable saved presets. Existing one-time WAV credits remain available until used."
+      "answer": "Yes. Single Song costs $4.99 for one export credit. Creator Pack costs $6.99 for three. Each credit covers one Nightcore or Slowed + Reverb MP3, or one WAV in any mode. Both are one-time purchases with no renewal. Credits may be used across different songs."
     },
     {
       "question": "Can I pick a different plan after leaving Checkout?",
-      "answer": "Yes. Return to pricing to resume the same offer or select another plan or billing interval. If payment already completed, check your account first. A single-export purchase adds one WAV credit; it does not change your subscription plan."
+      "answer": "Yes. Return to pricing and select another offer. Check your account before repeating a completed purchase."
     },
     {
       "question": "What is the difference between a version and a saved preset?",
@@ -177,7 +201,7 @@
     },
     {
       "question": "How does Studio batch export work?",
-      "answer": "Select at least two versions and download them in one MP3 or WAV ZIP. Every version uses the selected export range. Each WAV file in the ZIP uses one monthly WAV export. MP3 batches do not use the WAV allowance."
+      "answer": "Select at least two versions and download them in one MP3 or WAV ZIP. Every version uses the selected export range. Each WAV file in the ZIP uses one monthly WAV export. MP3 batches do not use the WAV allowance. Studio can also apply the current sound to 2–8 full songs and download a ZIP of separate MP3s. Use mono or stereo MP3 or WAV files up to 50 MiB and six minutes each. Multi-song processing ignores the current clip range."
     },
     {
       "question": "What is the Plus introductory price?",
@@ -189,18 +213,22 @@
     },
     {
       "question": "Why does an MP3 export ask me to upgrade?",
-      "answer": "Your selected version uses Nightcore or Slowed + Reverb. Adjusting and previewing them is free, but exporting them as MP3 requires an active Plus or Studio subscription. Switch the version to Punch, Warm or Clear to export MP3 for free. WAV downloads require an available WAV allowance; previously purchased WAV credits remain usable."
+      "answer": "Nightcore and Slowed + Reverb are premium export modes. Try one premium MP3 clip of up to 20 seconds free in this browser when local storage is available. Use a credit or subscription for full downloads, or switch to Punch, Warm or Clear to export MP3 for free."
+    },
+    {
+      "question": "Where do my templates and earlier settings live?",
+      "answer": "Plus and Studio let you keep ten templates and revisit five recent edits in this browser. Templates include version settings and clip boundaries. Open another recording to reuse the setup. Audio stays on your device. Removing site data removes these local settings. Account presets are saved separately."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "AI Song Remixer Pricing | Plus & Studio",
-    "description": "Compare free MP3 editing with Plus and Studio subscriptions. Plus starts at $5 for the first month, then $9.99/month, with more versions and saved presets.",
+    "name": "AI Song Remixer Pricing | MP3 & WAV Export Options",
+    "description": "AI Song Remixer pricing for premium MP3 and WAV downloads. Compare Single Song ($4.99), Creator Pack ($6.99), Plus and Studio with free classic MP3s.",
     "url": "https://ai-song-remixer.com/pricing",
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"
     },
-    "dateModified": "2026-12-18"
+    "dateModified": "2026-12-28"
   }
 }

@@ -1,15 +1,15 @@
-import {fulfillSingle} from './single-export.mjs';
+import {fulfillSingle,reserveSingle,settleSingle,revokeCredits} from './single-export.mjs';
 import Stripe from 'stripe';
 import {readGoogleSession} from './google-auth.mjs';
 import {getRemixAccess, parsePreset, reserveWav, savePreset, settleWav, settleWavBatch} from './remix-entitlements.mjs';
-import {checkoutChoices as choices, paidPlans, freeVersions, checkoutSummary} from '../lib/remix-plans.mjs';
+import {checkoutChoices as choices, paidPlans, freeVersions, checkoutSummary, oneTimeChoices} from '../lib/remix-plans.mjs';
 import {checkoutMetricPlan, recordCheckoutEvent, siteRequestIsProbe, validCheckoutAttempt,writeSiteEvent} from './site-events.mjs';
 
 const paidEvents = new Set(['invoice.paid','checkout.session.completed','checkout.session.async_payment_succeeded']);
 const lifecycleEvents = new Set(['customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.payment_failed']);
 const riskEvents = new Set(['charge.refunded','charge.dispute.created','radar.early_fraud_warning.created']);
 const paths = new Set(['/api/pay/config','/api/pay/plan','/api/pay/return','/api/pay/checkout','/api/pay/portal','/api/pay/webhook',
-  '/api/pay/access','/api/pay/wav/reserve','/api/pay/wav/commit','/api/pay/wav/release','/api/pay/preset','/api/pay/preset/delete',
+  '/api/pay/access','/api/pay/credit/reserve','/api/pay/credit/commit','/api/pay/credit/release','/api/pay/wav/reserve','/api/pay/wav/commit','/api/pay/wav/release','/api/pay/preset','/api/pay/preset/delete',
   '/api/pay/wav/batch/reserve','/api/pay/wav/batch/commit','/api/pay/wav/batch/release']);
 const reply = (data,status=200) => Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
 const fail = (status,error) => reply({error},status);
@@ -24,8 +24,8 @@ function settings(env) {
   const live = env.SHIPSITE_ENVIRONMENT === 'production';
   const prefix = live ? /^(sk|rk)_live_/ : /^(sk|rk)_test_/;
   if (config.livemode !== live || !prefix.test(env.STRIPE_SECRET_KEY) || !/^acct_\w+$/.test(config.account)
-      || Object.keys(choices).some(choice => !/^price_\w+$/.test(config.prices?.[choice] ?? ''))) return null;
-  config.singlePrice=config.prices.single;
+      || Object.keys(choices).some(choice => !oneTimeChoices.includes(choice) && !/^price_\w+$/.test(config.prices?.[choice] ?? ''))) return null;
+  config.singlePrice=config.prices?.single;
   return config;
 }
 
@@ -86,7 +86,8 @@ async function checkout(db,stripe,config,user,choice,origin,journey) {
   if (!priceSpec) return fail(400,'unknown_plan');
   const billing=await stripeCustomer(db,stripe,user);
   if (!billing || billing.risk_hold) return fail(409,'billing_review');
-  if (choice!=='single' && billing.subscription_id) {
+  const oneTime=oneTimeChoices.includes(choice);
+  if (!oneTime && billing.subscription_id) {
     const current=await stripe.subscriptions.retrieve(billing.subscription_id);
     if (!['canceled','incomplete_expired'].includes(current.status)) return fail(409,'manage_existing_subscription');
   }
@@ -144,18 +145,28 @@ async function checkout(db,stripe,config,user,choice,origin,journey) {
     slot=await getSlot();
   }
   if (!slot || slot.choice !== choice || slot.created_at + 3600 < nowSeconds()) return fail(409,'checkout_in_progress');
-  const price=await stripe.prices.retrieve(config.prices[choice]);
-  if (!price.active || price.livemode!==config.livemode || price.unit_amount!==priceSpec.amount || price.currency!=='usd'
-      || (choice==='single' ? !!price.recurring : price.recurring?.interval!==priceSpec.interval || price.recurring?.interval_count!==1)) return fail(503,'price_unavailable');
+  let line;
+  if (oneTime) {
+    // Dynamic price and display name come entirely from the server catalog.
+    line={price_data:{currency:'usd',unit_amount:priceSpec.amount,
+      product_data:{name:priceSpec.name,description:`${priceSpec.exports} ${priceSpec.exports===1?'credit':'credits'} for premium MP3 or WAV exports`}},quantity:1};
+  } else {
+    const price=await stripe.prices.retrieve(config.prices[choice]);
+    if (!price.active || price.id!==config.prices[choice] || price.livemode!==config.livemode
+        || price.unit_amount!==priceSpec.amount || price.currency!=='usd'
+        || price.recurring?.interval!==priceSpec.interval || price.recurring?.interval_count!==1) return fail(503,'price_unavailable');
+    line={price:price.id,quantity:1};
+  }
   const discount=choice==='plus_month' && !billing.ever_paid ? config.intro : undefined;
   if (choice==='plus_month' && !billing.ever_paid && !discount) return fail(503,'price_unavailable');
   const session=await stripe.checkout.sessions.create({
-    mode:choice==='single'?'payment':'subscription',
+    mode:oneTime?'payment':'subscription',
+    ...(oneTime?{client_reference_id:slot.attempt,metadata:{catalog:'remix_exports_v1',remix_offer:choice}}:{}),
     adaptive_pricing:{enabled:false},
     integration_identifier:'ai-song-remixer-lwdrkzsx',
     custom_text:{submit:{message:checkoutSummary(choice,Boolean(discount))}},
     customer:billing.customer_id,
-    line_items:[{price:price.id,quantity:1}],
+    line_items:[line],
     ...(discount?{discounts:[{coupon:discount}]}:{}),
     ...(config.automaticTax?{automatic_tax:{enabled:true}}:{}),
     success_url:origin+'/api/pay/return?session_id={CHECKOUT_SESSION_ID}',
@@ -207,7 +218,7 @@ async function observeInitialInvoice(db,stripe,config,object,subscription) {
     const invoice=verified?.invoice;
     if (!invoice || invoice.id!==object.id || invoice.livemode!==config.livemode
         || invoice.billing_reason!=='subscription_create' || invoice.paid_out_of_band===true) return;
-    const plans=new Set(verified.lines.filter(paidLine).map(line=>choiceForPrice(config,linePrice(line))).filter(key=>Object.hasOwn(choices,key) && key!=='single'));
+    const plans=new Set(verified.lines.filter(paidLine).map(line=>choiceForPrice(config,linePrice(line))).filter(key=>Object.hasOwn(choices,key) && !oneTimeChoices.includes(key)));
     if (plans.size!==1) return;
     [choice]=plans;
     // A paid invoice alone can also be the result of a manual/out-of-band mark.
@@ -253,7 +264,7 @@ async function syncSubscription(db,stripe,config,subscriptionId,invoiceId) {
       && (billing.subscription_created>subscription.created || (billing.eligible && billing.paid_until>nowSeconds()))) return;
   const item=subscription.items?.data?.length===1 ? subscription.items.data[0] : null;
   const choice=Object.keys(choices).find(key=>config.prices[key]===item?.price?.id) ?? config.legacyPrices?.[item?.price?.id];
-  if (!choice) throw new Error('Subscription price mismatch');
+  if (!choice || !choices[choice]?.interval) throw new Error('Subscription price mismatch');
   const active=subscription.status==='active' || subscription.status==='past_due';
   const paid=active ? await paidPeriod(stripe,invoiceId ?? id(subscription.latest_invoice),subscriptionId,customer,item.price.id) : 0;
   const previous=billing.subscription_id===subscriptionId ? billing.paid_until : 0;
@@ -278,7 +289,7 @@ async function webhook(request,env,stripe,config) {
   if (riskEvents.has(type)) {
     const charge=object.object==='charge' ? object : object.charge ? await stripe.charges.retrieve(id(object.charge)) : null;
     const customer=id(charge?.customer);
-    if(charge?.payment_intent)await db.prepare('UPDATE remix_export_credits SET revoked=1 WHERE payment_intent=?').bind(id(charge.payment_intent)).run();
+    if (id(charge?.payment_intent)) await revokeCredits(db,id(charge.payment_intent));
     if (customer) await db.prepare('UPDATE remix_billing_accounts SET risk_hold=1, revision=revision+1 WHERE customer_id=?').bind(customer).run();
   } else if (type==='checkout.session.expired' || type==='checkout.session.async_payment_failed') {
     await db.prepare('DELETE FROM remix_checkout WHERE stripe_id=?').bind(object.id).run();
@@ -292,7 +303,7 @@ async function webhook(request,env,stripe,config) {
       const order=await fulfillSingle(db,stripe,config,object.id);
       if (!order) throw Error('Unverified single payment');
       await billingEvidence(db,config,'payment_success','intent:'+order.payment_intent,async()=>({
-        plan:'single', checkout_ref:await evidenceRef('checkout:'+order.session_id),
+        plan:checkoutMetricPlan(order.choice), checkout_ref:await evidenceRef('checkout:'+order.session_id),
         entitlement_ref:await evidenceRef('single:'+order.session_id),
       }));
       await db.prepare('DELETE FROM remix_checkout WHERE stripe_id=?').bind(object.id).run();
@@ -304,9 +315,9 @@ async function webhook(request,env,stripe,config) {
   return reply({received:true});
 }
 
-const tiers = Object.freeze({single:'single',plus:'plus_month',studio:'studio_month','plus-annual':'plus_year','studio-annual':'studio_year'});
+const tiers = Object.freeze({single:'single',creator:'creator',plus:'plus_month',studio:'studio_month','plus-annual':'plus_year','studio-annual':'studio_year'});
 const redirect = location => new Response(null,{status:303,headers:{Location:location,'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
-const page = (message,action='') => new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Billing | AI Song Remixer</title><main><h1>Subscription billing</h1><p>${message}</p>${action}<p><a href="/pricing">Back to pricing</a> · <a href="/account">Account</a></p></main></html>`,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','Strict-Transport-Security':'max-age=31536000','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com"}});
+const page = (message,action='') => new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Billing | AI Song Remixer</title><main><h1>Billing</h1><p>${message}</p>${action}<p><a href="/pricing">Back to pricing</a> · <a href="/account">Account</a></p></main></html>`,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','Strict-Transport-Security':'max-age=31536000','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com"}});
 const unavailable = () => page('Billing could not be opened. Return to pricing or check your account.');
 
 export async function handleBilling(request,env,url) {
@@ -426,6 +437,12 @@ export async function handleBilling(request,env,url) {
       return await savePreset(env.DB,user.google_sub,preset,use('presets')) ? reply({ok:true}) : fail(409,'preset_allowance_unavailable');
     }
     if (typeof body?.exportId!=='string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/.test(body.exportId)) return fail(400,'invalid_export');
+    if (path.startsWith('/api/pay/credit/')) {
+      const ok=path.endsWith('/reserve')
+        ? await reserveSingle(env.DB,user.google_sub,body.exportId,'mp3')
+        : await settleSingle(env.DB,user.google_sub,body.exportId,path.endsWith('/commit'),use('premium_mode'),'mp3');
+      return ok ? reply({ok:true}) : fail(409,'export_credit_unavailable');
+    }
     if (path.startsWith('/api/pay/wav/batch/')) {
       const action=path.slice(path.lastIndexOf('/')+1);
       return await settleWavBatch(env.DB,user.google_sub,body.exportId,body.count,action,use('batch'))

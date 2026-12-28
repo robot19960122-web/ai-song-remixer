@@ -2,7 +2,7 @@
   "title": "About AI Song Remixer | Features, Audio Processing & Limits",
   "description": "Learn how AI Song Remixer edits MP3 and WAV locally, how Nightcore differs from Slowed + Reverb, and what free and paid remixing include.",
   "h1": "About AI Song Remixer",
-  "heroText": "AI Song Remixer is a free online audio editor for making a different version of one song. Open a local MP3 or WAV, adjust tempo and effects, compare versions, and download a full-song or clip MP3 without creating an account.",
+  "heroText": "AI Song Remixer helps creators compare alternate cuts of a recording. Try fast and slow edits, trim a clip and export classic MP3s free.",
   "ctas": [
     {
       "label": "Remix a recording",
@@ -13,23 +13,23 @@
   "sections": [
     {
       "id": "method",
-      "title": "How audio processing works",
+      "title": "How AI Song Remixer processes audio",
       "body": "AI Song Remixer decodes, plays, changes and exports audio in your browser. Your recording and rendered audio are not uploaded to our servers. The website loads its processing code and example audio from the site. Browser memory, device speed and the source recording affect how long an export takes.\n\nPress Play to hear changes while adjusting tempo, dynamics, volume or reverb. Compare the original with independently configured versions at the same musical position. For a shorter edit, select a waveform range, play it once or loop it, then adjust the clip fades before exporting."
     },
     {
       "id": "modes",
-      "title": "Five starting points for a different version",
-      "body": "Nightcore starts at 127% speed and raises pitch, making a shorter, brighter edit. Slowed + Reverb starts at 82% speed with pitch preservation and adds reverberation for a slower, more spacious version. These are starting settings that you can adjust.\n\nPunch emphasizes low and high frequencies with stronger compression. Warm emphasizes lower frequencies and softens the high end. Clear reduces low-end weight and lifts high frequencies. These three presets shape the whole recording at your chosen tempo; they do not separate the singer from the instruments. [Compare the five modes](/#remix-modes) and [listen to the examples](/#listen-to-an-example)."
+      "title": "Five starting points in AI Song Remixer",
+      "body": "In AI Song Remixer, Nightcore starts at 127% speed and raises pitch, making a shorter, brighter edit. Slowed + Reverb starts at 82% speed with pitch preservation and adds reverberation for a slower, more spacious version. These are starting settings that you can adjust.\n\nPunch emphasizes low and high frequencies with stronger compression. Warm emphasizes lower frequencies and softens the high end. Clear reduces low-end weight and lifts high frequencies. These three presets shape the whole recording at your chosen tempo; they do not separate the singer from the instruments. [Compare the five modes](/#remix-modes) and [listen to the examples](/#listen-to-an-example)."
     },
     {
       "id": "scope",
       "title": "Song remixing, mashups and AI generation",
-      "body": "This tool edits one existing recording. A mashup combines material from multiple songs, while stem separation extracts parts such as vocals and drums. AI Song Remixer does neither: it does not generate a new song, clone a voice, isolate stems, or create a new performance from a prompt. The product name does not mean that your audio is sent to a generative AI model.\n\nA tempo or tone change can make a useful practice version or alternate edit. It cannot fix every problem in a recording or recover detail already removed by lossy compression. WAV export avoids an additional MP3 encoding step; converting an MP3 source to WAV does not restore lost detail."
+      "body": "AI Song Remixer edits one existing recording. A mashup combines material from multiple songs, while stem separation extracts parts such as vocals and drums. AI Song Remixer does neither: it does not generate a new song, clone a voice, isolate stems, or create a new performance from a prompt. The product name does not mean that your audio is sent to a generative AI model.\n\nA tempo or tone change can make a useful practice version or alternate edit. It cannot fix every problem in a recording or recover detail already removed by lossy compression. WAV export avoids an additional MP3 encoding step; converting an MP3 source to WAV does not restore lost detail."
     },
     {
       "id": "free-and-paid",
-      "title": "What is free and when an account helps",
-      "body": "Guest users can use all five modes, adjust effects live, compare two versions, select and loop clips, add fades, and export Punch, Warm or Clear as full-song or clip MP3s for free. Nightcore and Slowed + Reverb MP3 exports require Plus or Studio. There is no registration or login requirement for these free features.\n\nPlus adds six named versions per song, 50 WAV exports each month and 20 account-saved presets. Studio adds eight named versions, 150 monthly WAV exports, 50 saved presets, and batch MP3 or WAV ZIP export. Each WAV in a batch counts as one WAV export. [Compare current plans and billing details](/pricing).\n\nPlus is $5 for the first month for first-time subscribers, then $9.99/month, or $99.90/year upfront. Studio is $14.99/month or $149.90/year upfront."
+      "title": "What is free in AI Song Remixer?",
+      "body": "Guests using AI Song Remixer can use all five modes, adjust effects live, compare two versions, select and loop clips, add fades, and export Punch, Warm or Clear as full-song or clip MP3s for free. Try one premium MP3 clip of up to 20 seconds free in this browser when local storage is available.\n\nSingle Song costs $4.99 for one export credit. Creator Pack costs $6.99 for three. Each credit covers one Nightcore or Slowed + Reverb MP3, or one WAV in any mode. Both are one-time purchases with no renewal.\n\nAI Song Remixer Plus adds six named versions per song, 50 WAV exports each month and 20 account-saved presets. AI Song Remixer Studio adds eight named versions, 150 monthly WAV exports, 50 saved presets, and batch MP3 or WAV ZIP export. Each WAV in a batch counts as one WAV export. [Compare current plans and billing details](/pricing).\n\nPlus is $5 for the first month for first-time subscribers, then $9.99/month, or $99.90/year upfront. Studio is $14.99/month or $149.90/year upfront.\n\nPlus and Studio let you keep ten templates and revisit five recent edits in this browser. Templates include version settings and clip boundaries. Open another recording to reuse the setup. Audio stays on your device. Studio can also apply the current sound to 2–8 full songs and download a ZIP of separate MP3s. Use mono or stereo MP3 or WAV files up to 50 MiB and six minutes each. Multi-song processing ignores the current clip range."
     },
     {
       "id": "operator",
@@ -46,6 +46,6 @@
     "isPartOf": {
       "@id": "https://ai-song-remixer.com/#website"
     },
-    "dateModified": "2026-12-18"
+    "dateModified": "2026-12-28"
   }
 }

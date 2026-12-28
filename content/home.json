@@ -1,8 +1,8 @@
 {
-  "title": "AI Song Remixer | Free Preview, Nightcore & Reverb",
-  "description": "Preview every remix mode free. Export Punch, Warm and Clear MP3s without signup; unlock Nightcore, Slowed + Reverb and WAV exports with Plus or Studio.",
+  "title": "AI Song Remixer | Compare Fast, Slow & Original Edits",
+  "description": "Use AI Song Remixer to compare your original with fast and slow edits, cut clips and export classic MP3s free. Work locally, with credits or plans for premium exports.",
   "h1": "AI Song Remixer",
-  "heroText": "AI Song Remixer is a browser-based audio editor. Open an MP3 or WAV, change tempo and effects, compare edits, and export Punch, Warm or Clear as MP3 without signing in. Try Nightcore or Slowed + Reverb.",
+  "heroText": "One song, multiple edits. Compare the original, a faster cut and a slow mix. Trim a clip or export a full track, right in your browser.",
   "ctas": [
     {
       "label": "Remix my song",
@@ -23,13 +23,13 @@
     },
     {
       "id": "remix-modes",
-      "title": "Compare the five remix modes",
+      "title": "Compare the five AI Song Remixer modes",
       "body": "Nightcore changes both speed and pitch. Slowed + Reverb changes speed and adds space while keeping pitch. Punch, Warm and Clear shape tone and dynamics at your current tempo. Switch A/B in AI Song Remixer to hear how each mode changes the same passage.",
       "items": [
         {
           "id": "mode-nightcore",
           "title": "Nightcore",
-          "body": "In AI Song Remixer, Nightcore plays the recording at 127% of its original speed by default. It raises the pitch rather than preserving it, so notes sound higher and beats land closer together; at this default speed, the theoretical full-song duration is approximately the original duration ÷ 1.27. **Try it with Late Train:** [Open the browser editor](#song-remix) and choose **Try a sample** to load the original Late Train - 122 BPM.wav. If another track is open, use [the listening section](#listen-to-an-example) and choose **Load Late Train in the editor** to replace it. Select **Nightcore** and leave the preset unchanged: Tempo 127%, Dynamics 48%, Volume 100%, Reverb 0%. Don’t select a clip. Choose **Download MP3**, then open the downloaded full track to check its length and compare the pitch of the first synth pluck with the original."
+          "body": "In AI Song Remixer, Nightcore plays the recording at 127% of its original speed by default. It raises the pitch rather than preserving it, so notes sound higher and beats land closer together; at this default speed, the theoretical full-song duration is approximately the original duration ÷ 1.27. **Try it with Late Train:** [Open the browser editor](#song-remix) and choose **Try a sample** to load the original Late Train - 122 BPM.wav. If another track is open, use [the listening section](#listen-to-an-example) and choose **Load Late Train in the editor** to replace it. Select **Nightcore** and leave the preset unchanged: Tempo 127%, Dynamics 48%, Volume 100%, Reverb 0%. Don’t select a clip. Compare the first synth pluck against Original. Choose **Download MP3** for the free trial clip if available. A full premium export uses a credit or subscription."
         },
         {
           "id": "mode-slowed-reverb",
@@ -55,7 +55,7 @@
     },
     {
       "id": "remix-definition",
-      "title": "What does a song remixer change?",
+      "title": "What does AI Song Remixer change?",
       "body": "AI Song Remixer makes an alternate edit of one recording by changing its playback speed, tonal balance, dynamics, volume and reverb. Use it to make a faster Nightcore version, a spacious Slowed + Reverb edit, or a focused practice clip. You choose the settings and hear the changes as you listen.\n\nA mashup combines material from two or more songs. AI Song Remixer works on one source file and does not extract vocals, mix separate songs, generate music from a prompt or clone voices. Your audio stays in your browser for processing. [Learn how browser remixing works](/about) or [compare free and paid features](/pricing).  Changing a recording does not give you permission to publish it; use material you own or have permission to edit."
     },
     {
@@ -92,7 +92,7 @@
         },
         {
           "title": "Save the song or a clip",
-          "body": "Drag over the waveform, play the selection once to check the cut, or loop it while adjusting the fades. Export Punch, Warm or Clear clips or full songs as MP3 for free; premium-mode exports require Plus or Studio."
+          "body": "Drag over the waveform, play the selection once to check the cut, or loop it while adjusting the fades. Export Punch, Warm or Clear clips or full songs as MP3 for free; premium-mode exports use a credit or a Plus or Studio subscription."
         }
       ]
     },
@@ -140,8 +140,8 @@
     },
     {
       "id": "formats-and-limits",
-      "title": "Which files can I open and export?",
-      "body": "Open: MP3 or WAV\n\nExport: MP3 — full track or clip\n\nUse this AI audio remixer for free in your browser. Open one MP3 or WAV, adjust the speed and effects of the original recording, then export Punch, Warm or Clear as a full-track or clip MP3 at no cost. Nightcore and Slowed + Reverb remain free to preview; their MP3 exports require Plus or Studio. WAV export is a paid option.\n\nVery large files may take longer or exceed your browser’s memory. A low-quality source keeps its limitations even when the result sounds better balanced."
+      "title": "Which files can AI Song Remixer open and export?",
+      "body": "Open an MP3 or WAV on your device. AI Song Remixer reads the recording locally and exports either format. For long recordings, try a clip first. Decoding a large, compressed file can use much more memory than its file size suggests."
     },
     {
       "id": "remix-now",
@@ -151,46 +151,46 @@
     {
       "id": "free-remixing",
       "title": "What’s free in AI Song Remixer",
-      "body": "You can open a track, use five sound presets, adjust tempo, dynamics, volume and reverb, compare A and B, play or loop a selected clip, and export Punch, Warm or Clear as a full-song or clip MP3 for free. Nightcore and Slowed + Reverb MP3 exports require Plus or Studio. AI Song Remixer gives guests the same live controls without a registration step. Classic-mode MP3 downloads do not require an account or consume WAV allowances. Premium-mode MP3 exports require an active Plus or Studio subscription. You can try a second setting and re-export without using up paid credits.\n\nThe free workflow works well for quick decisions. For example, make two MP3 versions at slightly different tempos and listen to them while you cut a video. For rehearsal, keep a slower copy as a practice reference. Downloading a full MP3 from AI Song Remixer saves the edit as a file that you can open in another player.\n\nSign in when you want an account to show your recent export activity or you are choosing a paid plan. For Punch, Warm and Clear MP3 exports, you can stay signed out. Choose Plus or Studio for monthly WAV exports and saved presets. See the [AI Song Remixer pricing page](/pricing) for current limits."
+      "body": "AI Song Remixer lets you open a local MP3 or WAV, compare edits, adjust bass and tempo, and loop a short passage. Save a full track or a clip in Punch, Warm or Clear as an MP3 without signing in. You can revise the settings and export those classic versions again for free.\n\nTry one premium MP3 clip of up to 20 seconds free in this browser when local storage is available. Select the part you want to hear, choose Selected clip and request an MP3. AI Song Remixer takes the first part of that range at the chosen speed. A full Nightcore or Slowed + Reverb export takes a credit or subscription. WAV downloads use a monthly allowance or a purchased credit.\n\nSingle Song costs $4.99 for one export credit. Creator Pack costs $6.99 for three. Each credit covers one Nightcore or Slowed + Reverb MP3, or one WAV in any mode. Both are one-time purchases with no renewal. See [AI Song Remixer pricing](/pricing) for billing details."
     },
     {
       "id": "tempo-guide",
-      "title": "Use tempo to change the movement of a track",
+      "title": "How tempo changes a cut in AI Song Remixer",
       "body": "Tempo controls how quickly the source plays. Start at 100% to hear the original timing. Try around 90% for a practice track or around 110% to see whether a chorus feels more energetic. AI Song Remixer changes tempo separately from the tone controls. This makes it easier to tell whether your first adjustment improved the feel or simply made the track sound brighter.\n\nThe tempo slider can help with timing even when the source BPM is unknown. If a loop lasts ten seconds at 100%, it takes a little longer at 90% and a little less time at 110%. For example, a 122 BPM track at 110% plays at about 134 BPM. AI Song Remixer displays the estimated track duration as you move the slider, which is useful when fitting an edit into a short slot.\n\nLeave the song playing while you test a small change, then switch to Original at a recognizable kick or vocal phrase. Listen for the space between the beats and whether the rhythm still feels natural. Larger adjustments are useful for experiments, but can bring out artifacts in busy drums or sustained notes. In that case, bring AI Song Remixer closer to 100% and compare the same passage again."
     },
     {
       "id": "sound-guide",
-      "title": "Choose a preset, then adjust dynamics and volume",
+      "title": "Adjust tone and dynamics in AI Song Remixer",
       "body": "Punch gives more weight to the beat and changes how strongly the loud parts are controlled. In AI Song Remixer, it is a good first comparison if the kick disappears behind a crowded melody. Test it on a chorus and check that the bass does not cover important notes.\n\nWarm shifts the balance toward the low end and softens the highs. This can make bright cymbals or a sharp recording easier to listen to. Clear does the opposite in key frequency ranges, cutting some low-end weight so brighter details stand out. Try the same section of Late Train in AI Song Remixer to hear the hats and synth move forward or back.\n\nDynamics controls how strongly the chosen preset shapes tone and compression. If a track sounds overworked, bring the slider down. Volume controls the overall remix level separately. Start at 100%, lower it for a loud source, or raise it a little if the result is too quiet. Use AI Song Remixer to listen at a similar perceived loudness when you compare versions. The louder version may grab your attention even if its timing and balance are less useful.\n\nBefore you export, check a quiet section and the loudest part of the track. A change that makes a sparse verse sound better may make the chorus too dense. This is where instant playback is especially useful. Keep AI Song Remixer playing while you move a single control, then adjust the next one only once you hear what the first did."
     },
     {
       "id": "compare-guide",
-      "title": "Compare your mix before downloading",
+      "title": "Compare your AI Song Remixer versions before downloading",
       "body": "Pick one passage you know well, such as the first two bars of a chorus. Press Play in AI Song Remixer and switch between Original, Version A and Version B at the same spot. Use Play clip once to hear how the cut starts and ends. Use Loop clip when you want to compare small changes over several passes. The playhead stays on the same part of the recording. Notice the timing first, then listen for the balance between bass, melody, and brighter sounds. Match the overall volume before deciding which version you prefer.\n\nUse headphones to catch small changes, then check the same export on the device where you plan to use it. A phone speaker may make bass changes less obvious, while a pair of headphones can reveal changes in the stereo melody. If the remix sounds good only on one device, adjust the amount of the preset in AI Song Remixer and make a new free MP3.\n\nListen to the local file after downloading. Check that the start and end are where you expect, especially after a large tempo change. You can keep your source and your AI Song Remixer exports side by side with names that include the setting you used. For example, name one version “Warm 90” if you made it with the Warm preset at 90% tempo."
     },
     {
       "id": "export-guide",
-      "title": "Choose MP3 or WAV for what you’re doing next",
-      "body": "Choose MP3 when you need a smaller file for listening, hanging onto a reference, or moving the rough edit between devices. AI Song Remixer exports Punch, Warm or Clear as full-track or selected-clip MP3 without an account. Nightcore and Slowed + Reverb can be adjusted and previewed free; exporting them as MP3 requires Plus or Studio. Importing a WAV file also works with this free MP3 option, so a WAV source does not require a subscription.\n\nChoose WAV if the file is meant to go through more editing or encoding and you want a lossless export of the processed audio. Saving a WAV from an MP3 source does not restore detail lost in the original MP3. Both versions contain the edits you applied in AI Song Remixer. Think about the next step in your project before choosing a format.\n\nThe remixer runs in your browser, so your source recording does not need to be uploaded. A longer file can take extra time to encode once you download it. Leave the tab open until the download starts. Keep the original in case you want to try a different edit in AI Song Remixer later."
+      "title": "Choosing MP3 or WAV in AI Song Remixer",
+      "body": "Choose MP3 when you need a smaller file for listening, hanging onto a reference, or moving the rough edit between devices. AI Song Remixer exports Punch, Warm or Clear as full-track or selected-clip MP3 without an account. Nightcore and Slowed + Reverb can be adjusted and previewed free; exporting them as MP3 uses a credit or a Plus or Studio subscription. Importing a WAV file also works with this free MP3 option, so a WAV source does not require a subscription.\n\nChoose WAV if the file is meant to go through more editing or encoding and you want a lossless export of the processed audio. Saving a WAV from an MP3 source does not restore detail lost in the original MP3. Both versions contain the edits you applied in AI Song Remixer. Think about the next step in your project before choosing a format.\n\nThe remixer runs in your browser, so your source recording does not need to be uploaded. A longer file can take extra time to encode once you download it. Leave the tab open until the download starts. Keep the original in case you want to try a different edit in AI Song Remixer later."
     },
     {
       "id": "plan-options",
       "title": "AI Song Remixer plans for one export or ongoing work",
-      "body": "AI Song Remixer provides free editing and previews of every mode, plus Punch, Warm and Clear MP3 downloads without signing in. Nightcore and Slowed + Reverb MP3 exports require Plus or Studio. Plus is $5 for the first month for first-time subscribers, then $9.99/month; it includes six named versions, 50 WAV exports per month and 20 saved presets. Studio is $14.99/month with eight named versions, 150 monthly WAV exports, 50 saved presets and batch ZIP export. Plus yearly is $99.90 and Studio yearly is $149.90, charged upfront; subscription WAV allowances reset monthly. [Compare plans](/pricing). WAV export does not restore detail lost from an MP3 source."
+      "body": "AI Song Remixer offers credits for occasional exports and subscriptions for regular work. Plus includes premium MP3s, monthly WAV exports and presets. Studio adds batch ZIP downloads. [Compare plans](/pricing)."
     },
     {
       "id": "remix-workflow-guide",
       "title": "Choose an AI Song Remixer workflow",
-      "body": "Start a fast, higher-pitched AI Song Remixer edit with Nightcore. For a slower version with space around the sound, choose Slowed + Reverb. For a short video or rehearsal passage, select a clip, play it once or loop it, then export the clip as MP3 for free in Punch, Warm or Clear. Premium-mode MP3 export requires Plus or Studio. Press Play after importing to hear your settings live.\n\nFor repeated creative work in AI Song Remixer, compare independent versions and save reusable settings with Plus. Studio adds batch ZIP export when you want several versions together. [Compare current prices and limits](/pricing)."
+      "body": "Start with the part of your recording that has to land on a specific frame. In AI Song Remixer, compare the original with a fast version and a slower version. Listen at the same point in the phrase. If a syllable lands too early, ease the tempo back before cutting the beginning.\n\nFor a short video, mark the first beat and aim for a 15, 30 or 60 second result. AI Song Remixer calculates how much source audio that takes at the current speed. Recheck the end after changing tempo. When the track ends early, pick an earlier start. A brief fade can keep the cut from clicking.\n\nFor a series of clips, save the setup in AI Song Remixer. Plus and Studio let you keep ten templates and revisit five recent edits in this browser. Templates include version settings and clip boundaries. Open another recording to reuse the setup. Audio stays on your device.\n\nStudio can also apply the current sound to 2–8 full songs and download a ZIP of separate MP3s. Use mono or stereo MP3 or WAV files up to 50 MiB and six minutes each. Multi-song processing ignores the current clip range. For multiple takes of just one track, Studio can package selected versions from AI Song Remixer as MP3 or WAV. Each WAV uses one monthly export in a batch. [Compare current prices and limits](/pricing)."
     }
   ],
   "faq": [
     {
       "question": "Is AI Song Remixer free to use?",
-      "answer": "Yes. AI Song Remixer lets you adjust and preview all five modes for free. Punch, Warm and Clear MP3 exports are free without signing in. Nightcore and Slowed + Reverb MP3 exports, and WAV downloads, require paid export access. Plus and Studio include premium-mode MP3 exports and monthly WAV allowances."
+      "answer": "Yes. AI Song Remixer previews all five modes free. Punch, Warm and Clear MP3 downloads need no account. Try one premium MP3 clip of up to 20 seconds free in this browser when local storage is available. For other premium exports choose a credit or subscription."
     },
     {
-      "question": "Can I play just one part of a song before exporting?",
+      "question": "How do I loop one passage in AI Song Remixer?",
       "answer": "Yes. In AI Song Remixer, open Select a clip and mark the start and end on the waveform or with the time sliders. Play clip once starts at the selection and stops at its end. Loop clip repeats the same passage. Both let you hear the fades before you export."
     },
     {
@@ -202,19 +202,23 @@
       "answer": "No. Audio processing happens in your browser. If you sign in, your account can show the status of recent MP3 and WAV exports."
     },
     {
-      "question": "Can AI Song Remixer separate vocals or combine two songs?",
-      "answer": "It edits one recording at a time. It does not separate stems, mix multiple tracks, or generate new music from a prompt."
+      "question": "Can I use the same edits on my next song?",
+      "answer": "Yes. Plus and Studio let you keep ten templates and revisit five recent edits in this browser. Templates include version settings and clip boundaries. Open another recording to reuse the setup. Audio stays on your device. Studio can also apply the current sound to 2–8 full songs and download a ZIP of separate MP3s. Use mono or stereo MP3 or WAV files up to 50 MiB and six minutes each. Multi-song processing ignores the current clip range."
     },
     {
-      "question": "Can I use my remix in a video or share it?",
+      "question": "Can I share my AI Song Remixer edit?",
       "answer": "You can share or use the exported audio if you have the rights needed to edit and use the recording."
     },
     {
-      "question": "What comes with a paid plan?",
-      "answer": "Editing and previews are free without an account. Punch, Warm and Clear MP3 exports are free; Nightcore and Slowed + Reverb MP3 exports require Plus or Studio. Plus includes six named versions, 50 WAV exports per month and 20 saved presets; Studio adds eight versions, 150 monthly WAV exports, 50 saved presets and batch ZIP export. See [pricing](/pricing) for monthly, yearly and introductory prices."
+      "question": "Can I pay for just one AI Song Remixer project?",
+      "answer": "Single Song costs $4.99 for one export credit. Creator Pack costs $6.99 for three. Each credit covers one Nightcore or Slowed + Reverb MP3, or one WAV in any mode. Both are one-time purchases with no renewal."
     },
     {
-      "question": "Do I need to click Prepare remix before listening?",
+      "question": "How soon can I listen in AI Song Remixer?",
+      "answer": "Press Play as soon as the waveform appears. Move a slider or pick a preset while you listen. AI Song Remixer encodes your MP3 only when you download it."
+    },
+    {
+      "question": "How does AI Song Remixer handle dynamics and volume?",
       "answer": "No. Play the track and adjust a preset or slider. AI Song Remixer updates the preview while the audio is playing. The MP3 is encoded when you choose Download MP3."
     },
     {
@@ -227,7 +231,7 @@
     },
     {
       "question": "Can I make Nightcore and Slowed + Reverb for free?",
-      "answer": "Adjusting and listening to both modes is free, without signing in. Nightcore changes speed and pitch; Slowed + Reverb slows the track and adds space. Exporting either mode as MP3 requires Plus or Studio. A prompt explains the active mode and recommended plan before checkout; switching back to Punch, Warm or Clear restores free MP3 export."
+      "answer": "Yes, both effects are free to edit and preview in AI Song Remixer. Try one premium MP3 clip of up to 20 seconds free in this browser when local storage is available. For a full premium MP3 use an export credit or subscription. Choose Punch, Warm or Clear for free full-length MP3s."
     },
     {
       "question": "Why is Plus recommended?",
@@ -242,7 +246,7 @@
         "@id": "https://ai-song-remixer.com/#remixer",
         "name": "AI Song Remixer",
         "url": "https://ai-song-remixer.com/",
-        "description": "Remix MP3 or WAV online for free. Make Nightcore or Slowed + Reverb edits, compare versions live, and download a full song or clip. No signup.",
+        "description": "Use AI Song Remixer to compare your original with fast and slow edits, cut clips and export classic MP3s free. Work locally, with credits or plans for premium exports.",
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "Web browser",
         "publisher": {
@@ -252,21 +256,24 @@
           "@type": "Offer",
           "price": "0",
           "priceCurrency": "USD",
-          "url": "https://ai-song-remixer.com/"
+          "url": "https://ai-song-remixer.com/",
+          "name": "Free editing, previews and classic MP3 exports"
         },
         "featureList": [
           "Browser-local MP3 and WAV editing",
           "Live Slowed + Reverb and Nightcore presets",
           "Independent A/B remix settings with a shared source playhead",
           "Waveform clip selection with single playback, looping and fades",
-          "Free full-song and clip MP3 downloads without an account",
-          "Studio batch export for selected versions as an MP3 or WAV ZIP"
+          "Free full-song and clip MP3 exports in Punch, Warm and Clear",
+          "Studio batch export for selected versions as an MP3 or WAV ZIP",
+          "Reusable local templates and recent settings for subscribers",
+          "Studio multi-song MP3 processing"
         ],
-        "dateModified": "2026-12-18",
+        "dateModified": "2026-12-28",
         "image": "https://ai-song-remixer.com/brand/share-card.png",
         "isAccessibleForFree": true
       }
     ],
-    "title": "AI Song Remixer | Free Preview, Nightcore & Reverb"
+    "title": "AI Song Remixer | Compare Fast, Slow & Original Edits"
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 
 export type AccountUser = { email: string; name: string | null; picture: string | null };
 export type Account =
@@ -56,6 +56,10 @@ export function refreshAccount(): Promise<void> {
 export async function signOut(): Promise<void> {
   const response = await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
   if (!response.ok) throw new Error("Sign-out could not finish");
+  try {
+    sessionStorage.setItem('remix:google-prompt-until',String(Date.now()+86400000));
+    (window as Window & {google?:{accounts?:{id?:{disableAutoSelect():void}}}}).google?.accounts?.id?.disableAutoSelect();
+  } catch { /* Logout on the server has already succeeded. */ }
   await refreshAccount();
 }
 
@@ -106,14 +110,14 @@ export type AccountAreaProps = {
 const look: Record<string, CSSProperties> = {
   area: { position: "relative", display: "inline-flex", alignItems: "center", marginInlineStart: "auto" },
   list: { display: "grid", gap: "8px", width: "100%" },
-  signIn: { display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "8px 16px", border: "1px solid var(--accent, currentColor)", borderRadius: "var(--radius-control, 10px)", background: "var(--accent, transparent)", color: "var(--on-accent, inherit)", font: "inherit", fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer" },
+  signIn: { display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "8px 16px", border: "1px solid var(--accent, currentColor)", borderRadius: "var(--radius-control, 10px)", background: "var(--accent, transparent)", color: "var(--on-accent, inherit)", fontFamily: "inherit", fontSize: "inherit", lineHeight: "inherit", fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer" },
   disabled: { opacity: 0.6, cursor: "not-allowed" },
-  trigger: { display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "44px", padding: "4px 10px 4px 4px", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "999px", background: "transparent", color: "var(--text, inherit)", font: "inherit", cursor: "pointer", maxWidth: "220px" },
+  trigger: { display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "44px", padding: "4px 10px 4px 4px", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "999px", background: "transparent", color: "var(--text, inherit)", fontFamily: "inherit", fontSize: "inherit", lineHeight: "inherit", cursor: "pointer", maxWidth: "220px" },
   avatar: { flex: "0 0 auto", display: "inline-grid", placeItems: "center", width: "32px", height: "32px", borderRadius: "999px", overflow: "hidden", background: "var(--accent, CanvasText)", color: "var(--on-accent, Canvas)", fontWeight: 700, fontSize: "0.875rem" },
   name: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   menu: { position: "absolute", insetInlineEnd: 0, top: "calc(100% + 8px)", zIndex: 50, display: "grid", gap: "2px", minWidth: "220px", padding: "8px", background: "var(--surface, Canvas)", color: "var(--text, CanvasText)", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "var(--radius, 12px)", boxShadow: "0 12px 32px rgba(0, 0, 0, 0.16)" },
   meta: { margin: 0, padding: "6px 10px", fontSize: "0.875rem", color: "var(--text-muted, inherit)", overflowWrap: "anywhere" },
-  item: { display: "block", width: "100%", padding: "10px", border: "none", borderRadius: "var(--radius-control, 8px)", background: "transparent", color: "var(--text, inherit)", font: "inherit", textAlign: "start", textDecoration: "none", cursor: "pointer" },
+  item: { display: "block", width: "100%", padding: "10px", border: "none", borderRadius: "var(--radius-control, 8px)", background: "transparent", color: "var(--text, inherit)", fontFamily: "inherit", fontSize: "inherit", lineHeight: "inherit", textAlign: "start", textDecoration: "none", cursor: "pointer" },
 };
 
 /** The name a signed-in visitor is shown by: their name, else their email before the @. */
@@ -132,7 +136,7 @@ function Avatar({ user }: { user: AccountUser }) {
   );
 }
 
-/** The header's account area: Sign in, then the avatar and the account menu, from the visitor's account. */
+/** The header's account area: Sign in, then a direct link to the account, from the visitor's account. */
 export function AccountArea(props: AccountAreaProps) {
   return <AccountAreaView {...props} account={useAccount()} />;
 }
@@ -140,21 +144,11 @@ export function AccountArea(props: AccountAreaProps) {
 /** The account area for a given account (what AccountArea renders; a page that already holds the account may use it). */
 export function AccountAreaView({ account, layout = "menu", labels, planName, pricingHref = "/pricing", portalHref = "/api/pay/portal", className }: AccountAreaProps & { account: Account }) {
   const words = { ...ENGLISH, ...labels };
-  const [open, setOpen] = useState(false);
   const [exitError, setExitError] = useState(false);
-  const menuId = useId();
   const root = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (event: MouseEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
-    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
-    document.addEventListener("mousedown", away);
-    document.addEventListener("keydown", escape);
-    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", escape); };
-  }, [open]);
   const leave = useCallback(() => {
     setExitError(false);
-    void signOut().then(() => setOpen(false)).catch(() => setExitError(true));
+    void signOut().catch(() => setExitError(true));
   }, []);
 
   if (account.status !== "signed-in") {
@@ -191,11 +185,9 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   }
   return (
     <div ref={root} className={className} data-shipsite-account="signed-in" style={look.area}>
-      <button type="button" aria-expanded={open} aria-controls={menuId} aria-label={`${words.account}: ${displayName(user)}`} onClick={() => setOpen((was) => !was)} style={look.trigger}>
-        <Avatar user={user} />
-        <span data-clarity-mask="true" style={look.name}>{displayName(user)}</span>
-      </button>
-      {open ? <div id={menuId} style={look.menu}>{items}</div> : null}
+      <a href="/account" aria-label={words.account} style={{...look.trigger,textDecoration:'none',padding:4}}>
+        <span aria-hidden="true" data-clarity-mask="true" style={look.avatar}>{displayName(user).charAt(0).toUpperCase()}</span>
+      </a>
     </div>
   );
 }

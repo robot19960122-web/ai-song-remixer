@@ -13,6 +13,7 @@ type Parameters = {
   remix_variant?: Variant;
   remix_preset?: string;
   export_format?: 'mp3' | 'wav';
+  trial_clip?: 'yes';
   export_scope?: 'full' | 'clip';
   value?: number;
   export_attempt?: string;
@@ -21,9 +22,10 @@ type Parameters = {
 };
 
 let taskAttempt='';
+export const currentTask=()=>taskAttempt;
 export function beginRemixAttempt(){return taskAttempt=crypto.randomUUID();}
 
-type ExposurePlan = 'free' | 'single' | 'plus_monthly' | 'plus_yearly' | 'studio_monthly' | 'studio_yearly';
+type ExposurePlan = 'free' | 'single' | 'creator' | 'plus_monthly' | 'plus_yearly' | 'studio_monthly' | 'studio_yearly';
 type ExposurePlace = 'pricing' | 'tool' | 'download';
 const exposureState = 'shipsiteRemixPlanViews';
 const exposureFallback = new Set<string>();
@@ -77,7 +79,7 @@ export function observePlanViews(cards: ReadonlyMap<Element, ExposurePlan>, wher
 
 export function checkoutExposurePlan(tier: string): ExposurePlan | undefined {
   switch (tier) {
-    case 'free': case 'single': return tier;
+    case 'free': case 'single': case 'creator': return tier;
     case 'plus': return 'plus_monthly';
     case 'studio': return 'studio_monthly';
     case 'plus-annual': return 'plus_yearly';

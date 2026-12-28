@@ -49,8 +49,10 @@ def main():
     def check(condition,message):
         if not condition:errors.append(message)
     rows=[];titles=[];descriptions=[]
+    guides={item['slug']:item for item in json.loads(subprocess.check_output(['node','--experimental-strip-types','--input-type=module','-e',
+      "import {guides} from './lib/creator-guides.ts';console.log(JSON.stringify(guides))"]))}
     for route in config['routes']:
-        path=route['path'];content=json.loads(Path('content',route['contentKey']+'.json').read_text());status,raw=fetch(path);html=raw.decode();p=Page(html)
+        path=route['path'];content=guides.get(route['contentKey']) or json.loads(Path('content',route['contentKey']+'.json').read_text());status,raw=fetch(path);html=raw.decode();p=Page(html)
         title=''.join(p.title);desc=p.values('meta','name','description','content');robots=p.values('meta','name','robots','content');canonical=p.values('link','rel','canonical','href');image=p.values('meta','property','og:image','content')
         check(status==200,f'{path}: HTTP {status}');check(len([1 for t,d in p.tags if t=='h1'])==1,f'{path}: H1 count');check(len(desc)==1 and len(desc[0])>50,f'{path}: description');check(len(title)>10,f'{path}: title');check(canonical==[origin+path],f'{path}: canonical {canonical}')
         check(len(robots)==1 and (('noindex' not in robots[0])==bool(route['index'])),f'{path}: robots {robots}')
@@ -73,8 +75,17 @@ def main():
                 elif not u.path.startswith('/api/'):refs.add(u.path)
         for u in refs:check(fetch(u)[0]==200,f'{path}: broken internal resource {u}')
         for url in image:check(url.startswith(origin+'/') and fetch(url)[0]==200,f'{path}: OG resource {url}')
-        words=re.findall(r"\b[\w’'-]+\b",' '.join(p.main));phrase=len(re.findall(r'\bAI Song Remixer\b',' '.join(p.main),re.I))
-        rows.append(dict(path=path,status=status,index=route['index'],title=title,description=desc,h1=''.join(p.h1),canonical=canonical,robots=robots,og=image,schemaTypes=[n.get('@type') for n in nodes],mainWords=len(words),primaryPhraseOccurrences=phrase));titles.append(title);descriptions+=desc
+        words=re.findall(r"\b[\w’'-]+\b",' '.join(p.main));keyword=route.get('primaryKeyword','AI Song Remixer')
+        phrase=len(re.findall(r'\b'+re.escape(keyword)+r'\b',normalized(' '.join(p.main)),re.I))
+        tool=route['contentKey'] in guides
+        if tool or path=='/':
+            check(keyword.lower() in title.lower() and keyword.lower() in desc[0].lower() and keyword.lower() in ' '.join(p.h1).lower(),path+': primary keyword missing')
+            check(len(words)>=1500 and phrase*100>=1.5*len(words),path+': insufficient words or density')
+            check({'WebApplication','WebPage','FAQPage'} <= {n.get('@type') for n in nodes},path+': required schema')
+        if tool:
+            check({'studio','examples','benefits','audience','how-it-works','plans','faq','related-tools','create'}<=p.ids,path+': missing guide section')
+            check(len(content['faq'])>=6 and len(content['sections'][0]['items'])>=3,path+': incomplete guide')
+        rows.append(dict(path=path,status=status,index=route['index'],title=title,description=desc,h1=''.join(p.h1),canonical=canonical,robots=robots,og=image,schemaTypes=[n.get('@type') for n in nodes],primaryKeyword=keyword,mainWords=len(words),primaryPhraseOccurrences=phrase,density=phrase*100/max(len(words),1)));titles.append(title);descriptions+=desc
     check(len(titles)==len(set(titles)),'Duplicate titles');check(len(descriptions)==len(set(descriptions)),'Duplicate descriptions')
     _,sitemap=fetch('/sitemap.xml');urls=re.findall(r'<loc>(.*?)</loc>',sitemap.decode());expected=[origin+r['path'] for r in config['routes'] if r['index']];check(set(urls)==set(expected),'Sitemap route mismatch')
     _,robots=fetch('/robots.txt');check((origin+'/sitemap.xml') in robots.decode(),'Robots sitemap missing')

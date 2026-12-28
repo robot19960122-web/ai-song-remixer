@@ -1,0 +1,53 @@
+.offers {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 1px solid #39475a;
+  margin-top: 8px;
+  text-align: left;
+}
+.offers p {margin: 0; font-size: .95rem;}
+.offers small {color: #b7c2d3; line-height: 1.5;}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr));
+  gap: 16px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #455872;
+  border-radius: 14px;
+  background: #161e2a;
+  padding: 16px;
+  min-width: 0;
+  color: #eef3ff;
+}
+.line {display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px;}
+.line strong {font-size: 1.1rem;}
+.line span {font-size: .95rem; color: #c5d8ff;}
+.card ul {font-size: .9rem; padding-left: 18px; margin: 8px 0 14px; line-height: 1.55; list-style: disc outside;}
+.card ul > li {display: list-item;}
+.card :is(button, a) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: auto;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #7184a0;
+  border-radius: 9px;
+  background: #212f45;
+  padding: 9px 12px;
+  color: #eff5ff;
+  font-weight: 600;
+  font-size: .94rem;
+  white-space: normal;
+  text-align: center;
+}
+.card :is(button,a):focus-visible {outline: 3px solid #c5d8ff; outline-offset: 3px;}
+.card :is(button,a):hover {border-color: #c5d8ff;}
+.card :is(button:disabled,a[aria-disabled=true]) {opacity: .65;}
+
+.offers summary {cursor:pointer; color:#c5d8ff; font-weight:600; min-height:44px; padding-block:10px;}

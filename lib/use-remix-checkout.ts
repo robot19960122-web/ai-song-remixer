@@ -15,7 +15,7 @@ export function useRemixCheckout(home=false){
   const account=useAccount();
   if(typeof window!=='undefined')(window as Window & {__shipsiteMeasurementAllowed?:()=>boolean}).__shipsiteMeasurementAllowed=mayReport;
   const [availability, setAvailability] = useState<'loading' | 'ready' | 'unavailable'>('loading');
-  const [pending, setPending] = useState<keyof typeof paidPlans | 'single' | null>(null);
+  const [pending, setPending] = useState<keyof typeof paidPlans | 'single' | 'creator' | null>(null);
   const [message, setMessage] = useState('');
   const checkoutRequest = useRef<AbortController | null>(null);
   useEffect(() => {
@@ -25,7 +25,7 @@ export function useRemixCheckout(home=false){
       .then(data => setAvailability(data?.enabled === true ? 'ready' : 'unavailable'))
       .catch(() => { if (!controller.signal.aborted) setAvailability('unavailable'); });
     if (!home && new URLSearchParams(window.location.search).get('checkout') === 'returned') {
-      setMessage('If you completed payment, your plan will update after Stripe confirms it.');
+      setMessage('If you completed payment, your plan or credits will update after Stripe confirms it.');
     }
     if (!home && new URLSearchParams(window.location.search).get('checkout') === 'cancelled') {
       setMessage('Checkout closed. You can choose a plan and try again.');
@@ -46,13 +46,13 @@ export function useRemixCheckout(home=false){
     };
   }, [home]);
 
-  async function subscribe(plan: keyof typeof paidPlans | 'single', selectedAnnual=false, resume?: {attempt:string|null}) {
+  async function subscribe(plan: keyof typeof paidPlans | 'single' | 'creator', selectedAnnual=false, resume?: {attempt:string|null}) {
     if (checkoutRequest.current) return;
     const controller = new AbortController();
     checkoutRequest.current = controller;
     setPending(plan);
-    const tier = plan==='single'?'single':selectedAnnual ? `${plan}-annual` : plan;
-    const metricPlan = plan==='single'?'single':`${plan}_${selectedAnnual ? 'yearly' : 'monthly'}`;
+    const tier = (plan==='single'||plan==='creator')?plan:selectedAnnual ? `${plan}-annual` : plan;
+    const metricPlan = (plan==='single'||plan==='creator')?plan:`${plan}_${selectedAnnual ? 'yearly' : 'monthly'}`;
     const measurement = (window as Window & {__shipsiteCheckout?: CheckoutMeasurement}).__shipsiteCheckout;
     const probe = measurement?.probe === true || navigator.webdriver === true;
     // A deliberate press counts even if draft saving fails. A continuation is
@@ -78,11 +78,26 @@ export function useRemixCheckout(home=false){
     }
     setMessage('');
     try {
+      if (resume && (plan==='single' || plan==='creator')) {
+        // The visitor may have selected a pack while signed out and learned
+        // only after OAuth that the current account already has access.
+        const check=await fetch('/api/pay/access',{cache:'no-store',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});
+        if (check.status===401) { requireLogin(); return; }
+        if (!check.ok) throw new Error('Check your existing credits in your account before buying more.');
+        const access=await check.json();
+        if ((access.singleCredits>0 || access.plan==='plus' || access.plan==='studio') &&
+            !window.confirm(`You already have ${access.singleCredits} one-time credits and ${access.subscriptionWavRemaining} monthly WAV exports remaining.${access.plan!=='free'?' Your subscription includes premium MP3 exports.':''} Continue buying additional credits?`)) {
+          checkoutRequest.current=null;
+          setPending(null);
+          setMessage('Checkout cancelled. Use your existing allowance in the editor.');
+          return;
+        }
+      }
       const response = await fetch('/api/pay/checkout', {
         method: 'POST',
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
         headers: {'Content-Type': 'application/json', ...(probe ? {'x-shipsite-qa-visit':'browser'} : {})},
-        body: JSON.stringify({choice: plan==='single'?'single':`${plan}_${selectedAnnual ? 'year' : 'month'}`, checkout_attempt:attempt}),
+        body: JSON.stringify({choice: (plan==='single'||plan==='creator')?plan:`${plan}_${selectedAnnual ? 'year' : 'month'}`, checkout_attempt:attempt}),
       });
       if (controller.signal.aborted) return;
       if (response.status === 401) {

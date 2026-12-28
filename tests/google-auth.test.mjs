@@ -95,5 +95,15 @@ test('Google sign-in verifies FedCM and OAuth, checks PKCE, and restores checkou
   assert.equal(recoveredCallback.status,303);
   assert.equal(recoveredCallback.headers.get('Location'),'/pricing?auth=recovered');
   assert.equal((await (await send('/api/auth/me',{cookie:oauthSession})).json()).signedIn,true);
+  for (const tier of ['single','creator','plus-annual','studio','studio-annual']) {
+    const attempt=crypto.randomUUID();
+    const next=await send('/api/auth/google/start?billing='+tier+'&checkout_attempt='+attempt);
+    const query=new URL(next.headers.get('Location')).searchParams;
+    const cookie=next.headers.getSetCookie()[0].split(';')[0];
+    exchange=async()=>Response.json({id_token:await issue(query.get('nonce'),env.GOOGLE_CLIENT_ID,'true')});
+    const restored=await send('/api/auth/google/callback?code=test&state='+query.get('state'),{cookie});
+    assert.equal(restored.status,303);
+    assert.equal(restored.headers.get('Location'),'/pricing?resume_checkout='+tier+'&checkout_attempt='+attempt);
+  }
   db.close();
 });

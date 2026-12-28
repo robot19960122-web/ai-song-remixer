@@ -1,12 +1,13 @@
 'use client';
 
 import {useEffect, useState} from 'react';
-import {AccountArea, useAccount} from '@/components/AccountArea';
+import {GooglePrompt} from '@/components/GooglePrompt';
+import {AccountArea, useAccount, signOut} from '@/components/AccountArea';
 import {Container} from '@/components/Layout';
 import {paidPlans} from '@/lib/remix-plans.mjs';
 import {RemixIcon} from './RemixIcon';
 
-type Activity = {id: string; kind: 'remix' | 'wav'; state: keyof typeof activityLabels; at: number};
+type Activity = {id: string; kind: 'remix' | 'wav' | 'mp3'; state: keyof typeof activityLabels; at: number};
 type Access = {singleCredits:number; subscriptionWavRemaining:number; wavRemaining: number; presets: unknown[]; resetAt: number | null};
 const activityLabels = {
   prepared: 'Succeeded', failed: 'Failed', exported: 'Exported',
@@ -22,6 +23,7 @@ async function read<T>(path: string, signal: AbortSignal): Promise<T> {
 
 export default function AccountPage() {
   const account = useAccount();
+  const [logoutError,setLogoutError]=useState(false);
   const email = account.status === 'signed-in' ? account.user.email : '';
   const [activity, setActivity] = useState<{owner: string; entries: Activity[] | null}>();
   const [access, setAccess] = useState<{owner: string; value: Access | null}>();
@@ -54,6 +56,7 @@ export default function AccountPage() {
         : account.status !== 'signed-in' ? <section className="account-panel">
           <h2>Sign in to your account</h2>
           <p>Use Google to view your plan and remix history.</p>
+          <GooglePrompt/>
           <AccountArea layout="list" />
         </section>
         : <>
@@ -61,6 +64,8 @@ export default function AccountPage() {
             <section className="account-panel" aria-labelledby="account-profile">
               <h2 id="account-profile">Profile</h2>
               <dl data-clarity-mask="true"><div><dt>Name</dt><dd>{account.user.name || '—'}</dd></div><div><dt>Email</dt><dd>{email}</dd></div></dl>
+              <button type="button" className="remix-quiet" data-shipsite-sign-out="true" onClick={()=>{setLogoutError(false);void signOut().catch(()=>setLogoutError(true));}}>Sign out</button>
+              {logoutError && <p role="alert">Could not sign out. Try again.</p>}
             </section>
             <section className="account-panel" aria-labelledby="account-plan">
               <h2 id="account-plan">{paid ? paid.name : 'Free'} plan</h2>
@@ -71,8 +76,8 @@ export default function AccountPage() {
                   {usage?.resetAt && <div><dt>Allowance resets</dt><dd>{dateTime.format(usage.resetAt * 1000)} UTC</dd></div>}
                 </dl>
                 {usage === null && <p role="status">Usage could not load.</p>}
-              </> : <p>Remix MP3 or WAV files, compare versions and download full MP3s for free.</p>}
-              <p>Available WAV exports{usage ? `: ${usage.wavRemaining}` : ' loading…'}. One-time credits{usage ? `: ${usage.singleCredits}` : ''} remain available until used.</p>
+              </> : <p>Remix MP3 or WAV files, compare versions and download classic MP3s for free.</p>}
+              <p>Available WAV exports{usage ? `: ${usage.wavRemaining}` : ' loading…'}. One-time credits{usage ? `: ${usage.singleCredits}` : ''} can be used for premium MP3 or WAV exports and remain available until used.</p>
               <div className="account-actions">
                 <a className="site-button" href="/pricing">{paid ? 'Compare plans' : 'View paid plans'}</a>
                 {account.subscription && <form action="/api/pay/portal" method="post"><button type="submit">Manage subscription</button></form>}

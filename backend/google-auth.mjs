@@ -1,4 +1,4 @@
-const billingTier = tier => ['single','portal','plus','studio','plus-annual','studio-annual'].includes(tier) ? tier : 'home';
+const billingTier = tier => ['single','creator','portal','plus','studio','plus-annual','studio-annual'].includes(tier) ? tier : 'home';
 import { getRemixAccess } from './remix-entitlements.mjs';
 import { siteRequestIsProbe, validCheckoutAttempt, writeSiteEvent } from './site-events.mjs';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
@@ -176,6 +176,7 @@ export async function handleGoogleAuth(request, env, url) {
     try {
       await createSession(env, identity, headers, nonce);
     } catch { return fail(409, 'google_session_unavailable'); }
+    await measure('login_success');
     headers.append('Set-Cookie', cookie(fedcmCookie, '', 0));
     return reply({ signedIn: true });
   }
@@ -207,7 +208,7 @@ export async function handleGoogleAuth(request, env, url) {
   }
 
   const transaction = request.headers.get('Cookie')?.split(/;\s*/).find((part) => part.startsWith(`${transactionCookie}=`))?.slice(transactionCookie.length + 1);
-  const match = transaction?.match(/^([\w-]{43})\.([\w-]{43})\.([\w-]{43})(?:\.(home|portal|single|plus|studio|plus-annual|studio-annual)(?:\.([-a-f0-9]{1,36})\.([01]))?)?$/);
+  const match = transaction?.match(/^([\w-]{43})\.([\w-]{43})\.([\w-]{43})(?:\.(home|portal|single|creator|plus|studio|plus-annual|studio-annual)(?:\.([-a-f0-9]{1,36})\.([01]))?)?$/);
   if (!match || url.searchParams.getAll('state').length !== 1 || url.searchParams.get('state') !== match[1]) {
     await measure('login_error','invalid_oauth_state');
     if (await readGoogleSession(request,env)) {
