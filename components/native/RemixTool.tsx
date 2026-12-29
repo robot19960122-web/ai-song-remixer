@@ -2,7 +2,7 @@
 
 import {loadRemixSession, saveRemixFile, saveRemixSession, clearRemixSession, registerRemixFlush} from '@/lib/remix-session';
 import { track } from '@/lib/shipsite-events';
-import {useEffect, useEffectEvent, useRef, useState} from 'react';
+import {useEffect, useEffectEvent, useId, useRef, useState} from 'react';
 import {trialAvailable, claimTrial, trialClip, spendCredit} from '@/lib/export-access';
 import {createRemixSample, loadRemixSampleEvent, remixPlaybackEvent, remixSample} from '@/lib/remix-sample';
 import {decodeSong, encodeSongMp3, renderSong, type RemixSettings} from '@/lib/remix-engine';
@@ -29,6 +29,7 @@ import {CreatorLibrary} from './CreatorLibrary';
 import {CreatorBatch} from './CreatorBatch';
 import {TargetLength} from './TargetLength';
 import css from './CreatorControls.module.css';
+import stageCss from './StudioStage.module.css';
 
 type ImportMetrics = {
   source: 'file' | 'sample'; start: number; preview?: number; chosen?: boolean; previewExported?: boolean;
@@ -70,6 +71,13 @@ export function RemixTool({strings: t, toolSlug}: {strings: UiStrings; toolSlug?
   const versionLimit = plan?.versions ?? freeVersions;
   const showUpgrade = !plan;
   const picker = useRef<HTMLInputElement>(null);
+  const pickerId = useId();
+  const pickerHintId = `${pickerId}-hint`;
+  const reading = useRef(false);
+  const [fileStatus, setFileStatus] = useState<
+    {kind: 'reading'; name: string} | {kind: 'failed'; name: string; message: string}
+  >();
+  const [pickerCancelled, setPickerCancelled] = useState(false);
   const tool = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const busy = useRef(false);
@@ -129,7 +137,9 @@ export function RemixTool({strings: t, toolSlug}: {strings: UiStrings; toolSlug?
       setRecording({file:saved.file,buffer,track:makeTrack(saved.file,buffer,urls.current)});
       setDraftNotice('Your previous edit was restored on this device.');
       track('draft_restored',{tool:'remix'});
-    }).catch(()=>setDraftNotice('Local draft storage is unavailable. Keep this page open to preserve your edit.'))
+    }).catch(()=>{
+      if (!cancelled && operation.current === revision) setDraftNotice('Local draft storage is unavailable. Keep this page open to preserve your edit.');
+    })
       .finally(()=>{if(!cancelled)setDraftReady(true);});
     return ()=>{cancelled=true;};
   },[]);
@@ -169,6 +179,16 @@ export function RemixTool({strings: t, toolSlug}: {strings: UiStrings; toolSlug?
     };
   }, []);
   useEffect(() => { if (recording) heading.current?.focus({preventScroll: true}); }, [recording]);
+  useEffect(() => {
+    const input = picker.current;
+    function cancel() {
+      setPickerCancelled(true);
+      setFileStatus(current => current?.kind === 'failed' ? undefined : current);
+    }
+    // Listen on the input itself for the browser's native file-picker cancellation.
+    input?.addEventListener('cancel', cancel);
+    return () => input?.removeEventListener('cancel', cancel);
+  }, []);
 
   function trySample() {
     if (busy.current) return;
@@ -191,19 +211,32 @@ export function RemixTool({strings: t, toolSlug}: {strings: UiStrings; toolSlug?
     urls.current.delete(track.url);
   }
   async function choose(file?: File, source: ImportMetrics['source'] = 'file') {
-    if (!file || busy.current) return;
-    if (!/\.(mp3|wav)$/i.test(file.name)) { setError(t.unsupportedSong); return; }
-    busy.current = true;
+    if (!file || (busy.current && !reading.current)) return;
+    // File selection can supersede a read, but must not interrupt an export.
     const id = ++operation.current;
+    setPickerCancelled(false);
+    setError('');
+    if (!/\.(mp3|wav)$/i.test(file.name) && !/^audio\/(mpeg|mp3|wav|wave|x-wav|vnd\.wave)$/i.test(file.type)) {
+      reading.current = false;
+      busy.current = false;
+      setStage(undefined);
+      setFileStatus({kind: 'failed', name: file.name, message: t.unsupportedSong});
+      return;
+    }
+    reading.current = true;
+    busy.current = true;
+    setFileStatus({kind: 'reading', name: file.name});
+    setStage({label: t.readingSong, percent: 4});
     const task = {id: beginRemixAttempt(), complete: false};
     const start = performance.now();
     track('task_start', {tool: 'remix', source, task_attempt: task.id});
-    setError('');
-    setStage({label: t.readingSong, percent: 4});
     try {
-      const buffer = await decodeSong(await file.arrayBuffer());
+      const bytes = await file.arrayBuffer();
+      if (id !== operation.current) return;
+      const buffer = await decodeSong(bytes);
       if (id !== operation.current) return;
       if (!buffer.length) throw new Error('Empty audio');
+      const sourceTrack = makeTrack(file, buffer, urls.current);
       renderCache.current = null;
       setExported(false);
       setVersion('a');
@@ -222,17 +255,18 @@ export function RemixTool({strings: t, toolSlug}: {strings: UiStrings; toolSlug?
       savingFile.current=savingFile.current.catch(()=>{}).then(()=>saveRemixFile(file));
       savingFile.current.catch(()=>setDraftNotice('This edit could not be stored locally. Keep this page open to preserve it.'));
       setRestoredPosition(0);
-      setRecording({file, buffer, track: makeTrack(file, buffer, urls.current)});
+      setRecording({file, buffer, track: sourceTrack});
+      setFileStatus(undefined);
       metrics.current = {source, start, task};
       trackRemix('remix_import', {remix_source: source});
       trackRemix('remix_decode_complete',{remix_source:source,value:elapsedMs(start)});
     } catch {
       if (id === operation.current) {
-        setError(t.unreadableSong);
+        setFileStatus({kind: 'failed', name: file.name, message: t.unreadableSong});
         track('task_error', {tool: 'remix', stage: 'decode', task_attempt: task.id});
       }
     } finally {
-      if (id === operation.current) { busy.current = false; setStage(undefined); }
+      if (id === operation.current) { reading.current = false; busy.current = false; setStage(undefined); }
     }
   }
   function applySetup(next: Setup) {
@@ -476,19 +510,27 @@ export function RemixTool({strings: t, toolSlug}: {strings: UiStrings; toolSlug?
   }
 
   return <section ref={tool} className={`remix-tool${drag ? ' is-dragging' : ''}`} id={remixSample.toolAnchor} data-tool="song-remix" data-tool-id="song-remix" data-capability="song-remix" data-operation="song-remix"
-    onDragOver={event => { event.preventDefault(); if (!busy.current) setDrag(true); }}
+    onDragOver={event => { event.preventDefault(); if (!busy.current || reading.current) setDrag(true); }}
     onDragLeave={event => { if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDrag(false); }}
     onDrop={event => { event.preventDefault(); setDrag(false); void choose(event.dataTransfer.files[0]); }}>
-    <input ref={picker} hidden type="file" name="source" data-tool-input="source" aria-label={t.chooseFile} accept=".mp3,.wav,audio/mpeg,audio/wav" disabled={!!stage || wavBusy}
+    <input ref={picker} id={pickerId} className={stageCss.sourcePicker} type="file" name="source" data-tool-input="source"
+      aria-label={recording ? t.changeFile : t.chooseFile} aria-describedby={recording ? undefined : pickerHintId}
+      accept=".mp3,.wav,audio/mpeg,audio/wav" disabled={wavBusy || (!!stage && fileStatus?.kind !== 'reading')}
       onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void choose(file); }} />
+    <div role="status" aria-atomic="true" className={stageCss.sourceFeedback}>
+      {fileStatus?.kind === 'reading' && <p><span data-clarity-mask="true">{fileStatus.name}</span> · {t.readingSong}</p>}
+      {fileStatus?.kind === 'failed' && <p className="remix-error"><span data-clarity-mask="true">{fileStatus.name}</span> · {recording
+        ? fileStatus.message : <label className={stageCss.retrySource} htmlFor={pickerId}>{fileStatus.message}</label>}</p>}
+      {pickerCancelled && <p>No new file selected.</p>}
+      {recording && fileStatus?.kind !== 'reading' && <p>{fileStatus || pickerCancelled ? 'Previous recording is still ready to remix.' : 'Ready to remix.'}</p>}
+    </div>
     {!recording ? <div className="remix-empty">
-      <button type="button" className="remix-drop" data-primary disabled={!!stage || wavBusy}
-        aria-label={t.chooseFile} aria-describedby="remix-drop-hint" onClick={() => picker.current?.click()}>
+      <label htmlFor={pickerId} className={`remix-drop ${stageCss.sourceTarget}`} data-primary>
         <span className="remix-emblem" aria-hidden="true"><RemixIcon name="file-audio" /></span>
         <span className="remix-drop-title">{t.addSong}</span>
-        <span id="remix-drop-hint" className="remix-drop-hint">{t.dropSong}</span>
+        <span id={pickerHintId} className="remix-drop-hint">{t.dropSong}</span>
         <span className="remix-drop-cta" aria-hidden="true"><RemixIcon name="folder-open" />{t.chooseFile}</span>
-      </button>
+      </label>
       <div className="remix-foot">
         <p><RemixIcon name="shield-check" />{t.exportHint}</p>
         <div className="remix-foot-actions">
@@ -504,7 +546,7 @@ export function RemixTool({strings: t, toolSlug}: {strings: UiStrings; toolSlug?
         <span className="remix-emblem"><RemixIcon name="file-audio" /></span>
         <div><h2 ref={heading} tabIndex={-1} data-clarity-mask="true">{recording.file.name}</h2>
           <p>{recording.file.name.split('.').at(-1)?.toUpperCase()} · {formatDuration(recording.track.duration)}</p></div>
-        <button type="button" className="remix-quiet" disabled={!!stage || wavBusy} onClick={() => picker.current?.click()}><RemixIcon name="arrows-clockwise" />{t.changeFile}</button>
+        <label htmlFor={pickerId} className={`remix-quiet ${stageCss.sourceTarget}`}><RemixIcon name="arrows-clockwise" />{t.changeFile}</label>
       </div>
       <div data-tool-output data-state={stage ? 'working' : exported ? 'success' : 'ready'}>
         <RemixPlayer initialPosition={restoredPosition} ref={transport} key={recording.track.url} source={recording.track} settings={settings} version={version} enabled={enabled} drafts={plan ? drafts : {}} onVersionChange={listen}
@@ -650,10 +692,10 @@ export function RemixTool({strings: t, toolSlug}: {strings: UiStrings; toolSlug?
     {exportPaywall&&<RemixExportPaywall onTrial={exportPaywall.kind==='mode' && trialAvailable() ? ()=>{setExportPaywall(null);void downloadMp3(true);} : undefined} reason={exportPaywall} homeDownloadCopy={homeDownloadCopy} onClose={()=>setExportPaywall(null)}/>}
     {draftNotice && <p role="status" className="remix-live-hint">{draftNotice}</p>}
     {recording && <button type="button" className="remix-quiet" disabled={!!stage || wavBusy} onClick={()=>{
-      operation.current++; release(recording.track);setRecording(undefined);setDrafts(initialDrafts(toolSlug));setUndoPair(undefined);setError('');renderCache.current=null;metrics.current=undefined;setClip(undefined);setLoop(false);setDraftNotice('Local draft cleared.');
+      operation.current++; release(recording.track);setRecording(undefined);setFileStatus(undefined);setPickerCancelled(false);setDrafts(initialDrafts(toolSlug));setUndoPair(undefined);setError('');renderCache.current=null;metrics.current=undefined;setClip(undefined);setLoop(false);setDraftNotice('Local draft cleared.');
       savingFile.current=savingFile.current.catch(()=>{}).then(()=>clearRemixSession());
     }}>Clear song and local draft</button>}
-    {stage && <div className="remix-progress"><p role="status">{stage.label}</p>{busy.current&&!wavBusy&&stage.percent>=12&&<button type="button" onClick={()=>{cancelExport.current=true;setStage(current=>current?{...current,label:"Stopping after the current step…"}:current);}}>Stop export after this step</button>}<p>Keep this page open. Audio stays on your device.</p><progress aria-label={stage.label} max={100} value={stage.percent} /></div>}
+    {stage && fileStatus?.kind !== 'reading' && <div className="remix-progress"><p role="status">{stage.label}</p>{busy.current&&!wavBusy&&stage.percent>=12&&<button type="button" onClick={()=>{cancelExport.current=true;setStage(current=>current?{...current,label:"Stopping after the current step…"}:current);}}>Stop export after this step</button>}<p>Keep this page open. Audio stays on your device.</p><progress aria-label={stage.label} max={100} value={stage.percent} /></div>}
     {error && <p className="remix-error" role="alert">{error}</p>}
   </section>;
 }

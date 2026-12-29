@@ -12,3 +12,13 @@
 .grid a:hover span{translate:3px}
 @media(max-width:840px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:580px){.grid{grid-template-columns:1fr}.grid a{padding:13px 0}.crumb{margin-bottom:.35rem}}
+
+/* Keep the native picker keyboard-focusable; its visible labels are the touch targets. */
+.sourcePicker{position:absolute;inline-size:1px;block-size:1px;opacity:0;clip-path:inset(50%);pointer-events:none}
+.sourceTarget,.retrySource{cursor:pointer}
+.sourceTarget:global(.remix-drop){inline-size:100%}
+.sourceTarget:global(.remix-quiet){display:inline-flex;align-items:center;min-block-size:44px}
+.sourcePicker:focus-visible ~ * .sourceTarget{outline:2px solid var(--accent,currentColor);outline-offset:3px}
+.sourcePicker:disabled ~ * :is(.sourceTarget,.retrySource){cursor:not-allowed;opacity:.55}
+.sourceFeedback{overflow-wrap:anywhere}
+.retrySource{text-decoration:underline;text-underline-offset:.16em}
