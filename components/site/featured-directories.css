@@ -14,3 +14,5 @@
 .featured-directories:focus-within [aria-hidden=true] { display: none; }
 @keyframes featured-directory-scroll { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .featured-directory-track { animation: none; } .featured-directory-group[aria-hidden=true],.featured-directory-toggle { display: none; } }
+
+.featured-directory-group .featured-directory-text { border: 1px solid currentColor; border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 600; text-decoration: none; }
